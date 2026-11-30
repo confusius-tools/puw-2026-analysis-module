@@ -50,6 +50,11 @@ body,
   color: #e94b5f !important;
 }
 
+/* The bar on the left of a card (`mo.callout`), in the red of the deck. */
+.admonition.neutral {
+  border-left-color: #e94b5f;
+}
+
 /* Each slide is a size container: `cqh` is 1% of the slide height, while `vh` is 1% of
    the window height. Size pictures in `cqh` so they fit the slide in any window. */
 .reveal .slides section {

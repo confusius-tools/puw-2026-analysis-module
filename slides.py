@@ -395,13 +395,13 @@ def _(ROTATION_DEG, SHIFT_MM, affine_latex, mo, np, space_affines, space_pngs):
 
 
 @app.cell(hide_code=True)
-def _(PANEL, Path, cf, fig_png, mo, np, plt):
+def _(Image, Path, cf, loop_film, mo, np, sitk):
     @mo.persistent_cache
-    def render_session_registration():
-        """Register one rat slice from two consecutive days.
+    def film_session_registration():
+        """Register one rat slice from two consecutive days, and film it.
 
-        Returns the overlays as PNGs (before, after, and the pair), and the affines of
-        the registration.
+        The film shows the first day in red and the second day in cyan: they add to white.
+        Returns a looping animated WebP.
         """
         sessions = ["20220523", "20220524"]
         root = Path(
@@ -429,48 +429,56 @@ def _(PANEL, Path, cf, fig_png, mo, np, plt):
             return angio.fusi.affine.apply(angio.affines["world_to_qform"])
 
         fixed, moving = load_angio(sessions[0]), load_angio(sessions[1])
-        # register_volume returns the transform from fixed world to moving world.
-        registered, fixed_to_moving, _ = cf.registration.register_volume(
-            moving=moving, fixed=fixed, transform_type="rigid"
-        )
-        affines = {
-            "fixed": fixed.fusi.affine.voxel_to_world,
-            "moving": moving.fusi.affine.voxel_to_world,
-            "moving_to_fixed": np.linalg.inv(fixed_to_moving),
-        }
+        # 40 pixels for each mm, as (width, height).
+        size = [round(40 * fixed.sizes[dim] * fixed.fusi.spacing[dim]) for dim in "ij"]
 
-        def overlay(panels):
-            fig, axes = plt.subplots(
-                1,
-                len(panels),
-                figsize=(6.5 * len(panels), 5.2),
-                layout="constrained",
-                squeeze=False,
-            )
-            for ax, (title, image) in zip(axes[0], panels):
-                cf.plotting.plot_composite(
-                    fixed,
-                    image,
-                    axes=ax,
-                    show_titles=False,
-                    show_axes=False,
-                    bg_color=PANEL,
+        def shade(values, limits):
+            """Shades from 0 to 1 for a (k, j, i) array in dB, between two limits."""
+            low, high = limits
+            return np.clip((values[0] - low) / (high - low), 0, 1)
+
+        # Each day has its own limits: its 2nd and 98th percentiles.
+        red = shade(fixed.values, np.nanpercentile(fixed.values, [2, 98]))
+        limits = np.nanpercentile(moving.values, [2, 98])
+        pictures = []
+
+        class Recorder:
+            """ConfUSIus calls `update` at each iteration of the optimizer."""
+
+            def __init__(self, method, fixed_image, moving_image, *, resample_kwargs, **_):
+                self.resample = lambda: sitk.Resample(
+                    moving_image,
+                    fixed_image,
+                    method.GetInitialTransform(),
+                    sitk.sitkLinear,
+                    resample_kwargs["fill_value"],
                 )
-                ax.set_title(title)
-            return fig_png(fig)
+                # The state before the first iteration.
+                self.update()
 
-        before = ("Before", moving)
-        after = ("After rigid registration", registered)
-        pngs = {
-            "before": overlay([before]),
-            "after": overlay([after]),
-            "pair": overlay([before, after]),
-        }
-        return pngs, affines
+            def update(self):
+                # `.T` gives back the (k, j, i) order.
+                cyan = shade(sitk.GetArrayFromImage(self.resample()).T, limits)
+                colors = np.uint8(255 * np.dstack([red, cyan, cyan]))
+                pictures.append(
+                    Image.fromarray(colors).resize(size, Image.Resampling.BICUBIC)
+                )
+
+            def close(self):
+                pass
+
+        cf.registration.register_volume(
+            moving=moving,
+            fixed=fixed,
+            transform_type="rigid",
+            show_progress=True,
+            progress_plotter=Recorder,
+        )
+        return loop_film(pictures)
 
 
-    sessions_pngs, sessions_affines = render_session_registration()
-    return (sessions_pngs,)
+    sessions_film = film_session_registration()
+    return (sessions_film,)
 
 
 @app.cell(hide_code=True)
@@ -1566,6 +1574,11 @@ def _(mo):
     return
 
 
+@app.cell
+def _():
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
@@ -2020,7 +2033,8 @@ def _(
 def _(Path, captioned, fragment, mo, row, swap_stops, tower_side_pngs):
     # The template shows one face of the tower, and our volume shows the other face. Key
     # press 1 shows the two views, and key press 2 shows our volume. Key press 3 shows the
-    # text. Key press 4 swaps the towers for the same question in a fUSI experiment.
+    # text. Key press 4 swaps the towers for the same question in a fUSI experiment,
+    # with the reference of its figure.
     _towers = row(
         [
             captioned(tower_side_pngs["template"], "Template"),
@@ -2043,6 +2057,14 @@ def _(Path, captioned, fragment, mo, row, swap_stops, tower_side_pngs):
                 ),
                 2,
             ),
+            fragment(
+                mo.md(
+                    "<small>S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), "
+                    "v0.0.13, [Fig. 3](https://zenodo.org/records/22087776) · "
+                    "CC BY 4.0.</small>"
+                ),
+                3,
+            ),
         ],
         gap=1,
     )
@@ -2050,9 +2072,10 @@ def _(Path, captioned, fragment, mo, row, swap_stops, tower_side_pngs):
 
 
 @app.cell(hide_code=True)
-def _(atlas_png, fragment, mo, motion_animation, sessions_pngs):
-    # One image box size for the three columns, whatever the figure proportions.
-    _box = {"width": "100%", "height": "300px", "object-fit": "contain"}
+def _(atlas_png, fragment, mo, motion_animation, row, sessions_film):
+    # One image box size for the three columns, whatever the figure proportions. Its
+    # height follows the height of the slide, so the slide fits in any window.
+    _box = {"width": "100%", "height": "33cqh", "object-fit": "contain"}
 
 
     def _part(index, title, png, text):
@@ -2061,6 +2084,11 @@ def _(atlas_png, fragment, mo, motion_animation, sessions_pngs):
             mo.vstack([mo.md(f"## {title}"), mo.image(png, style=_box), mo.md(text)])
         )
         return fragment(column, index)
+
+
+    def _reference(text):
+        """Where the data of the columns come from, in small text."""
+        return mo.md(f"<small>{text}</small>")
 
 
     mo.vstack(
@@ -2077,19 +2105,31 @@ def _(atlas_png, fragment, mo, motion_animation, sessions_pngs):
                     _part(
                         1,
                         "Across sessions and animals",
-                        sessions_pngs["pair"],
-                        "The same coordinates must show the same region.",
+                        sessions_film,
+                        "The same coordinates must show the same brain region.",
                     ),
                     _part(
                         2,
                         "Registration to templates",
                         atlas_png,
-                        "Registration through pre-aligned power Doppler templates",
+                        "Atlas registration through pre-aligned power Doppler templates",
                     ),
                 ],
                 widths="equal",
                 align="stretch",
                 gap=1.5,
+            ),
+            # The reference of the data shows with the first column. The second column
+            # has the same one. The third column adds its own on the same line.
+            row(
+                [
+                    fragment(
+                        _reference("Data from: Cybis Pereira et al. (2026) · CC BY 4.0"), 0
+                    ),
+                    fragment(_reference("; Nunez-Elizalde et al. (2022) · CC BY 4.0"), 2),
+                ],
+                "start",
+                gap=0,
             ),
         ],
         gap=2,

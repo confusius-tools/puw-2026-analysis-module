@@ -17,4 +17,4 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 ## Orientation figure
 
-- `orientation-qform-sform.png`: screenshot of the qform/sform orientation figure from the fUSI-BIDS BIDS Extension Proposal (BEP) document.
+- `orientation-qform-sform.png`: screenshot of Figure 3 of the fUSI-BIDS BIDS Extension Proposal (BEP) document, S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), [v0.0.13](https://zenodo.org/records/22087776), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
