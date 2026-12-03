@@ -18,3 +18,8 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 ## Orientation figure
 
 - `orientation-qform-sform.png`: screenshot of the qform/sform orientation figure from the fUSI-BIDS BIDS Extension Proposal (BEP) document.
+
+## Workshop introduction
+
+- `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` holds the original headings, labels, and credits as text for Marimo’s theme. Slides 20, 21, 39, and 41 include the embedded animations. Slides 24–27 retain the source deck's registration, ULM, and fULM placeholders.
+- `jc-introduction/slide-40.webp`: redraw of the events, hemodynamic response, and predicted BOLD signal illustration from the supplied deck. The illustrative signal uses event times convolved with a double-gamma response.

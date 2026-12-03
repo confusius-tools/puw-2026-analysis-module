@@ -56,6 +56,117 @@ body,
   container-type: size;
 }
 
+.powerpoint-slide {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 140vh);
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--marimo-heading-font);
+  line-height: 1.15;
+}
+
+.reveal .powerpoint-slide {
+  width: min(100%, 160cqh);
+}
+
+.powerpoint-slide a {
+  display: block;
+}
+
+.powerpoint-slide img {
+  max-width: 100%;
+}
+
+.powerpoint-build:not(.reveal *) .fragment ~ .fragment {
+  display: none;
+}
+
+.powerpoint-slide h2 {
+  position: absolute;
+  top: 3%;
+  inset-inline: 3%;
+  margin: 0;
+  color: var(--foreground);
+  font: 600 3.8cqw/1.1 var(--marimo-heading-font);
+  text-align: left;
+  pointer-events: none;
+}
+
+.powerpoint-section {
+  margin-inline-end: 0.5em;
+  color: var(--primary);
+}
+
+.powerpoint-slide.is-divider h2 {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 6.5cqw;
+  font-weight: 700;
+  text-align: center;
+}
+
+.is-divider .powerpoint-section {
+  display: block;
+  margin: 0 0 0.6em;
+  font-size: 3cqw;
+}
+
+.is-divider small {
+  display: block;
+  margin-top: 0.65em;
+  color: var(--muted-foreground);
+  font-size: 0.5em;
+  font-weight: 500;
+}
+
+.powerpoint-label {
+  position: absolute;
+  color: var(--foreground);
+  text-align: center;
+  white-space: pre;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.powerpoint-label.vertical {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.powerpoint-label.credit,
+.powerpoint-label.credit-right {
+  color: var(--muted-foreground);
+  transform: translateY(-100%);
+}
+
+.powerpoint-label.credit-right {
+  transform: translate(-100%, -100%);
+}
+
+.powerpoint-label.question {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.powerpoint-label.events {
+  color: var(--primary);
+}
+
+.powerpoint-label.response {
+  color: #68bded;
+}
+
+.powerpoint-label.prediction {
+  color: #ce9af5;
+}
+
+.powerpoint-label.operator,
+.powerpoint-label.plot-axis {
+  color: var(--muted-foreground);
+}
+
 /* Slide numbers, as "current / total". marimo does not turn on the slide numbers of
    reveal.js, so CSS counters fill the empty number box that reveal.js leaves in the
    deck. reveal.js gives the class `past` to every slide before the current one.

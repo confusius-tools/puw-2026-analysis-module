@@ -20,6 +20,26 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
+def _(powerpoint_build, powerpoint_slide):
+    powerpoint_build(
+        [
+            powerpoint_slide(2, "0.0"),
+            powerpoint_slide(3, "0.0 · Functional ultrasound time series, Macé 2011"),
+            powerpoint_slide(
+                4,
+                "0.0 · Functional ultrasound time series and cortical map, Macé 2011 and Norman 2021",
+            ),
+            powerpoint_slide(5, "0.0 · Research examples from Macé 2011, Norman 2021, and Mariani 2026"),
+            powerpoint_slide(6, "0.0 · Functional ultrasound examples including Demené 2018"),
+            powerpoint_slide(7, "0.0 · Functional ultrasound examples including Bergel 2026"),
+            powerpoint_slide(8, "0.0 · A lizard, human infant, chimpanzee, rat, and mouse"),
+            powerpoint_slide(9, "0.0 · How do we image a mouse?"),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.vstack(
         [
@@ -65,14 +85,90 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # 1 · Foundations
+    # 1 · Principles of Neuroimaging
 
-    ## What do we measure, and how do we analyse it?
+    ## What are brain images and how to analyse them
 
-    - **Concepts:** neurovascular coupling, task-based fUSI, resting-state connectivity & multimodal imaging
-    - **Before analysis:** acquisition, hardware, experimental design & neuronavigation
+    - **Concepts:** Neuroimaging, fUSI data, Task-based, resting state
+    - **Data description:** Space, Time, Contrast
     - **Analysis choices:** fUSI-BIDS standardisation → registration → denoising → statistics
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(powerpoint_build, powerpoint_slide):
+    powerpoint_build(
+        [
+            powerpoint_slide(10, "1.1 · Principle of Neuroimaging"),
+            powerpoint_slide(11, "1.1 · Introduction to imaging"),
+            powerpoint_slide(12, "1.1 · Introduction to neuroimaging"),
+            powerpoint_slide(13, "1.1 · Object and image: a lizard and its illustration"),
+            powerpoint_slide(14, "1.1 · Imaging illustrated by Escher’s Reptiles"),
+            powerpoint_slide(15, "1.1 · Imaging as a transform from one space to another"),
+            powerpoint_slide(16, "1.1 · Choosing image features that characterize the object"),
+            powerpoint_slide(17, "1.1 · A hammer and a screw"),
+            powerpoint_slide(18, "1.1 · Introduction to neuroimaging"),
+            powerpoint_slide(19, "1.1 · Introduction to neuroimaging"),
+            powerpoint_slide(20, "1.1 · Animated brain anatomy"),
+            powerpoint_slide(21, "1.1 · The Brain, with animated anatomy"),
+            powerpoint_slide(22, "1.1 · The Brains, illustrated by J. Arthur Thompson"),
+            powerpoint_slide(23, "1.1 · Mouse and human brain anatomy"),
+            powerpoint_slide(24, "1.1 · Space: registration GIF placeholder"),
+            powerpoint_slide(25, "1.1 · Space: ULM placeholder"),
+            powerpoint_slide(26, "1.1 · Space: fULM GIF placeholder"),
+            powerpoint_slide(27, "1.1 · Time: fULM GIF placeholder"),
+            powerpoint_slide(28, "1.1 · Time: a functional ultrasound slice"),
+            powerpoint_slide(29, "1.1 · Time: a functional ultrasound slice with a brain mask"),
+            powerpoint_slide(30, "1.1 · Time: from an ultrasound image to a voxel-by-time carpet plot"),
+            powerpoint_slide(31, "1.1 · Carpet plots for resting, epilepsy, pharmacology, and task"),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(powerpoint_build, powerpoint_slide):
+    powerpoint_build(
+        [
+            powerpoint_slide(32, "1.2 · From neuron to voxel"),
+            powerpoint_slide(33, "1.2 · A single neuron"),
+            powerpoint_slide(34, "1.2 · Multiple neurons"),
+            powerpoint_slide(35, "1.2 · A brain-shaped network of nodes and connections"),
+            powerpoint_slide(36, "1.2 · A network and brain tissue"),
+            powerpoint_slide(37, "1.2 · A network and microscopic vasculature"),
+            powerpoint_slide(38, "1.2 · A network and a magnified view of vasculature"),
+            powerpoint_slide(39, "1.2 · Network, vasculature, and animated microscopy"),
+            powerpoint_slide(
+                40,
+                "1.2 · Events convolved with a hemodynamic response yield a predicted signal",
+            ),
+            powerpoint_slide(41, "1.2 · Animated brain response and its time course"),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(powerpoint_build, powerpoint_slide):
+    powerpoint_build(
+        [
+            powerpoint_slide(42, "1.3 · Task versus rest: task carpet plot"),
+            powerpoint_slide(43, "1.3 · Task versus rest: task windows and a mean image"),
+            powerpoint_slide(44, "1.3 · Task versus rest: task windows and mean time courses"),
+            powerpoint_slide(
+                45,
+                "1.3 · Task versus rest: brain activity map, linked to the source animation",
+                href="https://drive.google.com/file/d/19H4BA8Smx9cys4dweUdTFhjH-2hOiNQe/view",
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(powerpoint_slide):
+    powerpoint_slide(46, "1.4 · Multimodality: Plato’s cave 2.0")
     return
 
 
@@ -999,6 +1095,8 @@ def _():
         captioned,
         fig_png,
         fragment,
+        powerpoint_build,
+        powerpoint_slide,
         row,
         swap_stops,
     )
@@ -1028,6 +1126,8 @@ def _():
         mo,
         np,
         plt,
+        powerpoint_build,
+        powerpoint_slide,
         row,
         swap_stops,
     )
