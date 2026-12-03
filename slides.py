@@ -14,6 +14,7 @@ def _():
     import io
     import tempfile
     from pathlib import Path
+    from urllib.parse import quote
 
     import confusius as cf
     import marimo as mo
@@ -45,6 +46,7 @@ def _():
         mo,
         np,
         plt,
+        quote,
         sitk,
         tempfile,
         xr,
@@ -1522,6 +1524,105 @@ def _(ACCENT, PANEL, Rectangle, fig_png, mo, plt):
 
 
 @app.cell(hide_code=True)
+def _(Image, ImageDraw, Path, fig_png, io, mo, np, plt):
+    # The look of a card of the deck, as CSS.
+    CARD = "border: 1px solid #2b3548; border-radius: 12px; background: #111720"
+
+
+    def file_listing(lines, size=0.8):
+        """A folder and its files, as a card in a fixed-width font.
+
+        `lines` is HTML, and `size` is the size of the font, in em.
+        """
+        style = f"{CARD}; margin: 0; padding: 1rem 1.4rem; font-size: {size}em; line-height: 1.55"
+        return mo.Html(f'<pre style="{style}">{lines}</pre>')
+
+
+    def render_foot_table():
+        """Cut the top of a table of the feet of Europe (1848), with boxes on the lengths.
+
+        The last column is a length in metres. Red boxes: a foot, different in each place.
+        Green boxes: a metre, the same everywhere.
+        """
+        page = Image.open(Path("assets/foot-table-1848.jpg")).convert("RGB")
+        draw = ImageDraw.Draw(page)
+        first, pitch = 279.5, 26.55  # center of the first row and distance between rows, px
+        # Rows of the table, from 0 (Baden) to 12 (Lemberg), by the unit that they give.
+        boxes = {"#d81e3c": (0, 1, 3, 4, 5, 7, 9, 10, 12), "#1a9850": (2, 6)}
+        for color, rows in boxes.items():
+            for row in rows:
+                y = first + row * pitch
+                draw.rectangle((545, y - 12, 616, y + 12), outline=color, width=3)
+        buffer = io.BytesIO()
+        page.crop((40, 88, 632, 614)).save(buffer, "PNG")
+        return buffer.getvalue()
+
+
+    def render_reproducibility_survey():
+        """Draw the answers to "Is there a reproducibility crisis?" as a ring.
+
+        The numbers are from the survey of 1,576 researchers in Baker (2016), Nature 533,
+        452-454 (https://doi.org/10.1038/533452a). The drawing is ours.
+        """
+        # Answer: share (%), color, then the side of the label that points to the ring and
+        # its distance from the center (the two labels at the top go above the ring).
+        answers = {
+            "Yes, a significant\ncrisis": (52, "#e94b5f", "right", 1.1),
+            "Yes, a slight\ncrisis": (38, "#f29aa6", "left", 1.1),
+            "No, there is\nno crisis": (3, "#5aa9ff", "left", 1.38),
+            "Don't know": (7, "#8a96a8", "right", 1.38),
+        }
+        fig, ax = plt.subplots(figsize=(9.4, 6.1))
+        fig.subplots_adjust(0, 0, 1, 1)
+        shares, colors, _, _ = zip(*answers.values())
+        wedges, _ = ax.pie(shares, colors=colors, startangle=90, wedgeprops={"width": 0.3})
+        for wedge, (answer, (share, color, side, radius)) in zip(wedges, answers.items()):
+            angle = np.deg2rad((wedge.theta1 + wedge.theta2) / 2)
+            x, y = radius * np.cos(angle), radius * np.sin(angle)
+            ax.text(x, y, f"{share}%", color=color, size=28, weight="bold", ha=side, va="bottom")
+            ax.text(x, y - 0.03, answer, color=color, size=17, ha=side, va="top")
+        question = "Is there a\nreproducibility\ncrisis?"
+        ax.text(0, 0, question, size=23, weight="bold", ha="center", va="center")
+        ax.set(xlim=(-2.5, 2.2), ylim=(-1.3, 1.75), aspect="equal")
+        return fig_png(fig)
+
+
+    # The PubMed query that counts the papers on fUSI of the brain. `[tiab]` is a search in
+    # the title and the abstract.
+    FUSI_PAPERS_QUERY = (
+        '("functional ultrasound"[tiab] OR "fUS imaging"[tiab] OR "fUSI"[tiab] '
+        'OR "functional ultrafast ultrasound"[tiab]) '
+        'AND (brain[tiab] OR cerebral[tiab] OR neuro*[tiab] OR "spinal cord"[tiab])'
+    )
+
+
+    def render_fusi_publications():
+        """Draw the number of PubMed records on fUSI of the brain, for each year.
+
+        Counted on 2026-11-30 with `FUSI_PAPERS_QUERY`, one search for each year of
+        publication (E-utilities `esearch`, `datetype=pdat`). The first fUSI paper is from
+        2011. 2026 is not complete.
+        ponytail: the counts are typed here, the slide needs no network. Count again to
+        add a year.
+        """
+        counts = (3, 1, 1, 5, 5, 3, 7, 9, 9, 19, 24, 24, 32, 36, 59)
+        years = range(2011, 2011 + len(counts))
+        fig, ax = plt.subplots(figsize=(7.6, 5), layout="constrained")
+        ax.bar(years, counts, color="#e94b5f", width=0.75)
+        ax.set(xticks=years[::2], ylabel="Papers each year", facecolor="none")
+        ax.spines[["top", "right"]].set_visible(False)
+        return fig_png(fig)
+
+
+    standardization_pngs = {
+        "feet": render_foot_table(),
+        "crisis": render_reproducibility_survey(),
+        "rise": render_fusi_publications(),
+    }
+    return CARD, FUSI_PAPERS_QUERY, file_listing, standardization_pngs
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # Analysis & open-source tools
@@ -1767,41 +1868,270 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    # Standardization
+def _(
+    CARD,
+    Path,
+    captioned,
+    file_listing,
+    fragment,
+    mo,
+    row,
+    standardization_pngs,
+    swap_stops,
+):
+    def _reference(text):
+        """Where a picture comes from, in small."""
+        return mo.md(f"<small>{text}</small>")
 
-    - Data Standardization (fUSI-BIDS)
-      - Nice logo
-      - Research Data Management (RDM)
-        - Help your future self, your colleague, your student, your PI, the PhD student after you
-      - fUSI-BIDS
-      - Soft reminder to share data
-    - Code Standardization (ConfUSIus)
-      - Mainly what we will talk about in the following slides
-      - Reproducibility crisis in neuroimaging etc etc
-      - Improvement of methods as a community depends on methods sharing
-      - Soft reminder to share code
+
+    _commons = "https://commons.wikimedia.org/wiki/File:"
+    # The slide opens on a story: a foot for each country, then one metre in the street.
+    _history = mo.vstack(
+        [
+            row(
+                [
+                    # An empty caption keeps the two pictures on one line.
+                    captioned(standardization_pngs["feet"], "&nbsp;", "46cqh"),
+                    fragment(
+                        captioned(
+                            Path("assets/metre-rue-de-vaugirard.jpg"),
+                            "36 rue de Vaugirard",
+                            "46cqh",
+                        ),
+                        0,
+                    ),
+                ],
+                gap=2,
+            ),
+            # The source of the photograph comes with the photograph. The two links go to
+            # the pages of the files, which name the authors and the licences.
+            row(
+                [
+                    _reference(f"Source: [Wikipedia]({_commons}Fußmaße1.jpg)"),
+                    fragment(
+                        _reference(
+                            ", [Wikipedia]"
+                            f"({_commons}Standard_metre,_rue_de_Vaugirard,_Paris_2025-09-05.jpg)"
+                        ),
+                        0,
+                    ),
+                ],
+                "start",
+                gap=0,
+            ),
+        ],
+        gap=1,
+    )
+
+    # An invented folder, as many of us have one.
+    _mess = file_listing(
+        "mouse3/\n"
+        "├── scan_new.scan\n"
+        "├── scan_new (1).scan\n"
+        "├── doppler_FINAL_v2.mat\n"
+        "├── stim times OK.xlsx\n"
+        "└── notes.txt",
+        size=1.05,
+    )
+    _who = mo.md("""
+    **Research data management** helps
+
+    - your future self
+    - your colleague
+    - your student
+    - your PI
+    - the PhD student after you
     """)
+
+
+    def _letter(word):
+        """One word of FAIR, as a card with its first letter in red."""
+        first = f'<strong style="color: #e94b5f; font-size: 1.5em">{word[0]}</strong>'
+        return f'<div style="{CARD}; padding: 0.4rem 1rem; font-size: 1.15em">{first}{word[1:]}</div>'
+
+
+    _fair = "".join(
+        _letter(word) for word in ("Findable", "Accessible", "Interoperable", "Reusable")
+    )
+    _fair = mo.Html(
+        '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem">'
+        f"{_fair}</div>"
+    )
+    # The second key press swaps the story for our own data.
+    _management = mo.vstack(
+        [row([_mess, fragment(_who, 2)], gap=4), fragment(_fair, 3)],
+        gap=1.5,
+    )
+
+    mo.vstack(
+        [
+            mo.md("# Data standardization · Why?"),
+            swap_stops([_history, _management], start=1),
+        ],
+        gap=1.5,
+    )
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    # A live page: this slide needs the network.
-    mo.vstack(
+def _(CARD, Path, file_listing, fragment, mo, row, swap_stops):
+    # The three files of one acquisition: the end of the name, its color, what it holds.
+    _files = {
+        "pwd.nii.gz": ("#e94b5f", "Power Doppler volumes and their place in space"),
+        "pwd.json": ("#ffd43b", "Probe, sequence, clutter filter, timing"),
+        "events.tsv": ("#4dd0e1", "What happened, and when"),
+    }
+
+
+    def _name(ending):
+        """The name of one file of the acquisition, with its end in color."""
+        color = _files[ending][0]
+        return f'sub-03_ses-01_task-whiskers_<span style="color: {color}">{ending}</span>'
+
+
+    # An invented dataset that follows the template of the proposal (section 3.4.1).
+    _tree = file_listing(
+        "my-study/\n"
+        "├── dataset_description.json\n"
+        "├── participants.tsv\n"
+        "└── sub-03/\n"
+        "    └── ses-01/\n"
+        "        └── fusi/\n"
+        f"            ├── {_name('pwd.nii.gz')}\n"
+        f"            ├── {_name('pwd.json')}\n"
+        f"            └── {_name('events.tsv')}"
+    )
+
+
+    def _card(step, ending):
+        """What one file holds, in the color of its name in the tree."""
+        color, holds = _files[ending]
+        style = f"{CARD}; border-left: 4px solid {color}; padding: 0.5rem 1rem"
+        name = f'<code style="color: {color}">_{ending}</code>'
+        return fragment(mo.Html(f'<div style="{style}">{name}<br>{holds}</div>'), step)
+
+
+    # Why fUSI-BIDS extends BIDS and is not one more format.
+    _comic = mo.vstack(
         [
-            mo.md("# ConfUSIus dataset collection"),
-            mo.Html(
-                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
-                'title="ConfUSIus dataset collection" '
-                # The height follows the width, so it follows the slide and not the
-                # window: the page never makes the slide scroll.
-                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
-                'background: white"></iframe>'
+            row([mo.image(Path("assets/xkcd-standards.png"), height="45cqh")]),
+            mo.md(
+                "<small>R. Munroe, xkcd: [Standards](https://xkcd.com/927/) · CC BY-NC 2.5.</small>"
             ),
         ],
-        gap=1,
+        gap=1.5,
+    )
+    # The first key press swaps the comic for the tree. The cards come after it.
+    _proposal = mo.vstack(
+        [
+            row(
+                [
+                    _tree,
+                    mo.vstack(
+                        [_card(step, ending) for step, ending in enumerate(_files, 1)],
+                        align="stretch",
+                        gap=1,
+                    ),
+                ],
+                gap=2.5,
+            ),
+            mo.md(
+                "<small>fUSI-BIDS: [BIDS Extension Proposal 40]"
+                "(https://bids.neuroimaging.io/extensions/beps/bep_040.html), "
+                "S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), v0.0.13.</small>"
+            ),
+        ],
+        gap=1.5,
+    )
+
+    mo.vstack(
+        [mo.md("# Data standardization · fUSI-BIDS"), swap_stops([_comic, _proposal])],
+        gap=1.5,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(fragment, mo, row, standardization_pngs):
+    def _share(step, share, whose):
+        """A share of the researchers of the survey, in big, above what they failed to do."""
+        share = f"<div style='font-size: 2.6em; font-weight: 700; color: #e94b5f'>&gt; {share}%</div>"
+        what = f"<div style='line-height: 1.3'>failed to reproduce<br>{whose} experiment</div>"
+        return fragment(mo.md(share + what), step)
+
+
+    mo.vstack(
+        [
+            mo.md("# Code standardization · Why?"),
+            row(
+                [
+                    mo.image(standardization_pngs["crisis"], height="60cqh"),
+                    mo.vstack(
+                        [_share(0, 70, "another scientist's"), _share(1, 50, "their own")],
+                        gap=2,
+                    ),
+                ],
+                gap=1,
+            ),
+            mo.md(
+                "<small>Numbers from M. Baker (2016), [Nature 533, 452–454]"
+                "(https://doi.org/10.1038/533452a): a survey of 1,576 researchers.</small>"
+            ),
+        ],
+        gap=0.5,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    CARD,
+    FUSI_PAPERS_QUERY,
+    captioned,
+    fragment,
+    mo,
+    quote,
+    row,
+    standardization_pngs,
+):
+    def _card(step, what, how):
+        """One thing to share, and the tool or the place for it."""
+        style = f"{CARD}; padding: 0.6rem 1.2rem; font-size: 1.15em"
+        return fragment(mo.Html(f'<div style="{style}"><strong>{what}</strong><br>{how}</div>'), step)
+
+
+    # The query, as text for the slide: the slide says "title or abstract" in words, and
+    # markdown must not read the star.
+    _query = FUSI_PAPERS_QUERY.replace("[tiab]", "").replace("*", "&#42;")
+
+    mo.vstack(
+        [
+            mo.md("# Standardization · As a community"),
+            row(
+                [
+                    captioned(
+                        standardization_pngs["rise"],
+                        "Papers on fUSI of the brain in PubMed",
+                        "52cqh",
+                    ),
+                    mo.vstack(
+                        [
+                            _card(0, "Share data", "fUSI-BIDS"),
+                            _card(1, "Share code", "ConfUSIus"),
+                            _card(2, "Share methods", "Workshops like this one"),
+                        ],
+                        align="stretch",
+                        gap=1,
+                    ),
+                ],
+                gap=4,
+            ),
+            mo.md(
+                f"<small>[PubMed](https://pubmed.ncbi.nlm.nih.gov/?term={quote(FUSI_PAPERS_QUERY)})"
+                f", 30 Nov 2026, title or abstract: {_query}</small>"
+            ),
+        ],
+        gap=1.5,
     )
     return
 
@@ -2075,7 +2405,7 @@ def _(Path, captioned, fragment, mo, row, swap_stops, tower_side_pngs):
 def _(atlas_png, fragment, mo, motion_animation, row, sessions_film):
     # One image box size for the three columns, whatever the figure proportions. Its
     # height follows the height of the slide, so the slide fits in any window.
-    _box = {"width": "100%", "height": "33cqh", "object-fit": "contain"}
+    _box = {"width": "100%", "height": "30cqh", "object-fit": "contain"}
 
 
     def _part(index, title, png, text):
@@ -2119,6 +2449,17 @@ def _(atlas_png, fragment, mo, motion_animation, row, sessions_film):
                 align="stretch",
                 gap=1.5,
             ),
+            # Like the denoising slides, the tools are under the columns. They show with
+            # the first column.
+            fragment(
+                mo.md(
+                    '<div style="color: #9fb7bc; font-size: 0.86em">'
+                    '<strong style="color: #f5c2ca">Tools:</strong> ConfUSIus · SimpleITK '
+                    "· ITK · ANTs · IcoStudio (except motion correction and local "
+                    "deformation)</div>"
+                ),
+                0,
+            ),
             # The reference of the data shows with the first column. The second column
             # has the same one. The third column adds its own on the same line.
             row(
@@ -2132,7 +2473,7 @@ def _(atlas_png, fragment, mo, motion_animation, row, sessions_film):
                 gap=0,
             ),
         ],
-        gap=2,
+        gap=1.5,
     )
     return
 
@@ -2389,15 +2730,79 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    # fUSI-BIDS
+    # A live page: this slide needs the network.
+    mo.vstack(
+        [
+            mo.md("# ConfUSIus dataset collection"),
+            mo.Html(
+                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
+                'title="ConfUSIus dataset collection" '
+                # The height follows the width, so it follows the slide and not the
+                # window: the page never makes the slide scroll.
+                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
+                'background: white"></iframe>'
+            ),
+        ],
+        gap=1,
+    )
+    return
 
-    On top of good RDM, there are useful tools.
 
-    - `pybids` in a dataset. Data selection.
+@app.cell
+def _(cf):
+    from bids import BIDSLayout
 
-    Maybe show that a standardized orientation helps with registration?
-    """)
+    # Fetch one recording of rat 75, with the videos of the tracking.
+    bids_root = cf.datasets.fetch_cybis_pereira_2026(
+        datasets=["rawdata", "dlc-videos"], subjects="rat75", sessions="20220523", acqs="slice32"
+    )
+    # fUSI-BIDS is not in the BIDS validator yet: do not validate the file names.
+    layout = BIDSLayout(bids_root, derivatives=bids_root / "derivatives/dlc-videos", validate=False)
+    layout.get(subject="rat75", extension="mp4", scope="derivatives")
+    return (layout,)
+
+
+@app.cell
+def _(Path, layout):
+    # All the files of one recording: raw data and derivatives.
+    recording = {"subject": "rat75", "session": "20220523", "acquisition": "slice32"}
+    [Path(file).relative_to(layout.root) for file in layout.get(**recording)]
+    return (recording,)
+
+
+@app.cell
+def _(layout, recording):
+    # Two files have the suffix "pwd". Only the recording has a task: the other is an angiography.
+    pwd_file = layout.get(**recording, task="openfield", suffix="pwd", extension=".nii.gz")[0]
+    metadata = pwd_file.get_metadata()
+    metadata
+    # {key: metadata[key] for key in ("ProbeModel", "ProbeCenterFrequency", "ClutterFilters")}
+    return (pwd_file,)
+
+
+@app.cell
+def _(cf, pwd_file):
+    pwd = cf.load(pwd_file.path)
+    pwd.isel(time=0).fusi.scale.db().fusi.plot.volume().figure
+    return
+
+
+@app.cell
+def _(layout, recording):
+    motion_file = layout.get(**recording, suffix="motion", extension=".tsv")[0]
+    motion_file.get_df()
+    return
+
+
+@app.cell
+def _(layout, mo, recording):
+    import cv2
+
+    # The same entities find the video of the tracking, in the derivatives.
+    video_file = layout.get(**recording, suffix="video", extension=".mp4")[0]
+    video = cv2.VideoCapture(video_file.path)
+    video.set(cv2.CAP_PROP_POS_FRAMES, 3000)  # 60 s after the start, at 50 frames per second
+    mo.image(video.read()[1][..., ::-1], height=350)
     return
 
 
