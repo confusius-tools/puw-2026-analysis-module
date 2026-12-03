@@ -12,72 +12,44 @@ app = marimo.App(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Analysis & open-source tools
-
-    ## Paris Ultrasound Workshop · 2026-12-09
+    <div style="display:grid; align-content:center; gap:1.2rem; padding:8cqh 1rem; text-align:center">
+      <div style="color:#9fb7bc; font-size:clamp(.9rem, 2cqw, 1.4rem); font-weight:700; letter-spacing:.12em; text-transform:uppercase">Paris Ultrasound Workshop</div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">fUSI analysis &amp;<br><span style="color:#e94b5f">open-source tools</span></div>
+      <div style="color:#9fb7bc; font-size:clamp(1rem, 2cqw, 1.5rem)">9 December 2026</div>
+    </div>
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(powerpoint_build, powerpoint_slide):
-    powerpoint_build(
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "What can fUSI see?",
         [
-            powerpoint_slide(2, "0.0"),
-            powerpoint_slide(3, "0.0 · Functional ultrasound time series, Macé 2011"),
-            powerpoint_slide(
+            intro_figure(3, "Functional ultrasound time series, Macé 2011"),
+            intro_figure(
                 4,
-                "0.0 · Functional ultrasound time series and cortical map, Macé 2011 and Norman 2021",
+                "Functional ultrasound time series and cortical map, Macé 2011 and Norman 2021",
             ),
-            powerpoint_slide(5, "0.0 · Research examples from Macé 2011, Norman 2021, and Mariani 2026"),
-            powerpoint_slide(6, "0.0 · Functional ultrasound examples including Demené 2018"),
-            powerpoint_slide(7, "0.0 · Functional ultrasound examples including Bergel 2026"),
-            powerpoint_slide(8, "0.0 · A lizard, human infant, chimpanzee, rat, and mouse"),
-            powerpoint_slide(9, "0.0 · How do we image a mouse?"),
-        ]
+            intro_figure(
+                5,
+                "Functional ultrasound research examples, Macé 2011, Norman 2021, and Mariani 2026",
+            ),
+            intro_figure(6, "Functional ultrasound applications including Demené 2018"),
+            intro_figure(7, "Functional ultrasound applications including Bergel 2026"),
+        ],
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.vstack(
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "From animals to experiments",
         [
-            mo.md("""
-            # Today’s roadmap
-
-            From understanding the signal to sharing the science.
-            """),
-            mo.hstack(
-                [
-                    mo.callout(mo.md("""
-                    ## 01 · Foundations
-
-                    **Understand the signal**
-
-                    Concepts, terminology & analysis choices.
-                    """)),
-                    mo.callout(mo.md("""
-                    ## 02 · Hands-on pipeline
-
-                    **Turn data into results**
-
-                    Acquisition, preparation & statistical analysis.
-                    """)),
-                    mo.callout(mo.md("""
-                    ## 03 · Go open
-
-                    **Build on shared tools**
-
-                    Open-source software, datasets & community.
-                    """)),
-                ],
-                widths="equal",
-                align="stretch",
-                gap=1.5,
-            ),
+            intro_figure(8, "A lizard, human infant, chimpanzee, rat, and mouse"),
+            intro_figure(9, "How do we image a mouse?"),
         ],
-        gap=2,
     )
     return
 
@@ -97,91 +69,110 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(powerpoint_build, powerpoint_slide):
-    powerpoint_build(
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "What is an image?",
         [
-            powerpoint_slide(10, "1.1 · Principle of Neuroimaging"),
-            powerpoint_slide(11, "1.1 · Introduction to imaging"),
-            powerpoint_slide(12, "1.1 · Introduction to neuroimaging"),
-            powerpoint_slide(13, "1.1 · Object and image: a lizard and its illustration"),
-            powerpoint_slide(14, "1.1 · Imaging illustrated by Escher’s Reptiles"),
-            powerpoint_slide(15, "1.1 · Imaging as a transform from one space to another"),
-            powerpoint_slide(16, "1.1 · Choosing image features that characterize the object"),
-            powerpoint_slide(17, "1.1 · A hammer and a screw"),
-            powerpoint_slide(18, "1.1 · Introduction to neuroimaging"),
-            powerpoint_slide(19, "1.1 · Introduction to neuroimaging"),
-            powerpoint_slide(20, "1.1 · Animated brain anatomy"),
-            powerpoint_slide(21, "1.1 · The Brain, with animated anatomy"),
-            powerpoint_slide(22, "1.1 · The Brains, illustrated by J. Arthur Thompson"),
-            powerpoint_slide(23, "1.1 · Mouse and human brain anatomy"),
-            powerpoint_slide(24, "1.1 · Space: registration GIF placeholder"),
-            powerpoint_slide(25, "1.1 · Space: ULM placeholder"),
-            powerpoint_slide(26, "1.1 · Space: fULM GIF placeholder"),
-            powerpoint_slide(27, "1.1 · Time: fULM GIF placeholder"),
-            powerpoint_slide(28, "1.1 · Time: a functional ultrasound slice"),
-            powerpoint_slide(29, "1.1 · Time: a functional ultrasound slice with a brain mask"),
-            powerpoint_slide(30, "1.1 · Time: from an ultrasound image to a voxel-by-time carpet plot"),
-            powerpoint_slide(31, "1.1 · Carpet plots for resting, epilepsy, pharmacology, and task"),
-        ]
+            intro_figure(11, "Introduction to imaging"),
+            intro_figure(12, "Introduction to neuroimaging"),
+            intro_figure(13, "Object and image: a lizard and its illustration"),
+            intro_figure(14, "Imaging illustrated by Escher’s Reptiles"),
+            intro_figure(15, "Imaging as a transform between spaces"),
+            intro_figure(16, "Choosing image features that characterize the object"),
+            intro_figure(17, "A hammer and a screw"),
+        ],
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(powerpoint_build, powerpoint_slide):
-    powerpoint_build(
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "What does the brain look like?",
         [
-            powerpoint_slide(32, "1.2 · From neuron to voxel"),
-            powerpoint_slide(33, "1.2 · A single neuron"),
-            powerpoint_slide(34, "1.2 · Multiple neurons"),
-            powerpoint_slide(35, "1.2 · A brain-shaped network of nodes and connections"),
-            powerpoint_slide(36, "1.2 · A network and brain tissue"),
-            powerpoint_slide(37, "1.2 · A network and microscopic vasculature"),
-            powerpoint_slide(38, "1.2 · A network and a magnified view of vasculature"),
-            powerpoint_slide(39, "1.2 · Network, vasculature, and animated microscopy"),
-            powerpoint_slide(
-                40,
-                "1.2 · Events convolved with a hemodynamic response yield a predicted signal",
+            intro_figure(18, "Introduction to neuroimaging"),
+            intro_figure(19, "Introduction to neuroimaging"),
+            intro_figure(20, "Animated brain anatomy"),
+            intro_figure(21, "The Brain, with animated anatomy"),
+            intro_figure(22, "The Brains, illustrated by J. Arthur Thompson"),
+            intro_figure(23, "Mouse and human brain anatomy"),
+        ],
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "From images to time series",
+        [
+            intro_figure(28, "A functional ultrasound slice"),
+            intro_figure(29, "A functional ultrasound slice with a brain mask"),
+            intro_figure(30, "An ultrasound image becomes a voxel-by-time carpet plot"),
+            intro_figure(
+                31, "Carpet plots for resting, epilepsy, pharmacology, and task"
             ),
-            powerpoint_slide(41, "1.2 · Animated brain response and its time course"),
-        ]
+        ],
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(powerpoint_build, powerpoint_slide):
-    powerpoint_build(
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "From neurons to blood vessels",
         [
-            powerpoint_slide(42, "1.3 · Task versus rest: task carpet plot"),
-            powerpoint_slide(43, "1.3 · Task versus rest: task windows and a mean image"),
-            powerpoint_slide(44, "1.3 · Task versus rest: task windows and mean time courses"),
-            powerpoint_slide(
+            intro_figure(33, "A single neuron"),
+            intro_figure(34, "Multiple neurons"),
+            intro_figure(35, "A brain-shaped network"),
+            intro_figure(36, "A network and brain tissue"),
+            intro_figure(37, "Network and microscopic vasculature"),
+            intro_figure(38, "Network and magnified vasculature"),
+            intro_figure(39, "Network, vasculature, and animated microscopy"),
+        ],
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "Predicting the blood-flow response",
+        [
+            intro_figure(
+                40,
+                "Events convolved with a hemodynamic response yield a predicted signal",
+            ),
+            intro_figure(41, "Animated brain response and its time course"),
+        ],
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(intro_figure, intro_topic):
+    intro_topic(
+        "Task vs. rest",
+        [
+            intro_figure(42, "Task versus rest: task carpet plot"),
+            intro_figure(43, "Task windows and a mean image"),
+            intro_figure(44, "Task windows and mean time courses"),
+            intro_figure(
                 45,
-                "1.3 · Task versus rest: brain activity map, linked to the source animation",
+                "Brain activity map, linked to the source animation",
                 href="https://drive.google.com/file/d/19H4BA8Smx9cys4dweUdTFhjH-2hOiNQe/view",
             ),
-        ]
+        ],
     )
-    return
-
-
-@app.cell(hide_code=True)
-def _(powerpoint_slide):
-    powerpoint_slide(46, "1.4 · Multimodality: Plato’s cave 2.0")
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # 2 · Hands-on pipeline
+    # Multimodality
 
-    ## From real data to interpretable results
-
-    - **Acquire & organise:** ICONEUS One / Verasonics + EffUSIve → fUSI-BIDS
-    - **Prepare:** registration & denoising with ConfUSIus
-    - **Analyse:** task-based GLM (human), multimodal imaging (rat & NHP), resting-state connectivity (mouse)
+    ## Plato’s cave 2.0
     """)
     return
 
@@ -190,9 +181,17 @@ def _(mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Data acquisition</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Data acquisition</div>
     </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # What makes a fUSI system?
     """)
     return
 
@@ -226,7 +225,9 @@ def _(Path, mo):
         )
     )
     mo.md(f"""
-    # What makes a fUSI system?
+    # Probe, scanner & software
+
+    <span class="acquisition-cut" hidden></span>
 
     <div style="display:flex; gap:.6rem; margin:1.5rem 0">{_cards}</div>
     """)
@@ -258,6 +259,8 @@ def _(Path, mo):
     )
     mo.md(f"""
     # Ultrasound probes
+
+    <span class="acquisition-cut" hidden></span>
 
     <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:.8rem; margin:1.5rem 0">{probe_cards}</div>
 
@@ -299,6 +302,8 @@ def _(Path, mo):
     mo.md(f"""
     # Ultrasound scanners
 
+    <span class="acquisition-cut" hidden></span>
+
     <div style="display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; margin:1.5rem 0">{cards}</div>
 
     **Probe compatibility?** · **Frequency and pulse rate?** · **Scan software and data export?** · **Fit and sync with other equipment?**
@@ -313,7 +318,7 @@ def _(mo):
         scope = ' scope="col"' if header else ""
         align = "center" if centered else "left"
         tint = "background-color:#173229;" if available else ""
-        return f'<{tag}{scope} style="padding:.5rem 1rem; text-align:{align}; border-bottom:1px solid #2b3548; {tint}">{text}</{tag}>'
+        return f'<{tag}{scope} style="padding:.3rem 1rem; text-align:{align}; border-bottom:1px solid #2b3548; {tint}">{text}</{tag}>'
 
     _workflow_rows = "".join(
         "<tr>"
@@ -339,14 +344,16 @@ def _(mo):
     mo.md(f"""
     # Acquisition software
 
-    <div style="display:flex; gap:.6rem; margin:1.5rem 0">
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>① Acquire</strong></div>
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; gap:.6rem; margin:.8rem 0">
+      <div style="flex:1; min-width:0; padding:.5rem .25rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center; white-space:nowrap; font-size:.85em"><strong>Acquire</strong></div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>② Reconstruct</strong></div>
+      <div style="flex:1; min-width:0; padding:.5rem .25rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center; white-space:nowrap; font-size:.85em"><strong>Reconstruct</strong></div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>③ Monitor</strong></div>
+      <div style="flex:1; min-width:0; padding:.5rem .25rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center; white-space:nowrap; font-size:.85em"><strong>Monitor</strong></div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>④ Store</strong></div>
+      <div style="flex:1; min-width:0; padding:.5rem .25rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center; white-space:nowrap; font-size:.85em"><strong>Store</strong></div>
     </div>
 
     <table style="width:100%; margin:0 auto; text-align:left; border-collapse:collapse">
@@ -361,8 +368,34 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(Path, mo, swap_stops):
-    def _navigation_view(title, intro, photo, alt, cards, credits):
+def _(mo):
+    mo.md("""
+    # Neuronavigation
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    mo.md(f"""
+    # Recognize a slice by its vessels
+
+    <span class="acquisition-cut" hidden></span>
+
+    **Limited coverage?** Use vessel patterns to recognize the slice.
+
+    <div style="width:min(100%, 126cqh); margin:.4rem auto">
+      {mo.image(Path("assets/navigation-coronal-ccf.png"), alt="Doppler slices at CCF AP 4.8, 7.0, and 9.2 mm, above the matching filled Allen atlas labels", width="100%", style={"margin": "0", "display": "block"}).text}
+    </div>
+
+    <small>Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    def navigation_view(title, intro, photo, alt, cards, credits):
         _image = mo.image(
             Path("assets") / photo,
             alt=alt,
@@ -376,6 +409,8 @@ def _(Path, mo, swap_stops):
         return mo.md(f"""
         # {title}
 
+        <span class="acquisition-cut" hidden></span>
+
         {intro}
 
         <div style="display:flex; align-items:center; gap:.8rem; margin:.4rem 0">
@@ -386,20 +421,8 @@ def _(Path, mo, swap_stops):
         <small>{credits}</small>
         """)
 
-    _landmarks = mo.md(f"""
-    # Recognize a slice by its vessels
-
-    **Limited coverage?** Use vessel patterns to recognize the slice.
-
-    <div style="width:min(100%, 126cqh); margin:.4rem auto">
-      {mo.image(Path("assets/navigation-coronal-ccf.png"), alt="Doppler slices at CCF AP 4.8, 7.0, and 9.2 mm, above the matching filled Allen atlas labels", width="100%", style={"margin": "0", "display": "block"}).text}
-    </div>
-
-    <small>Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
-    """)
-
-    _rodent = _navigation_view(
-        "Target a plane with BPS",
+    navigation_view(
+        "Target a plane with Iconeus BPS",
         "**Head-fixed rodents · Iconeus BPS**",
         "navigation-rodent-bps.webp",
         "Vascular images and atlas alignment used to target a mouse brain slice",
@@ -415,8 +438,12 @@ def _(Path, mo, swap_stops):
         ],
         "[Iconeus One](https://iconeus.com/products/iconeus-one/) · [Rat atlas example](https://doi.org/10.1016/j.sleep.2023.11.1098) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.",
     )
+    return (navigation_view,)
 
-    _human = _navigation_view(
+
+@app.cell(hide_code=True)
+def _(navigation_view):
+    navigation_view(
         "Probe position vs. anatomy",
         "**Larger animals & humans · Where is this slice?**",
         "navigation-human-tracking.webp",
@@ -433,26 +460,6 @@ def _(Path, mo, swap_stops):
         ],
         "Open tools: [PLUS](https://plustoolkit.github.io/) + [SlicerIGT](https://www.slicerigt.org/) · Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.",
     )
-
-    # Key presses swap examples in place, with no slide transition.
-    swap_stops([_landmarks, _rodent, _human])
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Which setup fits your experiment?
-
-    | Route | What you get | Trade-off |
-    | :-- | :-- | :-- |
-    | **Iconeus One** | Integrated acquisition and analysis | Plug & play; less sequence control |
-    | **Vevo F2xc + VADA** | General ultrasound research with configurable sequences and channel-data access | More acquisition control; fUSI needs validation |
-    | **Verasonics + AUTC** | Research scanner + proprietary software and support | More configurable; vendor-specific software |
-    | **Verasonics + EffUSIve** | Research scanner + open-source software and community support | Most flexible; alpha, requires expertise |
-
-    **Choose by control, expertise, budget and experimental needs.**
-    """)
     return
 
 
@@ -496,9 +503,26 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    # Which setup fits your experiment?
+
+    | Route | What you get | Trade-off |
+    | :-- | :-- | :-- |
+    | **Iconeus One** | Integrated acquisition and analysis | Plug & play; less sequence control |
+    | **Vevo F2xc + VADA** | General ultrasound research with configurable sequences and channel-data access | More acquisition control; fUSI needs validation |
+    | **Verasonics + AUTC** | Research scanner + proprietary software and support | More configurable; vendor-specific software |
+    | **Verasonics + EffUSIve** | Research scanner + open-source software and community support | Most flexible; alpha, requires expertise |
+
+    **Choose by control, expertise, budget and experimental needs.**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">fUSI-BIDS &amp; registration</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Standardization</div>
     </div>
     """)
     return
@@ -507,7 +531,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # Standardization
+    # Why standardize?
 
     - Data Standardization (fUSI-BIDS)
       - Nice logo
@@ -555,6 +579,17 @@ def _(mo):
         ],
         gap=1,
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Registration</div>
+    </div>
+    """)
     return
 
 
@@ -1004,8 +1039,8 @@ def _(figures, fragment, mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Denoising</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Denoising</div>
     </div>
     """)
     return
@@ -1266,8 +1301,8 @@ def _(mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
     </div>
     """)
     return
@@ -1277,8 +1312,8 @@ def _(mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Hands-on</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Hands-on</div>
     </div>
     """)
     return
@@ -1288,8 +1323,8 @@ def _(mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
     </div>
     """)
     return
@@ -1323,8 +1358,8 @@ def _():
         captioned,
         fig_png,
         fragment,
-        powerpoint_build,
-        powerpoint_slide,
+        intro_figure,
+        intro_topic,
         row,
         swap_stops,
     )
@@ -1350,11 +1385,11 @@ def _():
         fig_png,
         figures,
         fragment,
+        intro_figure,
+        intro_topic,
         mo,
         np,
         plt,
-        powerpoint_build,
-        powerpoint_slide,
         row,
         swap_stops,
     )

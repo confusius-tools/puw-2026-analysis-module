@@ -56,114 +56,101 @@ body,
   container-type: size;
 }
 
-.powerpoint-slide {
-  position: relative;
-  container-type: inline-size;
-  width: min(100%, 140vh);
-  aspect-ratio: 16 / 9;
-  margin-inline: auto;
+/* Animate each edge independently: adjacent content slides cut; dividers slide. */
+@property --acquisition-left {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --acquisition-right {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut) {
+  transform: translateX(calc(150% * (var(--acquisition-right) - var(--acquisition-left)))) !important;
+  opacity: calc(1 - var(--acquisition-left) - var(--acquisition-right)) !important;
+  transition: --acquisition-left var(--acquisition-left-time, .8s) cubic-bezier(.26,.86,.44,.985),
+              --acquisition-right var(--acquisition-right-time, .8s) cubic-bezier(.26,.86,.44,.985) !important;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut).past {
+  --acquisition-left: 1;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut).future {
+  --acquisition-right: 1;
+}
+
+.reveal .slides > section:has(.acquisition-cut) + section:has(.acquisition-cut) {
+  --acquisition-right-time: 0s;
+}
+
+.reveal .slides > section:has(.acquisition-cut):has(+ section .acquisition-cut) {
+  --acquisition-left-time: 0s;
+}
+
+.intro-figure {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--marimo-heading-font);
-  line-height: 1.15;
 }
 
-.reveal .powerpoint-slide {
-  width: min(100%, 160cqh);
-}
-
-.powerpoint-slide a {
+.intro-figure a {
   display: block;
 }
 
-.powerpoint-slide img {
+.intro-figure img {
   max-width: 100%;
+  padding: 0;
 }
 
-.powerpoint-build:not(.reveal *) .fragment ~ .fragment {
+.intro-frames:not(.reveal *) .fragment ~ .fragment {
   display: none;
 }
 
-.powerpoint-slide h2 {
-  position: absolute;
-  top: 3%;
-  inset-inline: 3%;
-  margin: 0;
-  color: var(--foreground);
-  font: 600 3.8cqw/1.1 var(--marimo-heading-font);
-  text-align: left;
+@media (prefers-reduced-motion: no-preference) {
+  .reveal .slides section.present .intro-frames {
+    animation: intro-fade-in 240ms ease-out;
+  }
+}
+
+@keyframes intro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.intro-figure-label {
+  text-align: center;
   pointer-events: none;
 }
 
-.powerpoint-section {
-  margin-inline-end: 0.5em;
-  color: var(--primary);
-}
-
-.powerpoint-slide.is-divider h2 {
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 6.5cqw;
-  font-weight: 700;
-  text-align: center;
-}
-
-.is-divider .powerpoint-section {
-  display: block;
-  margin: 0 0 0.6em;
-  font-size: 3cqw;
-}
-
-.is-divider small {
-  display: block;
-  margin-top: 0.65em;
+.intro-figure-label.credit,
+.intro-figure-label.credit-right {
   color: var(--muted-foreground);
-  font-size: 0.5em;
-  font-weight: 500;
 }
 
-.powerpoint-label {
-  position: absolute;
-  color: var(--foreground);
-  text-align: center;
-  white-space: pre;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.powerpoint-label.vertical {
-  transform: translate(-50%, -50%) rotate(-90deg);
-}
-
-.powerpoint-label.credit,
-.powerpoint-label.credit-right {
-  color: var(--muted-foreground);
-  transform: translateY(-100%);
-}
-
-.powerpoint-label.credit-right {
-  transform: translate(-100%, -100%);
-}
-
-.powerpoint-label.question {
+.intro-figure-label.question {
   font-weight: 700;
   color: var(--primary);
 }
 
-.powerpoint-label.events {
+.intro-figure-label.events {
   color: var(--primary);
 }
 
-.powerpoint-label.response {
+.intro-figure-label.response {
   color: #68bded;
 }
 
-.powerpoint-label.prediction {
+.intro-figure-label.prediction {
   color: #ce9af5;
 }
 
-.powerpoint-label.operator,
-.powerpoint-label.plot-axis {
+.intro-figure-label.operator,
+.intro-figure-label.plot-axis {
   color: var(--muted-foreground);
 }
 

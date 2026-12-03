@@ -22,7 +22,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 ## Workshop introduction
 
-- `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` holds the original headings, labels, and credits as text for Marimo’s theme. Slides 20, 21, 39, and 41 include the embedded animations. Slides 24–27 retain the source deck's registration, ULM, and fULM placeholders.
+- `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` preserves the original metadata, labels, and credits. The notebook groups the illustrations into native topic slides with its own headings; it skips the source dividers and unfinished placeholders. Assets 20, 21, 39, and 41 contain the original embedded animations.
 - `jc-introduction/slide-40.webp`: redraw of the events, hemodynamic response, and predicted BOLD signal illustration from the supplied deck. The illustrative signal uses event times convolved with a double-gamma response.
 
 ## Probe photos

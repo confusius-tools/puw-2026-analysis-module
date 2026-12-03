@@ -36,8 +36,8 @@ def _slide_text(runs):
     return "".join(parts)
 
 
-def powerpoint_slide(number: int, alt: str, *, href: str | None = None):
-    """Display a slide from the workshop's PowerPoint introduction."""
+def intro_figure(number: int, alt: str, *, href: str | None = None):
+    """Display workshop intro artwork with its original labels and credits."""
     layout = _introduction_layout()[str(number)]
     path = INTRODUCTION_ASSETS / f"slide-{number:02d}.webp"
     image = mo.image(
@@ -48,19 +48,30 @@ def powerpoint_slide(number: int, alt: str, *, href: str | None = None):
     ).text
     if href is not None:
         image = f'<a href="{escape(href, quote=True)}" target="_blank" rel="noopener">{image}</a>'
-    kind = " is-divider" if layout.get("divider") else ""
-    section = escape(layout["section"])
-    title = _slide_text(layout["title"])
+    anchors = {
+        "vertical": "translate(-50%, -50%) rotate(-90deg)",
+        "credit": "translateY(-100%)",
+        "credit-right": "translate(-100%, -100%)",
+    }
+    # These five frames share an off-centre collage; crop them as a group so it stays still.
+    x, y, width, height = (20, 14, 72, 84) if 3 <= number <= 7 else (0, 0, 100, 100)
     labels = "".join(
-        f'<span class="powerpoint-label {label.get("kind", "")}" '
-        f'style="left:{label["left"]}%;top:{label["top"]}%;'
-        f'font-size:{label["size"]}cqw">{_slide_text(label["runs"])}</span>'
+        f'<span class="intro-figure-label {label.get("kind", "")}" '
+        f'style="position:absolute;left:{max(label["left"], x + 1)}%;top:{label["top"]}%;'
+        f'transform:{anchors.get(label.get("kind"), "translate(-50%, -50%)")};'
+        f'font-size:{label["size"] * (1 if label.get("kind") in {"credit", "credit-right", "question", "operator"} else 1.18):g}cqw;'
+        f'white-space:pre">{_slide_text(label["runs"])}</span>'
         for label in layout["labels"]
     )
+    # Keep geometry in the output so it also fits when the live deck has stale CSS.
+    max_width = 128 * width / height
     return mo.Html(
-        f'<div class="powerpoint-slide{kind}">{image}'
-        f'<h2><span class="powerpoint-section">{section}</span>{title}</h2>'
-        f"{labels}</div>"
+        '<div class="intro-figure" style="position:relative;overflow:hidden;'
+        f'width:min(100%, {max_width:g}cqh, {max_width:g}vh);'
+        f'aspect-ratio:{16 * width}/{9 * height};margin:0 auto;line-height:1.15">'
+        '<div style="position:absolute;container-type:inline-size;'
+        f'width:{10000 / width:g}%;left:{-100 * x / width:g}%;top:{-100 * y / height:g}%">'
+        f"{image}{labels}</div></div>"
     )
 
 
@@ -124,9 +135,14 @@ def swap_stops(stops, start=0):
     return mo.Html(f'<div style="display: grid">{"".join(layers)}</div>')
 
 
-def powerpoint_build(slides):
-    """Keep the successive builds of one PowerPoint topic on one Marimo page."""
-    return mo.Html(f'<div class="powerpoint-build">{swap_stops(slides).text}</div>')
+def intro_topic(title, frames):
+    """Present an intro topic with a fixed title and successive illustrations."""
+    return mo.Html(
+        '<div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font);'
+        'font-size:clamp(1.8rem, 4.5cqw, 3.8rem);font-weight:700;'
+        'line-height:1.12;margin:0 0 .35rem;text-align:left">'
+        f'{escape(title)}</div><div class="intro-frames">{swap_stops(frames).text}</div>'
+    )
 
 
 def row(items, justify="center", gap=3):
