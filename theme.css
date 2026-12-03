@@ -61,6 +61,105 @@ body,
   container-type: size;
 }
 
+/* Animate each edge independently: adjacent content slides cut; dividers slide. */
+@property --acquisition-left {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --acquisition-right {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut) {
+  transform: translateX(calc(150% * (var(--acquisition-right) - var(--acquisition-left)))) !important;
+  opacity: calc(1 - var(--acquisition-left) - var(--acquisition-right)) !important;
+  transition: --acquisition-left var(--acquisition-left-time, .8s) cubic-bezier(.26,.86,.44,.985),
+              --acquisition-right var(--acquisition-right-time, .8s) cubic-bezier(.26,.86,.44,.985) !important;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut).past {
+  --acquisition-left: 1;
+}
+
+.reveal.slide:not(.overview) .slides > section:has(.acquisition-cut).future {
+  --acquisition-right: 1;
+}
+
+.reveal .slides > section:has(.acquisition-cut) + section:has(.acquisition-cut) {
+  --acquisition-right-time: 0s;
+}
+
+.reveal .slides > section:has(.acquisition-cut):has(+ section .acquisition-cut) {
+  --acquisition-left-time: 0s;
+}
+
+.intro-figure {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--marimo-heading-font);
+}
+
+.intro-figure a {
+  display: block;
+}
+
+.intro-figure img {
+  max-width: 100%;
+  padding: 0;
+}
+
+.intro-frames:not(.reveal *) .fragment ~ .fragment,
+.probe-views:not(.reveal *) .fragment ~ .fragment {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal .slides section.present .intro-frames {
+    animation: intro-fade-in 240ms ease-out;
+  }
+}
+
+@keyframes intro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.intro-figure-label {
+  text-align: center;
+  pointer-events: none;
+}
+
+.intro-figure-label.credit,
+.intro-figure-label.credit-right {
+  color: var(--muted-foreground);
+}
+
+.intro-figure-label.question {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.intro-figure-label.events {
+  color: var(--primary);
+}
+
+.intro-figure-label.response {
+  color: #68bded;
+}
+
+.intro-figure-label.prediction {
+  color: #ce9af5;
+}
+
+.intro-figure-label.operator,
+.intro-figure-label.plot-axis {
+  color: var(--muted-foreground);
+}
+
 /* Slide numbers, as "current / total". marimo does not turn on the slide numbers of
    reveal.js, so CSS counters fill the empty number box that reveal.js leaves in the
    deck. reveal.js gives the class `past` to every slide before the current one.

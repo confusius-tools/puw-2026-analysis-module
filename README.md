@@ -12,6 +12,13 @@ uv sync --locked
 uv run marimo edit slides.py
 ```
 
+`uv sync` installs the local `puw_2026_analysis_module` package in editable mode.
+Keep demo settings and calls in the slide that first uses them. Shared imports
+and the plot theme are in the last cell of `slides.py`; the layout helpers, figure
+renderers, and Eiffel Tower simulation live in `src/puw_2026_analysis_module/`.
+Run the deck from the repository root so it can find its assets and layout.
+If a shared helper edit leaves a figure stale, clear `__marimo__/cache/` and rerun.
+
 Open the app preview to see the slides layout. Each cell with visible output
 becomes a slide by default. Use the layout sidebar to set slide types and
 speaker notes; marimo saves these settings in `layouts/`, which must stay in Git.
