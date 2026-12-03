@@ -24,11 +24,20 @@
         "type": "slide"
       },
       {},
+      {
+        "speakerNotes": "Whole-brain rodent volumes may not need plane targeting during acquisition. Registration can still be needed for comparisons across animals."
+      },
+      {
+        "speakerNotes": "BPS matches 3D Doppler to a vascular reference already aligned to Allen. Choose a target plane and the motorized stage moves the probe. Rat atlas registration has also been reported (https://doi.org/10.1016/j.sleep.2023.11.1098); this does not establish turnkey rat BPS support."
+      },
+      {
+        "speakerNotes": "Soloukey et al. used a custom helmet and custom tracking software. For an open workflow, PLUS handles calibration and tracking, OpenIGTLink streams images and poses, and 3D Slicer/SlicerIGT displays and aligns them. The tools need integration and validation. Other examples: motorized stage with MRI in macaques (https://pmc.ncbi.nlm.nih.gov/articles/PMC12305011/), and MRI atlas registration in neonates (https://doi.org/10.1038/s41467-021-21387-x)."
+      },
       {},
       {},
-      {},
-      {},
-      {},
+      {
+        "speakerNotes": "Cost marks show an indicative workshop ranking (Iconeus One > Vevo F2xc + VADA > Verasonics + AUTC > Verasonics + EffUSIve), not matched vendor quotes. Compare equivalent probes, options and support, and budget for integration time. Expertise and flexibility are qualitative; acquisition formats describe the workflows discussed, not all possible configurations. Sources: https://iconeus.com/products/probes/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC9039668/ ; https://fusi-functional-ultrasound-imaging.com/home/technology/ ; https://effusive.tools/user-guide/z-stacks/ ."
+      },
       {},
       {},
       {},

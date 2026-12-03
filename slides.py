@@ -378,24 +378,40 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(Path, mo):
     mo.md(f"""
-    # Recognize a slice by its vessels
+    # Neuronavigation?
 
     <span class="acquisition-cut" hidden></span>
 
-    **Limited coverage?** Use vessel patterns to recognize the slice.
+    <div style="font-size:.85em; line-height:1.35"><strong>Whole-brain volume?</strong> Usually no need to target a plane during acquisition.<br><strong>Comparing 2D slices across animals?</strong> Use prior registration & landmarks to find the same plane.</div>
 
-    <div style="width:min(100%, 126cqh); margin:.4rem auto">
+    <div style="width:min(100%, 116cqh); margin:.2rem auto">
       {mo.image(Path("assets/navigation-coronal-ccf.png"), alt="Doppler slices at CCF AP 4.8, 7.0, and 9.2 mm, above the matching filled Allen atlas labels", width="100%", style={"margin": "0", "display": "block"}).text}
     </div>
 
-    <small>Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
+    <small style="display:block; font-size:.65em; line-height:1.25">Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(Path, mo):
-    def navigation_view(title, intro, photo, alt, cards, credits):
+    mo.md(f"""
+    # Iconeus BPS for rodents
+
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="width:min(100%, 87cqh); margin:.25rem auto">
+      {mo.image(Path("assets/navigation-rodent-bps.webp"), alt="Mouse example: align a 3D vessel map to the Allen atlas and move the motorized probe to the target plane", width="100%", style={"display": "block", "margin": "0"}).text}
+    </div>
+
+    <small style="display:block; font-size:.65em; line-height:1.25">Mouse example · [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    def _navigation_view(title, intro, photo, alt, cards, credits):
         _image = mo.image(
             Path("assets") / photo,
             alt=alt,
@@ -403,7 +419,7 @@ def _(Path, mo):
             style={"margin": "0", "display": "block"},
         ).text
         _cards = "".join(
-            f'<div style="padding:.7rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{label}</strong><br>{text}</div>'
+            f'<div style="padding:.5rem .65rem; line-height:1.25; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{label}</strong><br>{text}</div>'
             for label, text in cards
         )
         return mo.md(f"""
@@ -414,52 +430,38 @@ def _(Path, mo):
         {intro}
 
         <div style="display:flex; align-items:center; gap:.8rem; margin:.4rem 0">
-          <div style="flex:1; min-width:0"><div style="width:min(100%, 57cqh); margin:auto">{_image}</div></div>
-          <div style="flex:1; min-width:0; display:grid; gap:.6rem; font-size:.9em">{_cards}</div>
+          <div style="flex:1.5; min-width:0"><div style="width:min(100%, 88cqh); margin:auto">{_image}</div></div>
+          <div style="flex:1; min-width:0; display:grid; gap:.4rem; font-size:.82em">{_cards}</div>
         </div>
 
-        <small>{credits}</small>
+        <small style="display:block; font-size:.65em; line-height:1.25">{credits}</small>
         """)
 
-    navigation_view(
-        "Target a plane with Iconeus BPS",
-        "**Head-fixed rodents · Iconeus BPS**",
-        "navigation-rodent-bps.webp",
-        "Vascular images and atlas alignment used to target a mouse brain slice",
+    _navigation_view(
+        "Navigating larger brains",
+        "**No ready-made vascular navigation workflow.**",
+        "navigation-human-tracking.webp",
+        "Ultrasound probe path reconstructed from optical tracking of the probe and personalized helmet",
         [
             (
-                "Head-fixed rodents · Iconeus BPS",
-                "Commercial system with a motorized probe. Mouse atlas included; atlas registration also demonstrated in rats.",
+                "Human example",
+                "Optical tracking → MRI",
             ),
             (
-                "How it targets a slice",
-                "Match a 3D vessel map to an atlas, then move the probe to the chosen plane.",
+                "Open toolbox",
+                "PLUS · OpenIGTLink · SlicerIGT",
             ),
         ],
-        "[Iconeus One](https://iconeus.com/products/iconeus-one/) · [Rat atlas example](https://doi.org/10.1016/j.sleep.2023.11.1098) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.",
+        "Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).",
     )
-    return (navigation_view,)
+    return
 
 
 @app.cell(hide_code=True)
-def _(navigation_view):
-    navigation_view(
-        "Probe position vs. anatomy",
-        "**Larger animals & humans · Where is this slice?**",
-        "navigation-human-tracking.webp",
-        "Personalized helmet with optical markers on the head and ultrasound probe",
-        [
-            (
-                "Navigation · Where is the probe?",
-                "Fixed holder · motorized stage · optical tracking (shown)",
-            ),
-            (
-                "Registration · What’s in the image?",
-                "Align to MRI or an atlas.",
-            ),
-        ],
-        "Open tools: [PLUS](https://plustoolkit.github.io/) + [SlicerIGT](https://www.slicerigt.org/) · Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.",
-    )
+def _(mo):
+    mo.md("""
+    # Multimodal recordings
+    """)
     return
 
 
@@ -470,30 +472,37 @@ def _(mo):
 
     <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.8rem; margin:1rem 0">
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
-        <div style="color:#68bded; font-weight:700">01 · Describe the scan</div>
+        <div style="color:#68bded; font-weight:700">01 · Save the metadata</div>
         <div style="display:grid; gap:.45rem; margin-top:.55rem; font-size:.82em; line-height:1.25">
-          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Context</strong><br>Subject · session · task / rest · awake / anaesthetised</div>
-          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Geometry</strong><br>Probe · pose · voxel size · reference angiogram</div>
-          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Signal</strong><br>Sequence · Doppler / IQ / RF · frame times</div>
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Context</strong><br>Subject · session · condition</div>
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Geometry</strong><br>Probe · pose · voxel size</div>
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Signal</strong><br>Sequence · data format · frame times</div>
         </div>
       </div>
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
         <div style="color:#f5c2ca; font-weight:700">02 · Align the clocks</div>
-        <svg viewBox="0 0 510 208" role="img" aria-label="Two shared sync pulses are recorded in both the ultrasound and task streams. Ultrasound frame times and task events are logged on their respective clocks." style="display:block; width:100%; margin:.35rem 0">
-          <rect x="114" y="39" width="376" height="51" rx="8" fill="#1a2030"/>
-          <rect x="114" y="108" width="376" height="51" rx="8" fill="#1a2030"/>
-          <path d="M126 65H478 M126 134H478" stroke="#526176" stroke-width="2"/>
-          <path d="M153 25V158 M451 25V158" stroke="#f392a1" stroke-width="2" stroke-dasharray="4 5"/>
-          <path d="M178 58v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14" stroke="#68bded" stroke-width="3" stroke-linecap="round"/>
-          <path d="M231 125l9 9 -9 9 -9 -9z M351 125l9 9 -9 9 -9 -9z" fill="#e6bf77"/>
-          <path d="M145 65h5V50h6v15h5 M443 65h5V50h6v15h5 M145 134h5v-15h6v15h5 M443 134h5v-15h6v15h5" fill="none" stroke="#f392a1" stroke-width="2.5" stroke-linejoin="round"/>
-          <g fill="#f8f9fb" font-size="17">
-            <text x="0" y="62">Ultrasound</text><text x="0" y="132">Task /</text><text x="0" y="151">behaviour</text>
-            <text x="153" y="19" text-anchor="middle" fill="#f5c2ca">Sync pulse 1</text><text x="451" y="19" text-anchor="middle" fill="#f5c2ca">Sync pulse 2</text>
-            <text x="132" y="188" fill="#68bded">│ Doppler frame</text><text x="322" y="188" fill="#e6bf77">◆ Task event</text>
+        <svg viewBox="0 0 560 210" role="img" aria-label="Three shared timing pulses align the clocks of a Doppler frame stream, an on-off stimulus, and a fluctuating behaviour trace." style="display:block; width:100%; margin:.35rem 0">
+          <g fill="#1a2030">
+            <rect x="118" y="36" width="420" height="45" rx="8"/>
+            <rect x="118" y="86" width="420" height="45" rx="8"/>
+            <rect x="118" y="136" width="420" height="45" rx="8"/>
           </g>
+          <path d="M156 30v151 M328 30v151 M500 30v151" stroke="#f392a1" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>
+          <g fill="#f392a1">
+            <circle cx="156" cy="27" r="3.5"/><circle cx="328" cy="27" r="3.5"/><circle cx="500" cy="27" r="3.5"/>
+          </g>
+          <path d="M130 58H526" stroke="#526176" stroke-width="1.2"/>
+          <path d="M137 52v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12" stroke="#68bded" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M130 119h63V97h76v22h91V97h92v22h74" fill="none" stroke="#e6bf77" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M130 164l8 -4 8 8 8 -6 8 1 8 5 8 -9 8 3 8 -5 8 11 8 -4 8 -12 8 3 8 8 8 -5 8 11 8 -5 8 2 8 -8 8 9 8 -2 8 -14 8 3 8 8 8 -5 8 9 8 -3 8 -7 8 5 8 -5 8 9 8 2 8 -11 8 8 8 -16 8 4 8 11 8 -6 8 10 8 -5 8 2 8 -12 8 10 8 -3 8 8 8 2 8 -8 8 3 8 -8 4 5" fill="none" stroke="#8cd9ac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-size="17" font-weight="600">
+            <text x="156" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 1</text><text x="328" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 2</text><text x="500" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 3</text>
+            <text x="0" y="64" fill="#68bded">fUSI frames</text><text x="0" y="114" fill="#e6bf77">Stimulus</text><text x="0" y="164" fill="#8cd9ac">Behaviour</text>
+          </g>
+          <path d="M118 195H535l-6 -4m6 4 -6 4" fill="none" stroke="#9fb7bc" stroke-width="1.4"/>
+          <text x="112" y="200" text-anchor="end" fill="#9fb7bc" font-size="15">Time</text>
         </svg>
-        <div style="font-size:.82em; line-height:1.3">Log shared pulses (e.g. TTL) on both clocks. Repeat them to check for drift, not just offset.</div>
+        <div style="font-size:.82em; line-height:1.3">Log shared pulses to check clock offset and drift.</div>
       </div>
     </div>
     """)
@@ -505,14 +514,14 @@ def _(mo):
     mo.md("""
     # Which setup fits your experiment?
 
-    | Route | What you get | Trade-off |
-    | :-- | :-- | :-- |
-    | **Iconeus One** | Integrated acquisition and analysis | Plug & play; less sequence control |
-    | **Vevo F2xc + VADA** | General ultrasound research with configurable sequences and channel-data access | More acquisition control; fUSI needs validation |
-    | **Verasonics + AUTC** | Research scanner + proprietary software and support | More configurable; vendor-specific software |
-    | **Verasonics + EffUSIve** | Research scanner + open-source software and community support | Most flexible; alpha, requires expertise |
+    | Route | Expertise needed | fUSI coverage | Flexibility | Cost |
+    | :-- | :--: | :--: | :--: | :--: |
+    | **Iconeus One** | 🔧 | 2D+t · 3D+t | 🧩 | 💰💰💰💰 |
+    | **Vevo F2xc + VADA** | 🔧🔧 | 2D+t<sup>†</sup> | 🧩🧩 | 💰💰💰 |
+    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D+t · 3D+t<sup>&#42;</sup> | 🧩🧩🧩 | 💰💰 |
+    | **Verasonics + EffUSIve** | 🔧🔧🔧 | 2D+t · 3D+t<sup>&#42;‡</sup> | 🧩🧩🧩🧩 | 💰 |
 
-    **Choose by control, expertise, budget and experimental needs.**
+    <small style="display:block; font-size:.7em; line-height:1.3">More marks = more expertise needed (🔧), flexibility (🧩), or cost (💰). Indicative ranks.<br>* No known motorized 3D+t support. ‡ EffUSIve 3D+t planned Jan. 2027. † Vevo 2D+t to be confirmed.</small>
     """)
     return
 
