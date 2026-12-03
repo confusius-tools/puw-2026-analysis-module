@@ -235,26 +235,48 @@ def _(Path, mo):
 
 
 @app.cell(hide_code=True)
-def _(Path, mo):
-    def _probe_card(photo, name):
+def _(Path, mo, swap_stops):
+    def _probe_card(photo, name, fov, description):
         image = mo.image(
             Path("assets") / f"{photo}.webp",
             alt=f"Iconeus {name} probe (example)",
             width="100%",
             style={"display": "block", "margin": "0"},
         ).text
+        diagram = mo.image(
+            Path("assets") / f"probe-fov-{fov}.png",
+            alt=description,
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        )
+        views = swap_stops([mo.Html(image), diagram]).text
         return f"""
         <div style="min-width:0; padding:.6rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
-          <div style="margin-top:.4rem; line-height:1.25"><strong>{name}</strong></div>
+          <div class="probe-views" style="width:100%; overflow:hidden; border-radius:8px">{views}</div>
+          <div style="margin-top:.4rem; line-height:1.25; text-align:center"><strong>{name}</strong></div>
         </div>"""
 
     probe_cards = "".join(
         _probe_card(*probe)
         for probe in (
-            ("probe-iconeus-linear", "Linear"),
-            ("probe-iconeus-multiarray", "Stacked linear"),
-            ("probe-iconeus-rca", "Volumetric"),
+            (
+                "probe-iconeus-linear",
+                "Linear",
+                "linear",
+                "One 400 µm imaging slab over the Allen mouse brain",
+            ),
+            (
+                "probe-iconeus-multiarray",
+                "Stacked linear",
+                "multiarray",
+                "Four 400 µm slabs, spaced 2.1 mm centre to centre",
+            ),
+            (
+                "probe-iconeus-rca",
+                "Volumetric",
+                "rca",
+                "One volume over the Allen mouse brain with an illustrative 8.8 mm footprint",
+            ),
         )
     )
     mo.md(f"""
@@ -514,14 +536,14 @@ def _(mo):
     mo.md("""
     # Which setup fits your experiment?
 
-    | Route | Expertise needed | fUSI coverage | Flexibility | Cost |
-    | :-- | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D+t · 3D+t | 🧩 | 💰💰💰💰 |
-    | **Vevo F2xc + VADA** | 🔧🔧 | 2D+t<sup>†</sup> | 🧩🧩 | 💰💰💰 |
-    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D+t · 3D+t<sup>&#42;</sup> | 🧩🧩🧩 | 💰💰 |
-    | **Verasonics + EffUSIve** | 🔧🔧🔧 | 2D+t · 3D+t<sup>&#42;‡</sup> | 🧩🧩🧩🧩 | 💰 |
+    | Route | Expertise | Coverage | Motorized 3D | Flexibility | Cost |
+    | :-- | :--: | :--: | :--: | :--: | :--: |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | 💰💰💰💰 |
+    | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | 💰💰💰 |
+    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | — | 🧩🧩🧩 | 💰💰 |
+    | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | — | 🧩🧩🧩🧩 | 💰 |
 
-    <small style="display:block; font-size:.7em; line-height:1.3">More marks = more expertise needed (🔧), flexibility (🧩), or cost (💰). Indicative ranks.<br>* No known motorized 3D+t support. ‡ EffUSIve 3D+t planned Jan. 2027. † Vevo 2D+t to be confirmed.</small>
+    <small style="display:block; font-size:.7em; line-height:1.3">&#42; EffUSIve 3D planned Jan. 2027.</small>
     """)
     return
 

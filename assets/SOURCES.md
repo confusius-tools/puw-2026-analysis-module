@@ -25,6 +25,10 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 - `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` preserves the original metadata, labels, and credits. The notebook groups the illustrations into native topic slides with its own headings; it skips the source dividers and unfinished placeholders. Assets 20, 21, 39, and 41 contain the original embedded animations.
 - `jc-introduction/slide-40.webp`: redraw of the events, hemodynamic response, and predicted BOLD signal illustration from the supplied deck. The illustrative signal uses event times convolved with a double-gamma response.
 
+## Probe fields of view
+
+- `probe-fov-{linear,multiarray,rca}.png`: workshop schematics over a surface derived from the [Allen Mouse Brain CCFv3](https://doi.org/10.1016/j.cell.2020.04.007), via BrainGlobe `allen_mouse_100um`. Linear and MultiArray slabs are 400 µm thick; the four MultiArray slabs are spaced 2.1 mm centre to centre ([Bertolo et al., 2023](https://doi.org/10.1162/imag_a_00030)). The RCA box uses an illustrative 8.8 mm footprint, not a verified field-of-view specification.
+
 ## Probe photos
 
 Photos are from the Iconeus [2D and 3D probes](https://iconeus.com/products/probes/) page and remain Iconeus' copyrighted material (same terms as the scanner photos above). Center-cropped to 4:3 tiles.

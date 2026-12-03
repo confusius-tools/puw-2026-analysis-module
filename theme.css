@@ -107,7 +107,8 @@ body,
   padding: 0;
 }
 
-.intro-frames:not(.reveal *) .fragment ~ .fragment {
+.intro-frames:not(.reveal *) .fragment ~ .fragment,
+.probe-views:not(.reveal *) .fragment ~ .fragment {
   display: none;
 }
 
