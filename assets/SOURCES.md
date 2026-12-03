@@ -12,6 +12,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 ## Neuronavigation figures
 
+- `navigation-coronal-ccf.png`: three coronal slices of the mouse vascular template from [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) and [Macé & Montaldo (2020), June 2021 metadata update](https://doi.org/10.5281/zenodo.4905862) (template CC BY 4.0), shown above matching, filled [Allen Mouse Brain CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) atlas labels in their original colors, drawn by ConfUSIus from BrainGlobe `allen_mouse_10um`. Generated with `puw_2026_analysis_module.figures.render_navigation_slices`.
 - `navigation-rodent-bps.webp`: resized full Figure 1, Nouhoum et al., [Scientific Reports (2021)](https://doi.org/10.1038/s41598-021-94764-7), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - `navigation-human-tracking.webp`: cropped panel B of Figure 1, Soloukey et al., [Science Advances (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

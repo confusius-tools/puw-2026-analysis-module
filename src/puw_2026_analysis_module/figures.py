@@ -13,6 +13,76 @@ from matplotlib.patches import Rectangle
 from .presentation import ACCENT, OUTLINE, PANEL, fig_png
 
 
+def render_navigation_slices(path):
+    """Save three coronal Doppler slices above their filled Allen CCF labels."""
+    template = cf.datasets.fetch_template_brunner_grillet_2021(print_citation=False)
+    atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_10um")
+    annotation = atlas.annotation
+    scale = np.diag([5, 5, 5, 1])
+    # The published template is already in CCF; sample the 10 µm labels on its 50 µm grid.
+    np.testing.assert_allclose(
+        annotation.fusi.affine.voxel_to_world @ scale,
+        template.fusi.affine.voxel_to_world,
+    )
+    k = np.array([96, 140, 184])
+    doppler = template.isel(k=k).to_numpy()
+    labels = annotation.isel(
+        k=5 * k, j=slice(None, None, 5), i=slice(None, None, 5)
+    ).to_numpy()
+    assert labels.shape == doppler.shape and np.all((labels != 0).any(axis=(1, 2)))
+
+    ap_mm = k * 0.05
+    volume = cf.create_voxeldata(
+        doppler,
+        dims=("k", "j", "i"),
+        spacing=(ap_mm[1] - ap_mm[0], 0.05, 0.05),
+        origin=(ap_mm[0], 0, 0),
+    )
+    mask = volume.copy(data=labels).assign_attrs(annotation.attrs)
+    vmax = np.nanpercentile(doppler[doppler > 0], 99.5)
+    background = "#090c10"
+    cmap = plt.get_cmap("inferno").with_extremes(under=background, bad=background)
+    fig, axes = plt.subplots(2, 3, figsize=(10.8, 5.3), facecolor=background)
+    options = {
+        "slice_mode": "z",
+        "slice_coords": ap_mm.tolist(),
+        "bg_color": background,
+        "show_axes": False,
+        "show_titles": False,
+        "show_colorbar": False,
+        "figure": fig,
+    }
+    cf.plotting.plot_volume(
+        volume, cmap=cmap, vmin=0.015 * vmax, vmax=vmax, axes=axes[0], **options
+    )
+    cf.plotting.plot_volume(
+        mask,
+        cmap=mask.attrs["cmap"].with_extremes(bad=background),
+        threshold=0.5,
+        resample_interpolation="nearest",
+        axes=axes[1],
+        **options,
+    )
+    for ax, ap in zip(axes[0], ap_mm, strict=True):
+        ax.set_title(f"CCF AP {ap:.1f} mm", color="#f8f9fb", fontsize=17)
+    for y, label in ((0.70, "fUSI"), (0.25, "Allen CCF")):
+        fig.text(
+            0.018,
+            y,
+            label,
+            color="#f8f9fb",
+            fontsize=15,
+            rotation=90,
+            ha="center",
+            va="center",
+        )
+    fig.subplots_adjust(
+        left=0.04, right=1, bottom=0, top=0.92, wspace=0.04, hspace=0.06
+    )
+    fig.savefig(path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
 def render_space_stops(rotation_deg, shift_mm):
     """Draw one 3D scan at each stop from voxel space to physical space.
 

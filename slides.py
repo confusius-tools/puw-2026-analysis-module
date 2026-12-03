@@ -173,228 +173,6 @@ def _(powerpoint_slide):
 
 
 @app.cell(hide_code=True)
-def _(Path, mo):
-    def _card(photo, label, alt):
-        image = mo.image(
-            Path("assets") / f"{photo}.webp",
-            alt=alt,
-            width="100%",
-            style={"display": "block", "margin": "0"},
-        ).text
-        return f"""
-        <div style="flex:1; min-width:0; padding:.6rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
-          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
-          <div style="margin-top:.4rem"><strong>{label}</strong></div>
-        </div>"""
-
-
-    _arrow = '<div style="align-self:center; color:#f5c2ca; font-size:1.5em">+</div>'
-    _cards = _arrow.join(
-        _card(*item) for item in (
-            ("probe-iconeus-linear", "Probe", "Iconeus linear probe"),
-            ("verasonics-nxt", "Scanner", "Verasonics Vantage NXT scanner"),
-            ("software-iconeus-icoscan", "Acquisition software", "IcoScan acquisition software"),
-        )
-    )
-    mo.md(f"""
-    # Data acquisition · What makes a fUSI system?
-
-    <div style="display:flex; gap:.6rem; margin:1.5rem 0">{_cards}</div>
-    """)
-
-
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Data acquisition · Which route?
-
-    | Route | What you get | Trade-off |
-    | :-- | :-- | :-- |
-    | **Iconeus One** | Integrated acquisition and analysis | Plug & play; less sequence control |
-    | **Vevo F2xc + VADA** | General ultrasound research with configurable sequences and channel-data access | More acquisition control; fUSI needs validation |
-    | **Verasonics + AUTC** | Research scanner + proprietary software and support | More configurable; vendor-specific software |
-    | **Verasonics + EffUSIve** | Research scanner + open-source software and community support | Most flexible; alpha, requires expertise |
-
-    **Choose by control, expertise, budget and experimental needs.**
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(Path, mo):
-    def _card(photo, brand, model):
-        image = mo.image(
-            Path("assets") / f"{photo}.webp",
-            alt=f"{brand} {model} scanner",
-            width="100%",
-            style={"display": "block", "margin": "0"},
-        ).text
-        return f"""
-        <div style="min-width:0; padding:.5rem; border:1px solid #2b3548; border-radius:12px; background:#111720; text-align:center">
-          <div style="width:100%; overflow:hidden">{image}</div>
-          <div style="min-height:2.5em; margin-top:3px; line-height:1.05">
-            <span style="color:#9fb7bc; font-size:.8em">{brand}</span><br><strong style="font-size:clamp(.75em, 1.5vw, 1em); overflow-wrap:anywhere">{model}</strong>
-          </div>
-        </div>"""
-
-    cards = "".join(
-        _card(*scanner) for scanner in (
-            ("iconeus-one", "Iconeus", "Iconeus One"),
-            ("verasonics-nxt", "Verasonics", "Vantage NXT"),
-            ("visualsonics-vevo-f2xc", "VisualSonics", "Vevo F2xc"),
-            ("us4us-us4r", "us4us", "us4R"),
-            ("opensonics-openexplorer", "OpenSonics", "OpenExplorer"),
-        )
-    )
-    mo.md(f"""
-    # Data acquisition · The scanners
-
-    <div style="display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; margin:1.5rem 0">{cards}</div>
-
-    A scanner is only **one part** of a fUSI setup: check probe compatibility, computing / fast storage, and the complete acquisition software pipeline.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(Path, mo):
-    def _probe_card(photo, name, blurb):
-        image = mo.image(
-            Path("assets") / f"{photo}.webp",
-            alt=f"Iconeus {name} probe (example)",
-            width="100%",
-            style={"display": "block", "margin": "0"},
-        ).text
-        return f"""
-        <div style="min-width:0; padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
-          <div style="margin-top:.4rem; line-height:1.25"><strong>{name}</strong><br><span style="font-size:.85em">{blurb}</span></div>
-        </div>"""
-
-    probe_cards = "".join(
-        _probe_card(*probe) for probe in (
-            ("probe-iconeus-linear", "Linear", "One imaging plane; move the probe to cover more."),
-            ("probe-iconeus-multiarray", "MultiArray", "A stack of four parallel linear arrays: the probe still moves, but needs 4× fewer positions to cover a 3D volume."),
-            ("probe-iconeus-rca", "Volumetric", "<b>Row-column (RCA):</b> 2N channels; sidelobe suppression matters (pictured).<br><b>Fully addressed matrix:</b> N² channels; more independent element control, more hardware."),
-        )
-    )
-    mo.md(f"""
-    # Data acquisition · The probes
-
-    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:.8rem; margin:1.5rem 0">{probe_cards}</div>
-
-    **Frequency trades resolution for depth:** humans and larger animals need lower-frequency probes. Check connector, channel count and voltage limits against the scanner.
-
-    <small>Probe photos: [Iconeus](https://iconeus.com/products/probes/).</small>
-    """)
-
-
-
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Data acquisition · The software
-
-    <div style="display:flex; gap:.6rem; margin:1.5rem 0">
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>① Acquire</strong></div>
-      <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>② Reconstruct</strong></div>
-      <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>③ Monitor</strong></div>
-      <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>④ Store</strong></div>
-    </div>
-
-    | Scanner | Software | fUSI workflow |
-    | :-- | :-- | :--: |
-    | Iconeus One | Iconeus, bundled | <span style="color:#3ad9a4">✓</span> |
-    | Verasonics | AUTC (proprietary) / EffUSIve (open-source, alpha) | <span style="color:#3ad9a4">✓</span> |
-    | VisualSonics Vevo F2xc | VisualSonics | <span style="color:#ffd43b">?</span> |
-    | us4us us4R | Your own / third-party software | <span style="color:#ffd43b">?</span> |
-    | OpenSonics OpenExplorer | Your own / third-party software | <span style="color:#ffd43b">?</span> |
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(Path, mo, swap_stops):
-    _rodent = mo.md(f"""
-    # Neuronavigation · Target a plane
-
-    **Rodents · Vascular landmarks → atlas → probe position**
-
-    <div style="display:flex; align-items:center; gap:.8rem; margin:.5rem 0">
-      <div style="flex:1; min-width:0">{mo.image(Path("assets/navigation-rodent-bps.webp"), width="100%", style={"margin":"0", "display":"block"}).text}</div>
-      <div style="flex:1; min-width:0; display:grid; gap:.6rem">
-        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Iconeus BPS</strong><br>IcoStudio registers the angiogram to an atlas and selects the plane; IcoScan moves the motorized probe. Check species and template support.</div>
-        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Check the fit</strong><br>Inspect vessel alignment before accepting a target. Save the reference angiogram and probe pose; recheck after repositioning.</div>
-      </div>
-    </div>
-
-    <small>[Iconeus software](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
-    """)
-
-    _human = mo.md(f"""
-    # Neuronavigation · Track the probe
-
-    **Humans · Tracked ultrasound → MRI coordinates**
-
-    <div style="display:flex; align-items:center; gap:1.2rem; margin:1rem 0">
-      <div style="flex:1; min-width:0">{mo.image(Path("assets/navigation-human-tracking.webp"), width="100%", style={"margin":"0", "display":"block"}).text}</div>
-      <div style="flex:1; min-width:0; display:grid; gap:.5rem">
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>PLUS</strong> · Acquire supported ultrasound and tracker streams; calibrate image ↔ probe and synchronize timestamps.</div>
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>OpenIGTLink</strong> · Send images and tracking transforms between applications.</div>
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>3D Slicer + SlicerIGT</strong> · Register to MRI and display the tracked ultrasound plane.</div>
-      </div>
-    </div>
-
-    **Used in fUSI:** Brainlab (awake surgery) · custom optically tracked helmet (pictured).
-    **Open stack ≠ turnkey fUSI:** check device support and validate calibration / registration accuracy.
-
-    <small>[SlicerIGT tutorials](https://www.slicerigt.org/wp/user-tutorial/) · [PLUS](https://plustoolkit.github.io/) · [Brainlab example](https://doi.org/10.1093/neuonc/noad137.371) · Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.</small>
-    """)
-
-    # Key press swaps rodents for humans in place, with no slide transition.
-    swap_stops([_rodent, _human])
-
-
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Data acquisition · Before recording
-
-    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem">
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Biology &amp; access</strong><br>Species &amp; age · preparation / acoustic window · awake vs anaesthetised. Match conditions.</div>
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Where &amp; how often?</strong><br>Target regions · 2D plane(s) vs 3D · probe pose · temporal sampling &amp; duration.</div>
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Experimental plan</strong><br>Baseline &amp; controls · task/trial timing · randomise or counterbalance · enough independent animals.</div>
-    </div>
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Data acquisition · During recording
-
-    <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem">
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Sync the clocks</strong><br>Stimulus &amp; behaviour timestamps ↔ ultrasound time. Test triggers &amp; clock alignment before the study.</div>
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Keep the right data</strong><br>Power Doppler / IQ / RF (if supported) · storage capacity · reference angiogram · acquisition parameters &amp; metadata.</div>
-    </div>
-    """)
-    return
-
-
-@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # 2 · Hands-on pipeline
@@ -411,13 +189,317 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # 3 · Go open
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Data acquisition</div>
+    </div>
+    """)
+    return
 
-    ## Reuse tools. Share data. Contribute back.
 
-    - **Connect the tools:** Echoframe, EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, Pepe fMRI, fUSI-RABIES & NIPY
-    - **Share datasets:** make analyses reproducible and comparisons possible
-    - **Join in:** report issues, improve documentation & contribute workflows
+@app.cell(hide_code=True)
+def _(Path, mo):
+    def _card(photo, label, alt):
+        image = mo.image(
+            Path("assets") / f"{photo}.webp",
+            alt=alt,
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        ).text
+        return f"""
+        <div style="flex:1; min-width:0; padding:.6rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
+          <div style="margin-top:.4rem"><strong>{label}</strong></div>
+        </div>"""
+
+    _arrow = '<div style="align-self:center; color:#f5c2ca; font-size:1.5em">+</div>'
+    _cards = _arrow.join(
+        _card(*item)
+        for item in (
+            ("probe-iconeus-linear", "Ultrasound probe", "Iconeus linear probe"),
+            ("verasonics-nxt", "Scanner", "Verasonics Vantage NXT scanner"),
+            (
+                "software-iconeus-icoscan",
+                "Acquisition software",
+                "IcoScan acquisition software",
+            ),
+        )
+    )
+    mo.md(f"""
+    # What makes a fUSI system?
+
+    <div style="display:flex; gap:.6rem; margin:1.5rem 0">{_cards}</div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    def _probe_card(photo, name):
+        image = mo.image(
+            Path("assets") / f"{photo}.webp",
+            alt=f"Iconeus {name} probe (example)",
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        ).text
+        return f"""
+        <div style="min-width:0; padding:.6rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
+          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
+          <div style="margin-top:.4rem; line-height:1.25"><strong>{name}</strong></div>
+        </div>"""
+
+    probe_cards = "".join(
+        _probe_card(*probe)
+        for probe in (
+            ("probe-iconeus-linear", "Linear"),
+            ("probe-iconeus-multiarray", "Stacked linear"),
+            ("probe-iconeus-rca", "Volumetric"),
+        )
+    )
+    mo.md(f"""
+    # Ultrasound probes
+
+    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:.8rem; margin:1.5rem 0">{probe_cards}</div>
+
+    - **Coverage:** One plane → several planes → full volume.
+    - **Trade-off:** Less probe movement, more complex hardware and reconstruction.
+
+    <small>Probe photos: [Iconeus](https://iconeus.com/products/probes/).</small>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    def _card(photo, brand, model):
+        image = mo.image(
+            Path("assets") / f"{photo}.webp",
+            alt=f"{brand} {model} scanner",
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        ).text
+        return f"""
+        <div style="min-width:0; padding:.5rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
+          <div style="min-height:2.5em; margin-top:3px; line-height:1.05">
+            <span style="color:#9fb7bc; font-size:.8em">{brand}</span><br><strong style="font-size:clamp(.75em, 1.5vw, 1em); overflow-wrap:anywhere">{model}</strong>
+          </div>
+        </div>"""
+
+    cards = "".join(
+        _card(*scanner)
+        for scanner in (
+            ("iconeus-one", "Iconeus", "Iconeus One"),
+            ("verasonics-nxt", "Verasonics", "Vantage NXT"),
+            ("visualsonics-vevo-f2xc", "VisualSonics", "Vevo F2xc"),
+            ("us4us-us4r", "us4us", "us4R"),
+            ("opensonics-openexplorer", "OpenSonics", "OpenExplorer"),
+        )
+    )
+    mo.md(f"""
+    # Ultrasound scanners
+
+    <div style="display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; margin:1.5rem 0">{cards}</div>
+
+    **Probe compatibility?** · **Frequency and pulse rate?** · **Scan software and data export?** · **Fit and sync with other equipment?**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    def _workflow_cell(text, *, header=False, centered=False, available=False):
+        tag = "th" if header else "td"
+        scope = ' scope="col"' if header else ""
+        align = "center" if centered else "left"
+        tint = "background-color:#173229;" if available else ""
+        return f'<{tag}{scope} style="padding:.5rem 1rem; text-align:{align}; border-bottom:1px solid #2b3548; {tint}">{text}</{tag}>'
+
+    _workflow_rows = "".join(
+        "<tr>"
+        + _workflow_cell(scanner, available=available)
+        + _workflow_cell(software, available=available)
+        + _workflow_cell(
+            '<span style="color:#75efbd">✓ Available</span>'
+            if available
+            else '<span style="color:#ffd43b" aria-label="Unconfirmed">?</span>',
+            centered=True,
+            available=available,
+        )
+        + "</tr>"
+        for scanner, software, available in (
+            ("Iconeus One", "Iconeus", True),
+            ("Verasonics", "AUTC (proprietary) / EffUSIve (open-source)", True),
+            ("VisualSonics Vevo F2xc", "VisualSonics", False),
+            ("us4us us4R", "Your own / third-party software", False),
+            ("OpenSonics OpenExplorer", "Your own / third-party software", False),
+        )
+    )
+
+    mo.md(f"""
+    # Acquisition software
+
+    <div style="display:flex; gap:.6rem; margin:1.5rem 0">
+      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>① Acquire</strong></div>
+      <div style="align-self:center; color:#f5c2ca">→</div>
+      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>② Reconstruct</strong></div>
+      <div style="align-self:center; color:#f5c2ca">→</div>
+      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>③ Monitor</strong></div>
+      <div style="align-self:center; color:#f5c2ca">→</div>
+      <div style="flex:1; min-width:0; padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center"><strong>④ Store</strong></div>
+    </div>
+
+    <table style="width:100%; margin:0 auto; text-align:left; border-collapse:collapse">
+      <colgroup><col style="width:34%"><col style="width:46%"><col style="width:20%"></colgroup>
+      <thead>
+        <tr>{_workflow_cell("Scanner", header=True)}{_workflow_cell("Software", header=True)}{_workflow_cell("fUSI workflow", header=True, centered=True)}</tr>
+      </thead>
+      <tbody>{_workflow_rows}</tbody>
+    </table>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(Path, mo, swap_stops):
+    def _navigation_view(title, intro, photo, alt, cards, credits):
+        _image = mo.image(
+            Path("assets") / photo,
+            alt=alt,
+            width="100%",
+            style={"margin": "0", "display": "block"},
+        ).text
+        _cards = "".join(
+            f'<div style="padding:.7rem; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{label}</strong><br>{text}</div>'
+            for label, text in cards
+        )
+        return mo.md(f"""
+        # {title}
+
+        {intro}
+
+        <div style="display:flex; align-items:center; gap:.8rem; margin:.4rem 0">
+          <div style="flex:1; min-width:0"><div style="width:min(100%, 57cqh); margin:auto">{_image}</div></div>
+          <div style="flex:1; min-width:0; display:grid; gap:.6rem; font-size:.9em">{_cards}</div>
+        </div>
+
+        <small>{credits}</small>
+        """)
+
+    _landmarks = mo.md(f"""
+    # Recognize a slice by its vessels
+
+    **Limited coverage?** Use vessel patterns to recognize the slice.
+
+    <div style="width:min(100%, 126cqh); margin:.4rem auto">
+      {mo.image(Path("assets/navigation-coronal-ccf.png"), alt="Doppler slices at CCF AP 4.8, 7.0, and 9.2 mm, above the matching filled Allen atlas labels", width="100%", style={"margin": "0", "display": "block"}).text}
+    </div>
+
+    <small>Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
+    """)
+
+    _rodent = _navigation_view(
+        "Target a plane with BPS",
+        "**Head-fixed rodents · Iconeus BPS**",
+        "navigation-rodent-bps.webp",
+        "Vascular images and atlas alignment used to target a mouse brain slice",
+        [
+            (
+                "Head-fixed rodents · Iconeus BPS",
+                "Commercial system with a motorized probe. Mouse atlas included; atlas registration also demonstrated in rats.",
+            ),
+            (
+                "How it targets a slice",
+                "Match a 3D vessel map to an atlas, then move the probe to the chosen plane.",
+            ),
+        ],
+        "[Iconeus One](https://iconeus.com/products/iconeus-one/) · [Rat atlas example](https://doi.org/10.1016/j.sleep.2023.11.1098) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.",
+    )
+
+    _human = _navigation_view(
+        "Probe position vs. anatomy",
+        "**Larger animals & humans · Where is this slice?**",
+        "navigation-human-tracking.webp",
+        "Personalized helmet with optical markers on the head and ultrasound probe",
+        [
+            (
+                "Navigation · Where is the probe?",
+                "Fixed holder · motorized stage · optical tracking (shown)",
+            ),
+            (
+                "Registration · What’s in the image?",
+                "Align to MRI or an atlas.",
+            ),
+        ],
+        "Open tools: [PLUS](https://plustoolkit.github.io/) + [SlicerIGT](https://www.slicerigt.org/) · Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.",
+    )
+
+    # Key presses swap examples in place, with no slide transition.
+    swap_stops([_landmarks, _rodent, _human])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # Which setup fits your experiment?
+
+    | Route | What you get | Trade-off |
+    | :-- | :-- | :-- |
+    | **Iconeus One** | Integrated acquisition and analysis | Plug & play; less sequence control |
+    | **Vevo F2xc + VADA** | General ultrasound research with configurable sequences and channel-data access | More acquisition control; fUSI needs validation |
+    | **Verasonics + AUTC** | Research scanner + proprietary software and support | More configurable; vendor-specific software |
+    | **Verasonics + EffUSIve** | Research scanner + open-source software and community support | Most flexible; alpha, requires expertise |
+
+    **Choose by control, expertise, budget and experimental needs.**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # Metadata & synchronization
+
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.8rem; margin:1rem 0">
+      <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
+        <div style="color:#68bded; font-weight:700">01 · Describe the scan</div>
+        <div style="display:grid; gap:.45rem; margin-top:.55rem; font-size:.82em; line-height:1.25">
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Context</strong><br>Subject · session · task / rest · awake / anaesthetised</div>
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Geometry</strong><br>Probe · pose · voxel size · reference angiogram</div>
+          <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Signal</strong><br>Sequence · Doppler / IQ / RF · frame times</div>
+        </div>
+      </div>
+      <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
+        <div style="color:#f5c2ca; font-weight:700">02 · Align the clocks</div>
+        <svg viewBox="0 0 510 208" role="img" aria-label="Two shared sync pulses are recorded in both the ultrasound and task streams. Ultrasound frame times and task events are logged on their respective clocks." style="display:block; width:100%; margin:.35rem 0">
+          <rect x="114" y="39" width="376" height="51" rx="8" fill="#1a2030"/>
+          <rect x="114" y="108" width="376" height="51" rx="8" fill="#1a2030"/>
+          <path d="M126 65H478 M126 134H478" stroke="#526176" stroke-width="2"/>
+          <path d="M153 25V158 M451 25V158" stroke="#f392a1" stroke-width="2" stroke-dasharray="4 5"/>
+          <path d="M178 58v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14 m27 -14v14" stroke="#68bded" stroke-width="3" stroke-linecap="round"/>
+          <path d="M231 125l9 9 -9 9 -9 -9z M351 125l9 9 -9 9 -9 -9z" fill="#e6bf77"/>
+          <path d="M145 65h5V50h6v15h5 M443 65h5V50h6v15h5 M145 134h5v-15h6v15h5 M443 134h5v-15h6v15h5" fill="none" stroke="#f392a1" stroke-width="2.5" stroke-linejoin="round"/>
+          <g fill="#f8f9fb" font-size="17">
+            <text x="0" y="62">Ultrasound</text><text x="0" y="132">Task /</text><text x="0" y="151">behaviour</text>
+            <text x="153" y="19" text-anchor="middle" fill="#f5c2ca">Sync pulse 1</text><text x="451" y="19" text-anchor="middle" fill="#f5c2ca">Sync pulse 2</text>
+            <text x="132" y="188" fill="#68bded">│ Doppler frame</text><text x="322" y="188" fill="#e6bf77">◆ Task event</text>
+          </g>
+        </svg>
+        <div style="font-size:.82em; line-height:1.3">Log shared pulses (e.g. TTL) on both clocks. Repeat them to check for drift, not just offset.</div>
+      </div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">fUSI-BIDS &amp; registration</div>
+    </div>
     """)
     return
 
@@ -438,6 +520,20 @@ def _(mo):
       - Reproducibility crisis in neuroimaging etc etc
       - Improvement of methods as a community depends on methods sharing
       - Soft reminder to share code
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    # fUSI-BIDS
+
+    On top of good RDM, there are useful tools.
+
+    - `pybids` in a dataset. Data selection.
+
+    Maybe show that a standardized orientation helps with registration?
     """)
     return
 
@@ -472,7 +568,6 @@ def _(figures, mo):
         "Reference space": "To be shared across acquisitions<br>e.g. templates, atlases",
     }
 
-
     def _line(name, meaning):
         """One space: its name and meaning, then ten voxels with their positions in it."""
         meaning = f"<span style='font-size: 0.75em; opacity: 0.6'>{meaning}</span>"
@@ -480,12 +575,11 @@ def _(figures, mo):
         text = mo.md(f"- **{name}**<br>{meaning}")
         return f"<div>{text.text}</div><div>{picture.text}</div>"
 
-
     _lines = "".join(_line(name, meaning) for name, meaning in _meanings.items())
 
     mo.vstack(
         [
-            mo.md("# Registration · Definitions"),
+            mo.md("# Coordinate spaces"),
             mo.Html(
                 "<div style='display: grid; grid-template-columns: auto 1fr; "
                 f"align-items: center; gap: 0 2rem'>{_lines}</div>"
@@ -539,29 +633,37 @@ def _(Path, cf, eiffel, mo, swap_stops):
     def _stop(step):
         """The picture and the text for one stop, from voxel space to world space."""
         trail = " → ".join(
-            f"**{name}**" if index == step else f"<span style='opacity: 0.45'>{name}</span>"
+            f"**{name}**"
+            if index == step
+            else f"<span style='opacity: 0.45'>{name}</span>"
             for index, name in enumerate(["Voxel space", "World space"])
         )
         equation = [
             r"$$(i, j, k) = I(i, j, k)$$",
             r"$$(x_0, y_0, z_0) = (S \circ I)(i, j, k)$$",
         ][step]
-        caption = ["Positions are voxel indices.", "Positions are in millimetres."][step]
+        caption = ["Positions are voxel indices.", "Positions are in millimetres."][
+            step
+        ]
         text = [
-            mo.md(f"<span style='white-space: nowrap; font-size: 0.8em'>{trail}</span>"),
+            mo.md(
+                f"<span style='white-space: nowrap; font-size: 0.8em'>{trail}</span>"
+            ),
             mo.md(equation),
             mo.md(caption),
         ]
         return mo.hstack(
-            [mo.image(tower_space_pngs[step], height="60cqh"), mo.vstack(text, gap=1.5)],
+            [
+                mo.image(tower_space_pngs[step], height="60cqh"),
+                mo.vstack(text, gap=1.5),
+            ],
             justify="center",
             gap=4,
             align="center",
         )
 
-
     mo.vstack(
-        [mo.md("# Registration · Voxel to world space"), swap_stops([_stop(0), _stop(1)])],
+        [mo.md("# Voxel to world space"), swap_stops([_stop(0), _stop(1)])],
         gap=1,
     )
     return (tower_mips,)
@@ -659,7 +761,6 @@ def _(eiffel, mo, tower_mips, tower_registrations):
             )
         )
 
-
     _cards = [
         _card("translated", "Translation transform", "$N$ parameters"),
         _card(
@@ -686,7 +787,7 @@ def _(eiffel, mo, tower_mips, tower_registrations):
 
     mo.vstack(
         [
-            mo.md("# Registration · Transforms"),
+            mo.md("# Transforms"),
             mo.md("$N$ = spatial dimensions").style({"opacity": "0.6"}),
             mo.hstack(_cards[:2], widths="equal", align="stretch", gap=1),
             mo.hstack(_cards[2:], widths="equal", align="stretch", gap=1),
@@ -711,7 +812,9 @@ def _(Path, captioned, cf, eiffel, fragment, mo, row, tower_mips):
 
     # The towers do not overlap at the start: their spaces have different origins. The
     # search starts with their centers of mass aligned.
-    tower_template_registration = mo.persistent_cache(eiffel.film_template_registration)(
+    tower_template_registration = mo.persistent_cache(
+        eiffel.film_template_registration
+    )(
         tower_atlas_mip.atlas.template,
         tower_atlas_mip.atlas.annotation,
         tower_mips["other"],
@@ -728,22 +831,27 @@ def _(Path, captioned, cf, eiffel, fragment, mo, row, tower_mips):
         for name, color in reversed(eiffel.TOWER_REGIONS.values())
     )
 
-
     def _result(picture, caption):
         """One result of the registration: a small picture, beside its caption."""
-        caption = f"<span style='font-size: 0.8em; white-space: nowrap'>{caption}</span>"
+        caption = (
+            f"<span style='font-size: 0.8em; white-space: nowrap'>{caption}</span>"
+        )
         return row([mo.image(picture, height="27cqh"), mo.md(caption)], "start", gap=1)
-
 
     # The slide starts with the template and its atlas. Key press 1 shows the registration
     # of a volume to the template. Key press 2 shows the two results.
     mo.vstack(
         [
-            mo.md("# Registration · Templates and atlases"),
+            mo.md("# Templates and atlases"),
             row(
                 [
-                    row([mo.image(tower_atlas_png, height="60cqh"), mo.md(_names)], gap=1),
-                    fragment(captioned(_film, "World space → Template space", "54cqh"), 0),
+                    row(
+                        [mo.image(tower_atlas_png, height="60cqh"), mo.md(_names)],
+                        gap=1,
+                    ),
+                    fragment(
+                        captioned(_film, "World space → Template space", "54cqh"), 0
+                    ),
                     fragment(
                         mo.vstack(
                             [
@@ -826,7 +934,7 @@ def _(
 
     mo.vstack(
         [
-            mo.md("# Registration · What about orientation?"),
+            mo.md("# Image orientation"),
             swap_stops([_towers, _experiment], start=3),
             fragment(
                 mo.md(
@@ -895,7 +1003,18 @@ def _(figures, fragment, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Denoising · Overview
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Denoising</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # The denoising workflow
 
     <div style="display:flex; gap:.6rem; margin:1.2rem 0">
       <div style="flex:1; min-width:0; padding:.85rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
@@ -927,7 +1046,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Denoising · Clutter filtering
+    # Clutter filtering
 
     Raw IQ → Power Doppler: separate **blood flow** from **tissue echoes**.
 
@@ -951,7 +1070,8 @@ def _(fig_png, mo, np, plt):
     _t = np.arange(0, 120, 1 / _fs)
     _drift = 0.9 * np.sin(2 * np.pi * 0.004 * _t)
     _neuro = sum(
-        _rng.uniform(0.3, 0.7) * np.sin(2 * np.pi * _f * _t + _rng.uniform(0, 2 * np.pi))
+        _rng.uniform(0.3, 0.7)
+        * np.sin(2 * np.pi * _f * _t + _rng.uniform(0, 2 * np.pi))
         for _f in (0.025, 0.045, 0.07)
     )
     _physio = 1.4 * np.sin(2 * np.pi * 0.65 * _t) + 1.1 * np.sin(2 * np.pi * 1.1 * _t)
@@ -979,10 +1099,10 @@ def _(fig_png, mo, np, plt):
     _spec_png = fig_png(_fig)
 
     mo.md(f"""
-    # Denoising · Frequency filtering
+    # Frequency filtering
 
     <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
-      <div style="flex:1.15; min-width:0">{mo.image(_spec_png, width="100%", style={"margin":"0", "display":"block"}).text}</div>
+      <div style="flex:1.15; min-width:0">{mo.image(_spec_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
         <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
           <strong>High-pass (~0.01 Hz)</strong><br>Cuts slow drifts; keeps broadband signal.
@@ -1007,7 +1127,11 @@ def _(fig_png, mo, np, plt):
 def _(fig_png, mo, np, plt):
     _rng = np.random.default_rng(12)
     _t = np.linspace(0, 120, 300)
-    _clean = 3.2 * np.sin(2 * np.pi * 0.035 * _t) + 1.8 * np.cos(2 * np.pi * 0.06 * _t) + _rng.normal(0, 0.9, len(_t))
+    _clean = (
+        3.2 * np.sin(2 * np.pi * 0.035 * _t)
+        + 1.8 * np.cos(2 * np.pi * 0.06 * _t)
+        + _rng.normal(0, 0.9, len(_t))
+    )
     _confound = (
         18.0 * np.exp(-0.5 * ((_t - 34) / 2.2) ** 2)
         + 24.0 * np.exp(-0.5 * ((_t - 82) / 2.8) ** 2)
@@ -1019,7 +1143,9 @@ def _(fig_png, mo, np, plt):
     _ax.set_facecolor("none")
     _ax.plot(_t, _raw, color="#e94b5f", lw=1.6, alpha=0.9, label="Before regression")
     _ax.plot(_t, _clean, color="#3ad9a4", lw=1.8, label="After regression")
-    _ax.fill_between(_t, _clean, _raw, color="#e94b5f", alpha=0.18, label="Removed confounds")
+    _ax.fill_between(
+        _t, _clean, _raw, color="#e94b5f", alpha=0.18, label="Removed confounds"
+    )
     _ax.set_xlim(0, 120)
     _ax.set_xlabel("Time (s)", color="#c9d1d9")
     _ax.set_ylabel("Signal (a.u.)", color="#c9d1d9")
@@ -1032,10 +1158,10 @@ def _(fig_png, mo, np, plt):
     _reg_png = fig_png(_fig)
 
     mo.md(f"""
-    # Denoising · Confound regression
+    # Confound regression
 
     <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
-      <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin":"0", "display":"block"}).text}</div>
+      <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
         <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
           <strong>Global Signal (GSR)</strong><br>Brain mean; shifts correlations, weak in awake fUSI.
@@ -1070,7 +1196,9 @@ def _(fig_png, mo, np, plt):
     _ax.set_facecolor("none")
     _ax.plot(_t, _sig, color="#3ad9a4", lw=1.6, label="Signal / QC metric")
     _ax.axhline(_thresh, color="#f5c2ca", ls="--", lw=1.3, label="Threshold")
-    _ax.fill_between(_t, -10, 55, where=_bad, color="#e94b5f", alpha=0.32, label="Censored frames")
+    _ax.fill_between(
+        _t, -10, 55, where=_bad, color="#e94b5f", alpha=0.32, label="Censored frames"
+    )
     _ax.set_xlim(0, 120)
     _ax.set_ylim(-10, 55)
     _ax.set_xlabel("Time (s)", color="#c9d1d9")
@@ -1084,10 +1212,10 @@ def _(fig_png, mo, np, plt):
     _scrub_png = fig_png(_fig)
 
     mo.md(f"""
-    # Denoising · Scrubbing
+    # Scrubbing
 
     <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
-      <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin":"0", "display":"block"}).text}</div>
+      <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
         <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
           <strong>Last-resort censoring</strong><br>Drop frames with residual motion spikes.
@@ -1111,7 +1239,7 @@ def _(fig_png, mo, np, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Denoising · Software
+    # Denoising tools
 
     <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; margin:1.3rem 0">
       <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
@@ -1136,22 +1264,45 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    # Hands-on
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
+    </div>
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    # fUSI-BIDS
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Hands-on</div>
+    </div>
+    """)
+    return
 
-    On top of good RDM, there are useful tools.
 
-    - `pybids` in a dataset. Data selection.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:3rem; height:4px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2rem, 5cqw, 4rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
+    </div>
+    """)
+    return
 
-    Maybe show that a standardized orientation helps with registration?
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # Tools, datasets & community
+
+    - **Connect the tools:** Echoframe, EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, Pepe fMRI, fUSI-RABIES & NIPY
+    - **Share datasets:** make analyses reproducible and comparisons possible
+    - **Join in:** report issues, improve documentation & contribute workflows
     """)
     return
 

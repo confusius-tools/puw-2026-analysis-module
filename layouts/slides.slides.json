@@ -13,8 +13,13 @@
       {},
       {},
       {},
+      {
+        "speakerNotes": "Anecdote: a beefy laptop is sufficient to acquire live fUSI data with a 128-channel linear probe!"
+      },
       {},
-      {},
+      {
+        "type": "slide"
+      },
       {},
       {},
       {},
@@ -31,6 +36,9 @@
       {
         "type": "slide"
       },
+      {},
+      {},
+      {},
       {},
       {},
       {},
