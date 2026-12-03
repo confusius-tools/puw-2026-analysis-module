@@ -173,6 +173,40 @@ def _(powerpoint_slide):
 
 
 @app.cell(hide_code=True)
+def _(Path, mo):
+    def _card(photo, label, alt):
+        image = mo.image(
+            Path("assets") / f"{photo}.webp",
+            alt=alt,
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        ).text
+        return f"""
+        <div style="flex:1; min-width:0; padding:.6rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
+          <div style="margin-top:.4rem"><strong>{label}</strong></div>
+        </div>"""
+
+
+    _arrow = '<div style="align-self:center; color:#f5c2ca; font-size:1.5em">+</div>'
+    _cards = _arrow.join(
+        _card(*item) for item in (
+            ("probe-iconeus-linear", "Probe", "Iconeus linear probe"),
+            ("verasonics-nxt", "Scanner", "Verasonics Vantage NXT scanner"),
+            ("software-iconeus-icoscan", "Acquisition software", "IcoScan acquisition software"),
+        )
+    )
+    mo.md(f"""
+    # Data acquisition · What makes a fUSI system?
+
+    <div style="display:flex; gap:.6rem; margin:1.5rem 0">{_cards}</div>
+    """)
+
+
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # Data acquisition · Which route?
@@ -226,6 +260,43 @@ def _(Path, mo):
 
 
 @app.cell(hide_code=True)
+def _(Path, mo):
+    def _probe_card(photo, name, blurb):
+        image = mo.image(
+            Path("assets") / f"{photo}.webp",
+            alt=f"Iconeus {name} probe (example)",
+            width="100%",
+            style={"display": "block", "margin": "0"},
+        ).text
+        return f"""
+        <div style="min-width:0; padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <div style="width:100%; overflow:hidden; border-radius:8px">{image}</div>
+          <div style="margin-top:.4rem; line-height:1.25"><strong>{name}</strong><br><span style="font-size:.85em">{blurb}</span></div>
+        </div>"""
+
+    probe_cards = "".join(
+        _probe_card(*probe) for probe in (
+            ("probe-iconeus-linear", "Linear", "One imaging plane; move the probe to cover more."),
+            ("probe-iconeus-multiarray", "MultiArray", "A stack of four parallel linear arrays: the probe still moves, but needs 4× fewer positions to cover a 3D volume."),
+            ("probe-iconeus-rca", "Volumetric", "<b>Row-column (RCA):</b> 2N channels; sidelobe suppression matters (pictured).<br><b>Fully addressed matrix:</b> N² channels; more independent element control, more hardware."),
+        )
+    )
+    mo.md(f"""
+    # Data acquisition · The probes
+
+    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:.8rem; margin:1.5rem 0">{probe_cards}</div>
+
+    **Frequency trades resolution for depth:** humans and larger animals need lower-frequency probes. Check connector, channel count and voltage limits against the scanner.
+
+    <small>Probe photos: [Iconeus](https://iconeus.com/products/probes/).</small>
+    """)
+
+
+
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md("""
     # Data acquisition · The software
@@ -252,41 +323,47 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(Path, mo):
-    mo.md(f"""
-    # Rodent neuronavigation
+def _(Path, mo, swap_stops):
+    _rodent = mo.md(f"""
+    # Neuronavigation · Target a plane
+
+    **Rodents · Vascular landmarks → atlas → probe position**
 
     <div style="display:flex; align-items:center; gap:.8rem; margin:.5rem 0">
       <div style="flex:1; min-width:0">{mo.image(Path("assets/navigation-rodent-bps.webp"), width="100%", style={"margin":"0", "display":"block"}).text}</div>
       <div style="flex:1; min-width:0; display:grid; gap:.6rem">
-        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>BPS (mice)</strong><br>3D angiogram → vascular template / atlas → target 2D plane. Other setups may need manual positioning; check species/template availability.</div>
-        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>QC every fit</strong><br>Check vessels, correct or reject bad matches, log probe pose. Expert landmarks can beat unchecked automation for comparable 2D slices.</div>
+        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Iconeus BPS</strong><br>IcoStudio registers the angiogram to an atlas and selects the plane; IcoScan moves the motorized probe. Check species and template support.</div>
+        <div style="padding:.7rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Check the fit</strong><br>Inspect vessel alignment before accepting a target. Save the reference angiogram and probe pose; recheck after repositioning.</div>
       </div>
     </div>
 
-    <small>Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
+    <small>[Iconeus software](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
     """)
-    return
 
+    _human = mo.md(f"""
+    # Neuronavigation · Track the probe
 
-@app.cell(hide_code=True)
-def _(Path, mo):
-    mo.md(f"""
-    # Data acquisition · Human neuronavigation
+    **Humans · Tracked ultrasound → MRI coordinates**
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:1rem 0">
       <div style="flex:1; min-width:0">{mo.image(Path("assets/navigation-human-tracking.webp"), width="100%", style={"margin":"0", "display":"block"}).text}</div>
       <div style="flex:1; min-width:0; display:grid; gap:.5rem">
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720">① Track probe · optical / EM</div>
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720">② Calibrate markers ↔ 2D/3D US plane</div>
-        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720">③ Register image to MRI / atlas</div>
+        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>PLUS</strong> · Acquire supported ultrasound and tracker streams; calibrate image ↔ probe and synchronize timestamps.</div>
+        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>OpenIGTLink</strong> · Send images and tracking transforms between applications.</div>
+        <div style="padding:.6rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>3D Slicer + SlicerIGT</strong> · Register to MRI and display the tracked ultrasound plane.</div>
       </div>
     </div>
 
-    **In fUSI:** Brainlab (awake surgery, 2023) · custom tracked helmet (mobile, 2025). **Open route:** SlicerIGT + PLUS / OpenIGTLink.
+    **Used in fUSI:** Brainlab (awake surgery) · custom optically tracked helmet (pictured).
+    **Open stack ≠ turnkey fUSI:** check device support and validate calibration / registration accuracy.
 
-    <small>Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.</small>
+    <small>[SlicerIGT tutorials](https://www.slicerigt.org/wp/user-tutorial/) · [PLUS](https://plustoolkit.github.io/) · [Brainlab example](https://doi.org/10.1093/neuonc/noad137.371) · Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0.</small>
     """)
+
+    # Key press swaps rodents for humans in place, with no slide transition.
+    swap_stops([_rodent, _human])
+
+
     return
 
 
@@ -1112,7 +1189,6 @@ def _():
             "savefig.facecolor": "none",
         }
     )
-
     return (
         FIXED,
         MOVING,
