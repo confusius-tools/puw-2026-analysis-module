@@ -1082,48 +1082,88 @@ def _(mo):
     mo.md("""
     # The denoising workflow
 
-    <div style="display:flex; gap:.6rem; margin:1.2rem 0">
-      <div style="flex:1; min-width:0; padding:.85rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-        <strong>① Clutter filter</strong><br><span style="color:#9fb7bc; font-size:.82em">IQ → Power Doppler</span>
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; gap:.45rem; margin:1.2rem 0; font-size:.82em">
+      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Clutter filter</strong><span style="color:#9fb7bc; font-size:.86em">Suppress tissue echoes</span>
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:.85rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-        <strong>② Scrubbing</strong><br><span style="color:#9fb7bc; font-size:.82em">Censor bursts</span>
+      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px dashed #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Pre-scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Extreme bursts</span>
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:.85rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-        <strong>③ Frequency filter</strong><br><span style="color:#9fb7bc; font-size:.82em">Drift &amp; physiology</span>
+      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Frequency filter</strong><span style="color:#9fb7bc; font-size:.86em">Drift &amp; physiology</span>
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; padding:.85rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-        <strong>④ Regression</strong><br><span style="color:#9fb7bc; font-size:.82em">Residual confounds</span>
+      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Confound regression</strong><span style="color:#9fb7bc; font-size:.86em">Model and remove confounds</span>
+      </div>
+      <div style="align-self:center; color:#f5c2ca">→</div>
+      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Residual spikes</span>
       </div>
     </div>
 
-    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem">
-      <div style="padding:.85rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Noise sources</strong><br>Tissue motion · acoustic flashes · heart / breathing · slow drift</div>
-      <div style="padding:.85rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Order matters</strong><br>Handle spikes first · filter confounds like signal <em>(Lindquist 2019)</em></div>
-      <div style="padding:.85rem; border:1px solid #2b3548; border-radius:12px; background:#111720"><strong>Context &amp; QC</strong><br>Task vs. rsFC · awake vs. anaesthetised · QC before &amp; after</div>
-    </div>
+    - **Order matters:** filter confounds like the signal *(Lindquist et al., 2019)*
+    - **Context matters:** adapt to task vs. rsFC and awake vs. anaesthetised
+    - **Always QC** before and after denoising
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
+def _(fig_png, mo, np, plt):
+    _k = np.arange(1, 101)
+    # Schematic SVD singular value decay: tissue, blood, and thermal noise regimes.
+    _sv = (
+        1.0 * np.exp(-(_k - 1) / 4.0)
+        + 0.045 * np.exp(-(_k - 1) / 18.0)
+        + 0.0022
+    )
+    _k1, _k2 = 18, 62
+
+    _fig, _ax = plt.subplots(figsize=(5.4, 3.1))
+    _ax.set_facecolor("none")
+    _ax.semilogy(_k, _sv, color="#3ad9a4", lw=2.0)
+    _ax.axvspan(1, _k1, color="#e94b5f", alpha=0.35, label="Tissue (clutter)")
+    _ax.axvspan(_k1, _k2, color="#3ad9a4", alpha=0.16, label="Blood (kept)")
+    _ax.axvspan(_k2, 100, color="#f0b429", alpha=0.14, label="Noise")
+    _ax.axvline(_k1, color="#e94b5f", ls="--", lw=1.2)
+    _ax.axvline(_k2, color="#f0b429", ls="--", lw=1.2)
+    _ax.set_xlim(1, 100)
+    _ax.set_xlabel("Singular value rank", color="#c9d1d9")
+    _ax.set_ylabel("Singular value (log)", color="#c9d1d9")
+    _ax.tick_params(colors="#9fb7bc")
+    for _s in ("bottom", "left"):
+        _ax.spines[_s].set_color("#4b5563")
+    _ax.spines[["top", "right"]].set_visible(False)
+    _ax.legend(frameon=False, fontsize=10, loc="upper right", labelcolor="#f8f9fb")
+    _fig.tight_layout()
+    _svd_png = fig_png(_fig)
+
+    mo.md(f"""
     # Clutter filtering
 
-    Raw IQ → Power Doppler: separate **blood flow** from **tissue echoes**.
+    <span class="acquisition-cut" hidden></span>
 
-    | Approach | Mechanism | Trade-off |
-    | :-- | :-- | :-- |
-    | **Butterworth (high-pass)** | Doppler velocity | Useless alone in awake fUSI — combine with SVD |
-    | **Static SVD** | Spatiotemporal coherence, fixed rank | Simple; one cutoff for all frames |
-    | **Adaptive SVD** | Per-packet cutoff (e.g. constant-energy) + mask | Best motion robustness — no perfect heuristic yet |
-
-    <div style="margin-top:.9rem; color:#9fb7bc; font-size:.88em">
-      <strong style="color:#f5c2ca">Tools:</strong> IcoStudio / IcoLab · AUTC · EffUSIve · PyfUS &nbsp;<em>(requires raw IQ or scanner support)</em>
+    <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
+      <div style="flex:1.15; min-width:0">
+        {mo.image(_svd_png, width="100%", style={"margin": "0", "display": "block"}).text}
+        <div style="color:#9fb7bc; font-size:.68em; text-align:center; margin-top:.2rem">Demené et al., 2015; Baranger et al., 2018; Le Meur-Diebolt, 2026</div>
+      </div>
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>High-pass (Butterworth)</strong><br>Velocity cutoff; fails alone in awake fUSI.
+        </div>
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>Static SVD</strong><br>Fixed rank cutoff for all frames.
+        </div>
+        <div style="padding:.6rem .85rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
+          <strong>Adaptive SVD</strong><br>Per-frame cutoff (e.g. constant energy); best for motion.
+        </div>
+      </div>
     </div>
     """)
     return
@@ -1133,19 +1173,18 @@ def _(mo):
 def _(fig_png, mo, np, plt):
     _rng = np.random.default_rng(7)
     _fs = 2.5
-    _t = np.arange(0, 120, 1 / _fs)
-    _drift = 0.9 * np.sin(2 * np.pi * 0.004 * _t)
-    _neuro = sum(
-        _rng.uniform(0.3, 0.7)
-        * np.sin(2 * np.pi * _f * _t + _rng.uniform(0, 2 * np.pi))
-        for _f in (0.025, 0.045, 0.07)
+    _freqs = np.linspace(0.0, _fs / 2, 260)
+    # 1/f-like decay up to ~1.12 Hz, low-frequency neural bump (0.01-0.1 Hz), and 2 physiological spikes.
+    _base = 85.0 / (1.0 + (_freqs / 0.12) ** 1.35) * np.clip(1.0 - 0.15 * (_freqs / 1.12), 0.15, 1.0)
+    _drift = 110.0 * np.exp(-0.5 * (_freqs / 0.0045) ** 2)
+    _neural = 55.0 * np.exp(-0.5 * ((_freqs - 0.048) / 0.024) ** 2)
+    _spikes = (
+        135.0 * np.exp(-0.5 * ((_freqs - 0.65) / 0.007) ** 2)
+        + 105.0 * np.exp(-0.5 * ((_freqs - 1.08) / 0.007) ** 2)
     )
-    _physio = 1.4 * np.sin(2 * np.pi * 0.65 * _t) + 1.1 * np.sin(2 * np.pi * 1.1 * _t)
-    _sig = _drift + _neuro + _physio + _rng.normal(0, 0.25, len(_t))
-    _freqs = np.fft.rfftfreq(len(_sig), d=1 / _fs)
-    _mag = np.abs(np.fft.rfft(_sig))
+    _mag = (_base + _drift + _neural) * _rng.uniform(0.88, 1.12, len(_freqs)) + _spikes
 
-    _fig, _ax = plt.subplots(figsize=(5.6, 3.4))
+    _fig, _ax = plt.subplots(figsize=(5.4, 3.1))
     _ax.set_facecolor("none")
     _ax.plot(_freqs, _mag, color="#3ad9a4", lw=1.8)
     _ax.axvspan(0, 0.01, color="#e94b5f", alpha=0.45, label="Drift (<0.01 Hz)")
@@ -1160,30 +1199,28 @@ def _(fig_png, mo, np, plt):
     for _s in ("bottom", "left"):
         _ax.spines[_s].set_color("#4b5563")
     _ax.spines[["top", "right"]].set_visible(False)
-    _ax.legend(frameon=False, fontsize=11, loc="upper right", labelcolor="#f8f9fb")
+    _ax.legend(frameon=False, fontsize=10, loc="upper right", labelcolor="#f8f9fb")
     _fig.tight_layout()
     _spec_png = fig_png(_fig)
 
     mo.md(f"""
     # Frequency filtering
 
-    <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_spec_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
-      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>High-pass (~0.01 Hz)</strong><br>Cuts slow drifts; keeps broadband signal.
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>High-pass (~0.01 Hz)</strong><br>Removes slow trends (injection, probe temperature, drift).
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Band-pass (0.01–0.1 Hz)</strong><br>Cuts physiology; low-pass can smear motion spikes.
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>Low-pass (~0.1 Hz)</strong><br>Common in rsFC: assumes neural blood dynamics lie in this band.
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Watch out</strong><br>Zero-phase · keep task frequencies · mind aliasing.
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>Watch out</strong><br>Zero-phase · task frequencies · aliasing.
         </div>
       </div>
-    </div>
-
-    <div style="color:#9fb7bc; font-size:.86em">
-      <strong style="color:#f5c2ca">Tools:</strong> ConfUSIus · Nilearn · SciPy · IcoStudio / IcoLab
     </div>
     """)
     return
@@ -1205,7 +1242,7 @@ def _(fig_png, mo, np, plt):
     )
     _raw = _clean + _confound
 
-    _fig, _ax = plt.subplots(figsize=(5.6, 3.4))
+    _fig, _ax = plt.subplots(figsize=(5.4, 3.1))
     _ax.set_facecolor("none")
     _ax.plot(_t, _raw, color="#e94b5f", lw=1.6, alpha=0.9, label="Before regression")
     _ax.plot(_t, _clean, color="#3ad9a4", lw=1.8, label="After regression")
@@ -1219,30 +1256,28 @@ def _(fig_png, mo, np, plt):
     for _s in ("bottom", "left"):
         _ax.spines[_s].set_color("#4b5563")
     _ax.spines[["top", "right"]].set_visible(False)
-    _ax.legend(frameon=False, fontsize=11, loc="upper left", labelcolor="#f8f9fb")
+    _ax.legend(frameon=False, fontsize=10, loc="upper left", labelcolor="#f8f9fb")
     _fig.tight_layout()
     _reg_png = fig_png(_fig)
 
     mo.md(f"""
     # Confound regression
 
-    <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
-      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Global Signal (GSR)</strong><br>Brain mean; shifts correlations, weak in awake fUSI.
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
+        <div style="padding:.6rem .85rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
+          <strong>Assumption</strong><br>Signal = neural activity + <b>confounds</b>.
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
-          <strong>CompCor (aCompCor / tCompCor)</strong><br>Noise-ROI PCs; <strong>aCompCor</strong> leads in awake benchmarks.
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>External signals</strong><br>Physiology (heart, breathing) · speed · motion params.
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Motion &amp; physiology</strong><br>Registration params · tissue velocity · cardiac / resp.
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>Data-driven</strong><br>Global signal · CompCor · CCA.
         </div>
       </div>
-    </div>
-
-    <div style="color:#9fb7bc; font-size:.86em">
-      <strong style="color:#f5c2ca">Tools:</strong> ConfUSIus · Nilearn · IcoStudio / IcoLab &nbsp;<em>(task fUSI: include confounds in the GLM)</em>
     </div>
     """)
     return
@@ -1258,7 +1293,7 @@ def _(fig_png, mo, np, plt):
     _thresh = 15.0
     _bad = _sig > _thresh
 
-    _fig, _ax = plt.subplots(figsize=(5.6, 3.4))
+    _fig, _ax = plt.subplots(figsize=(5.4, 3.1))
     _ax.set_facecolor("none")
     _ax.plot(_t, _sig, color="#3ad9a4", lw=1.6, label="Signal / QC metric")
     _ax.axhline(_thresh, color="#f5c2ca", ls="--", lw=1.3, label="Threshold")
@@ -1273,30 +1308,28 @@ def _(fig_png, mo, np, plt):
     for _s in ("bottom", "left"):
         _ax.spines[_s].set_color("#4b5563")
     _ax.spines[["top", "right"]].set_visible(False)
-    _ax.legend(frameon=False, fontsize=11, loc="upper left", labelcolor="#f8f9fb")
+    _ax.legend(frameon=False, fontsize=10, loc="upper left", labelcolor="#f8f9fb")
     _fig.tight_layout()
     _scrub_png = fig_png(_fig)
 
     mo.md(f"""
     # Scrubbing
 
-    <div style="display:flex; align-items:center; gap:1.3rem; margin:.8rem 0">
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
-      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.65rem">
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
           <strong>Last-resort censoring</strong><br>Drop frames with residual motion spikes.
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Detection metrics</strong><br>rDVARS · rGS · FD · tissue velocity (GV).
+        <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
+          <strong>Detection metrics</strong><br>rDVARS · global signal · FD · tissue velocity.
         </div>
-        <div style="padding:.75rem .9rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
-          <strong>Often optional</strong><br>Adaptive SVD + aCompCor lets you keep more data.
+        <div style="padding:.6rem .85rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
+          <strong>Often optional</strong><br>Optimized denoising lets you keep more data.
         </div>
       </div>
-    </div>
-
-    <div style="color:#9fb7bc; font-size:.86em">
-      <strong style="color:#f5c2ca">Tools:</strong> ConfUSIus · Nilearn · IcoStudio / IcoLab
     </div>
     """)
     return
@@ -1305,25 +1338,7 @@ def _(fig_png, mo, np, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Denoising tools
-
-    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; margin:1.3rem 0">
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-        <strong>IcoStudio / IcoLab</strong><br><br>
-        Built-in, curated preprocessing.<br>
-        <span style="color:#9fb7bc; font-size:.88em">Proprietary; pipeline not documented online.</span>
-      </div>
-      <div style="padding:1rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-        <strong>Nilearn</strong><br><br>
-        fMRI standard adapted to fUSI in the literature.<br>
-        <span style="color:#9fb7bc; font-size:.88em">Lindquist et al. order; some defaults fit fMRI better than fUSI.</span>
-      </div>
-      <div style="padding:1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720">
-        <strong>ConfUSIus</strong><br><br>
-        Adapts Nilearn’s pipeline for fUSI (Lindquist et al.).<br>
-        <span style="color:#f5c2ca; font-size:.88em">Fixes fUSI pitfalls (e.g. long cubic-spline interpolations).</span>
-      </div>
-    </div>
+    # Hands-on: denoising
     """)
     return
 
@@ -1334,17 +1349,6 @@ def _(mo):
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
-    </div>
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Hands-on</div>
     </div>
     """)
     return
