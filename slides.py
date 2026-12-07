@@ -560,17 +560,7 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(
-    CARD,
-    Path,
-    captioned,
-    figures,
-    file_listing,
-    fragment,
-    mo,
-    row,
-    swap_stops,
-):
+def _(CARD, Path, captioned, figures, fragment, mo, row, swap_stops):
     def _reference(text):
         """Where a picture comes from, in small."""
         return mo.md(f"<small>{text}</small>")
@@ -583,17 +573,26 @@ def _(
             row(
                 [
                     # An empty caption keeps the two pictures on one line.
-                    captioned(figures.render_foot_table(), "&nbsp;", "46cqh"),
+                    captioned(figures.render_foot_table(), "&nbsp;", "42cqh"),
                     fragment(
                         captioned(
                             Path("assets/metre-rue-de-vaugirard.jpg"),
                             "36 rue de Vaugirard",
-                            "46cqh",
+                            "42cqh",
                         ),
                         0,
                     ),
                 ],
                 gap=2,
+            ),
+            # The motto of the metric system comes with the metre.
+            fragment(
+                mo.md(
+                    "<div style='text-align: center'>"
+                    "<em style='font-size: 1.15em'>« À tous les temps, à tous les peuples »</em>"
+                    "<span style='color: #9fb7bc'> · For all time, for all people</span></div>"
+                ),
+                0,
             ),
             # The source of the photograph comes with the photograph. The two links go to
             # the pages of the files, which name the authors and the licences.
@@ -615,50 +614,79 @@ def _(
         gap=1,
     )
 
-    # An invented folder, as many of us have one.
-    _mess = file_listing(
-        "mouse3/\n"
-        "├── scan_new.scan\n"
-        "├── scan_new (1).scan\n"
-        "├── doppler_FINAL_v2.mat\n"
-        "├── stim times OK.xlsx\n"
-        "└── notes.txt",
-        size=1.05,
+    # The four words of FAIR: what each one asks for, and a small drawing of it.
+    _principles = {
+        "Findable": (
+            "An identifier that lasts, and rich metadata",
+            '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+        ),
+        "Accessible": (
+            "Open to download, with a standard protocol",
+            '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/>',
+        ),
+        "Interoperable": (
+            "Shared formats and a shared vocabulary",
+            '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/>'
+            '<path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        ),
+        "Reusable": (
+            "A licence, a history, and a community standard",
+            '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/>'
+            '<path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/>',
+        ),
+    }
+
+
+    def _principle(word):
+        """One word of FAIR. Its first letter shows first: its card comes at key press 2."""
+        asks, drawing = _principles[word]
+        later = 'class="fragment" data-fragment-index="2"'
+        drawing = (
+            f'<svg {later} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#68bded" '
+            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
+            f'style="width: 2.6em; height: 2.6em">{drawing}</svg>'
+        )
+        letter = (
+            '<span style="color: #e94b5f; font-size: 2.2em; line-height: 1; '
+            f'font-family: var(--marimo-heading-font)">{word[0]}</span>'
+        )
+        return (
+            '<div style="position: relative; padding: 1.2rem 1.3rem 1.4rem; text-align: left">'
+            # The frame of the card lies under the text, so that the letter can show before it.
+            f'<div {later} style="position: absolute; inset: 0; {CARD}; border-top: 4px solid #e94b5f"></div>'
+            '<div style="position: relative; display: flex; justify-content: space-between; '
+            'align-items: flex-start">'
+            f'<div style="font-size: 1.45em; font-weight: 700">{letter}<span {later}>{word[1:]}</span></div>'
+            f"{drawing}</div>"
+            f'<div {later} style="position: relative; margin-top: 1rem; line-height: 1.3; color: #c9d6d9">'
+            f"{asks}</div></div>"
+        )
+
+
+    _cards = "".join(_principle(word) for word in _principles)
+    _cards = mo.Html(
+        '<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem">'
+        f"{_cards}</div>"
     )
-    _who = mo.md("""
-    **Research data management** helps
-
-    - your future self
-    - your colleague
-    - your student
-    - your PI
-    - the PhD student after you
-    """)
-
-
-    def _letter(word):
-        """One word of FAIR, as a card with its first letter in red."""
-        first = f'<strong style="color: #e94b5f; font-size: 1.5em">{word[0]}</strong>'
-        return f'<div style="{CARD}; padding: 0.4rem 1rem; font-size: 1.15em">{first}{word[1:]}</div>'
-
-
-    _fair = "".join(
-        _letter(word) for word in ("Findable", "Accessible", "Interoperable", "Reusable")
-    )
-    _fair = mo.Html(
-        '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem">'
-        f"{_fair}</div>"
-    )
-    # The second key press swaps the story for our own data.
-    _management = mo.vstack(
-        [row([_mess, fragment(_who, 2)], gap=4), fragment(_fair, 3)],
-        gap=1.5,
+    # The second key press swaps the story for the four letters. The third one shows the cards.
+    _fair = mo.vstack(
+        [
+            _cards,
+            fragment(
+                _reference(
+                    "FAIR: M. Wilkinson et al. (2016), "
+                    "[Sci. Data 3, 160018](https://doi.org/10.1038/sdata.2016.18)."
+                ),
+                2,
+            ),
+        ],
+        gap=2,
     )
 
     mo.vstack(
         [
             mo.md("# Data standardization · Why?"),
-            swap_stops([_history, _management], start=1),
+            swap_stops([_history, _fair], start=1),
         ],
         gap=1.5,
     )
@@ -666,12 +694,160 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(CARD, Path, file_listing, fragment, mo, row, swap_stops):
-    # The three files of one acquisition: the end of the name, its color, what it holds.
+def _(CARD, Path, fragment, mo, row, swap_stops):
+    _comic = Path("assets/xkcd-standards.png")
+    _credit = mo.md(
+        "<small>R. Munroe, xkcd: [Standards](https://xkcd.com/927/) · CC BY-NC 2.5.</small>"
+    )
+
+
+    def _crossed(picture):
+        """A picture with a red cross over it."""
+        cross = (
+            '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" '
+            'style="position: absolute; inset: 0; width: 100%; height: 100%">'
+            '<path d="M4 4 96 96M96 4 4 96" stroke="#e94b5f" stroke-width="9" opacity="0.9" '
+            'stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'
+        )
+        return mo.Html(
+            f'<div style="position: relative; display: inline-block">{picture.text}{cross}</div>'
+        )
+
+
+    # The comic does not apply to us today: fUSI has one proposal.
+    _proposal = mo.Html(
+        '<div style="text-align: left">'
+        '<div style="color: #9fb7bc">First fUSI data standards proposal</div>'
+        '<div style="font-family: var(--marimo-heading-font); font-size: 2.6em; font-weight: 700; '
+        'line-height: 1.2">fUSI-BIDS</div>'
+        '<div style="margin-top: 0.8rem; font-size: 0.8em; line-height: 1.4; color: #9fb7bc">'
+        "S. Le Meur-Diebolt, J.-C. Mariani, T. Deffieux<br>"
+        "BIDS Extension Proposal 40 · v0.0.14</div></div>"
+    )
+    _one = mo.vstack(
+        [
+            row(
+                [
+                    _crossed(mo.image(_comic, height="36cqh")),
+                    _proposal,
+                    mo.image(Path("assets/qr-fusi-bids-proposal.png"), height="30cqh", rounded=True),
+                ],
+                gap=2.5,
+            ),
+            _credit,
+        ],
+        gap=1.5,
+    )
+
+    # What BIDS does, in the words of R. Gau.
+    _does = [
+        "modularizes <strong>data</strong>",
+        "specifies a <strong>folder structure</strong>",
+        "names <strong>files</strong> for humans and machines",
+        "uses interoperable <strong>file formats</strong>",
+        "documents <strong>metadata</strong>",
+        "minimizes <strong>duplication</strong>",
+    ]
+    _does = "".join(
+        f'<div style="{CARD}; padding: 0.4rem 0.9rem"><span style="color: #8cd9ac">✓</span> {line}</div>'
+        for line in _does
+    )
+    _does = mo.Html(
+        '<div style="text-align: left; white-space: nowrap">'
+        '<div style="font-size: 1.2em; margin-bottom: 0.6rem"><strong>BIDS</strong>'
+        '<span style="color: #9fb7bc"> · Brain Imaging Data Structure</span></div>'
+        f'<div style="display: grid; gap: 0.45rem; font-size: 0.95em">{_does}</div></div>'
+    )
+
+    # The modalities of BIDS and their data types, as on the website of BIDS.
+    _modalities = {
+        "MRI": ["anat", "func", "dwi", "perf"],
+        "PET": ["pet"],
+        "meeg": ["eeg", "meg", "ieeg"],
+        "behavioral": ["beh"],
+        "microscopy": ["micr"],
+        "NIRS": ["nirs"],
+        "motion": ["motion"],
+        "MRS": ["mrs"],
+    }
+
+
+    def _column(modality, datatypes, style="", note=""):
+        """One modality of BIDS: its name above the folders of its data types."""
+        datatypes = "".join(
+            f'<code style="padding: 0.15rem 0.4rem; border-radius: 6px; background: #1a2030">{name}</code>'
+            for name in datatypes
+        )
+        return (
+            f'<div style="{CARD}; padding: 0.5rem; display: flex; flex-direction: column; '
+            f'gap: 0.45rem; text-align: center; {style}">'
+            f"<strong>{modality}</strong>{datatypes}{note}</div>"
+        )
+
+
+    _official = "".join(_column(modality, datatypes) for modality, datatypes in _modalities.items())
+    # The last key press adds the column that the proposal asks for.
+    _fusi = fragment(
+        mo.Html(
+            _column(
+                "fUSI",
+                ["fusi", "susi"],
+                "border: 2px dashed #e94b5f",
+                '<span style="margin-top: auto; font-size: 0.85em; color: #e94b5f">proposal</span>',
+            )
+        ),
+        2,
+        # The column takes the height of the other columns.
+        style="display: flex",
+    )
+    _table = mo.Html(
+        '<div style="display: flex; align-items: stretch; gap: 0.4rem; font-size: 0.8em">'
+        f"{_official}{_fusi.text}</div>"
+    )
+    _bids = mo.vstack(
+        [
+            row([_does, _table], gap=2),
+            mo.md(
+                "<small>BIDS: K. Gorgolewski et al. (2016), "
+                "[Sci. Data 3, 160044](https://doi.org/10.1038/sdata.2016.44) · "
+                "six points: R. Gau, [Intro to BIDS](https://www.youtube.com/watch?v=OHxnwzOKqHM) · "
+                "table: [BIDS website]"
+                "(https://bids.neuroimaging.io/getting_started/folders_and_files/folders.html), "
+                "CC BY 4.0.</small>"
+            ),
+        ],
+        gap=1.5,
+    )
+
+    mo.vstack(
+        [
+            mo.md("# Data standardization · fUSI-BIDS"),
+            # Each key press swaps the view: the comic, the proposal, what BIDS is.
+            swap_stops(
+                [mo.vstack([row([mo.image(_comic, height="45cqh")]), _credit], gap=1.5), _one, _bids]
+            ),
+        ],
+        gap=1.5,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(CARD, Path, file_listing, fragment, mo, row):
+    # The levels of the folders of a BIDS dataset, from the outside to the data.
+    _levels = '<span style="color: #9fb7bc">›</span>'.join(
+        f'<span style="{CARD}; padding: 0.35rem 0.9rem">{level}</span>'
+        for level in ("Project", "Subject", "Session", "Datatype", "Data")
+    )
+    _levels = mo.Html(
+        '<div style="display: flex; justify-content: center; align-items: center; gap: 0.7rem; '
+        f'font-size: 1.15em">{_levels}</div>'
+    )
+
+    # The two files of one acquisition: the end of the name, its color, what it holds.
     _files = {
         "pwd.nii.gz": ("#e94b5f", "Power Doppler volumes and their place in space"),
         "pwd.json": ("#ffd43b", "Probe, sequence, clutter filter, timing"),
-        "events.tsv": ("#4dd0e1", "What happened, and when"),
     }
 
 
@@ -690,54 +866,43 @@ def _(CARD, Path, file_listing, fragment, mo, row, swap_stops):
         "    └── ses-01/\n"
         "        └── fusi/\n"
         f"            ├── {_name('pwd.nii.gz')}\n"
-        f"            ├── {_name('pwd.json')}\n"
-        f"            └── {_name('events.tsv')}"
+        f"            └── {_name('pwd.json')}"
     )
 
 
-    def _card(step, ending):
+    def _card(ending):
         """What one file holds, in the color of its name in the tree."""
         color, holds = _files[ending]
         style = f"{CARD}; border-left: 4px solid {color}; padding: 0.5rem 1rem"
         name = f'<code style="color: {color}">_{ending}</code>'
-        return fragment(mo.Html(f'<div style="{style}">{name}<br>{holds}</div>'), step)
+        return mo.Html(f'<div style="{style}">{name}<br>{holds}</div>')
 
 
-    # Why fUSI-BIDS extends BIDS and is not one more format.
-    _comic = mo.vstack(
-        [
-            row([mo.image(Path("assets/xkcd-standards.png"), height="45cqh")]),
-            mo.md(
-                "<small>R. Munroe, xkcd: [Standards](https://xkcd.com/927/) · CC BY-NC 2.5.</small>"
-            ),
-        ],
-        gap=1.5,
+    # The first key press shows a dataset with these levels.
+    _dataset = fragment(
+        row(
+            [_tree, mo.vstack([_card(ending) for ending in _files], align="stretch", gap=0.8)],
+            gap=2.5,
+        ),
+        0,
     )
-    # The first key press swaps the comic for the tree. The cards come after it.
-    _proposal = mo.vstack(
-        [
-            row(
-                [
-                    _tree,
-                    mo.vstack(
-                        [_card(step, ending) for step, ending in enumerate(_files, 1)],
-                        align="stretch",
-                        gap=1,
-                    ),
-                ],
-                gap=2.5,
-            ),
-            mo.md(
-                "<small>fUSI-BIDS: [BIDS Extension Proposal 40]"
-                "(https://bids.neuroimaging.io/extensions/beps/bep_040.html), "
-                "S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), v0.0.13.</small>"
-            ),
-        ],
-        gap=1.5,
+    # The last key press invites the room to the Discord of fUSI-BIDS.
+    _invitation = fragment(
+        row(
+            [
+                mo.image(Path("assets/qr-fusi-bids-discord.png"), height="20cqh", rounded=True),
+                mo.md(
+                    "<div style='text-align: left; font-size: 1.15em'>"
+                    "<strong>Come talk to us</strong> on how to BIDSify your dataset.</div>"
+                ),
+            ],
+            gap=1.5,
+        ),
+        1,
     )
 
     mo.vstack(
-        [mo.md("# Data standardization · fUSI-BIDS"), swap_stops([_comic, _proposal])],
+        [mo.md("# Data standardization · fUSI in BIDS"), _levels, _dataset, _invitation],
         gap=1.5,
     )
     return
@@ -817,6 +982,70 @@ def _(CARD, captioned, figures, fragment, mo, quote, row):
         gap=1.5,
     )
     return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    # A live page: this slide needs the network.
+    mo.vstack(
+        [
+            mo.md("# ConfUSIus dataset collection"),
+            mo.Html(
+                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
+                'title="ConfUSIus dataset collection" '
+                # The height follows the width, so it follows the slide and not the
+                # window: the page never makes the slide scroll.
+                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
+                'background: white"></iframe>'
+            ),
+        ],
+        gap=1,
+    )
+    return
+
+
+@app.cell
+def _(cf):
+    from bids import BIDSLayout
+
+    # Fetch recordings and associated data of rat 75 and rat 83.
+    bids_root = cf.datasets.fetch_cybis_pereira_2026(
+        datasets=["rawdata", "dlc-videos"], subjects=["rat75", "rat83"],
+    )
+
+    # fUSI-BIDS is not in the BIDS validator yet: do not validate the file names.
+    layout = BIDSLayout(bids_root, derivatives=bids_root / "derivatives/dlc-videos", validate=False)
+    # layout.get(subject="rat75", session="20220524", extension=".nii.gz")
+    layout.get(return_type="id", target="UltrafastSamplingFrequency")
+    # layout.get(UltrafastSamplingFrequency=500.0)
+    return BIDSLayout, layout
+
+
+@app.cell
+def _(layout):
+    import pandas as pd
+
+    # All the files of one recording: raw data and derivatives.
+    recording = {"subject": "rat75", "session": "20220523", "acquisition": "slice32"}
+    motion_file = layout.get(**recording, suffix="motion", extension=".tsv")[0]
+
+    pd.read_csv(motion_file, sep=r"\t").head().round(3)
+    return (recording,)
+
+
+@app.cell
+def _(cf, layout, mo, recording):
+    import cv2
+
+    # The same entities find the recording, and the video of the tracking in the derivatives.
+    pwd = cf.load(layout.get(**recording, task="openfield", suffix="pwd", extension=".nii.gz")[0])
+    video_file = layout.get(**recording, suffix="video", extension=".mp4")[0]
+    video = cv2.VideoCapture(video_file.path)
+    video.set(cv2.CAP_PROP_POS_FRAMES, 3000)  # 60 s after the start, at 50 frames per second
+    # The first volume of the recording, next to one picture of the video.
+    first_volume = pwd.isel(time=0).fusi.scale.db().fusi.plot.volume().figure
+    mo.hstack([first_volume, mo.image(video.read()[1][..., ::-1], height=300)], justify="center")
+    return (pwd,)
 
 
 @app.cell(hide_code=True)
@@ -1310,6 +1539,123 @@ def _(figures, fragment, mo, row):
     return
 
 
+@app.cell
+def _(cf, pwd):
+    # 24 seconds where the rat moves. Each volume is registered to the first one.
+    excerpt = pwd.isel(time=slice(220, 280)).compute()
+    corrected = cf.registration.register_volumewise(
+        excerpt, transform="affine", moving_intensity_scaling="sqrt", learning_rate=1.0
+    )
+    # viewer, _ = excerpt.fusi.scale.db().fusi.plot(name="Original")
+    # viewer, _ = corrected.fusi.scale.db().fusi.plot(viewer=viewer, name="Motion corrected")
+    # The motion that was found for each volume, and how well each registration ended.
+    motion = corrected.attrs["motion_params"]
+    motion.head().round(3)
+    return corrected, excerpt, motion
+
+
+@app.cell
+def _(cf, motion, plt):
+    # Four panels in one figure: smaller axis labels than in the other figures of the deck.
+    with plt.rc_context({"axes.labelsize": 10}):
+        motion_figure, _ = cf.plotting.plot_motion_diagnostics(motion, figsize=(11, 6))
+    motion_figure
+    return
+
+
+@app.cell
+def _(corrected, excerpt, plt):
+    # The voxel that changed the most. Next to a large vessel, motion looks like activity.
+    voxel = excerpt.std("time").argmax(dim=["k", "j", "i"])
+    _, trace = plt.subplots(figsize=(11, 5))
+    excerpt.isel(voxel).plot(ax=trace, label="Before")
+    corrected.isel(voxel).plot(ax=trace, label="After")
+    trace.legend()
+    trace
+    return
+
+
+@app.cell
+def _(BIDSLayout, cf):
+    # The same slice of the same rat on two consecutive days: one angiography for each day.
+    days = ["20220523", "20220524"]
+    angio_root = cf.datasets.fetch_cybis_pereira_2026(
+        datasets="rawdata", subjects="rat75", sessions=days, acqs="slice32", datatypes="susi"
+    )
+    # A new layout sees the files of the second day. One query finds the two angiographies.
+    angio_files = BIDSLayout(angio_root, validate=False).get(
+        session=days, acquisition="slice32", reconstruction="minframe2d", extension=".nii.gz"
+    )
+    [file.filename for file in angio_files]
+    return (angio_files,)
+
+
+@app.cell
+def _(angio_files, cf):
+    angios = [cf.load(file.path).fusi.scale.db().compute() for file in angio_files]
+    # These files have two world spaces. The qform is the space of the probe, in millimetres.
+    day_1, day_2 = [angio.fusi.affine.apply(angio.affines["world_to_qform"]) for angio in angios]
+    # Red is the first day and cyan the second day. Where they agree, the picture is white.
+    cf.plotting.plot_composite(day_1, day_2).figure
+    return day_1, day_2
+
+
+@app.cell
+def _(cf, day_1, day_2):
+    # A rigid transform: one rotation and one translation. Try "translation" or "affine".
+    registered, transform, diagnostics = cf.registration.register_volume(
+        moving=day_2, fixed=day_1, transform_type="rigid", show_progress=True
+    )
+    return
+
+
+@app.cell
+def _(cf, np):
+    # A power Doppler template of the mouse brain, and one mouse of the dataset that made it.
+    template = cf.datasets.fetch_template_pepe_mariani_2026().compute()
+    mouse_root = cf.datasets.fetch_pepe_mariani_2026(
+        datasets="rawdata", subjects="cp230328a", sessions="1CPTses1", datatypes="susi"
+    )
+    mouse = cf.load(
+        mouse_root / "sub-cp230328a/ses-1CPTses1/susi"
+        / "sub-cp230328a_ses-1CPTses1_acq-3dscan_probe-linear_pwd.nii.gz"
+    ).compute()
+    # The y and z axes of this volume point the other way: turn it half a turn around x.
+    mouse = mouse.fusi.affine.apply(np.diag([-1.0, -1.0, 1.0, 1.0]))
+    template.fusi.scale.db().fusi.plot.volume(slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1).figure
+    return mouse, template
+
+
+@app.cell
+def _(cf, mouse, template):
+    # An affine transform can also scale. The square root makes the large vessels count less.
+    in_template, template_to_mouse, _ = cf.registration.register_volume(
+        moving=mouse,
+        fixed=template,
+        transform_type="affine",
+        moving_intensity_scaling="sqrt",
+        fixed_intensity_scaling="sqrt",
+    )
+    cf.plotting.plot_composite(
+        template, in_template, slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1, normalize_strategy="per_slice"
+    ).figure
+    return (template_to_mouse,)
+
+
+@app.cell
+def _(cf, mouse, np, template, template_to_mouse):
+    # The template knows its transform to the Allen space: chain it with ours.
+    mouse_to_allen = template.attrs["affines"]["world_to_sform"] @ np.linalg.inv(template_to_mouse)
+    atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
+    regions = atlas.atlas.resample_like(mouse, mouse_to_allen)
+    slices = [2.0, 3.5, 5.0, 6.5]
+    plotter = mouse.fusi.scale.db().fusi.plot.volume(
+        slice_coords=slices, nrows=1, cmap="gray", show_colorbar=False
+    )
+    plotter.add_contours(regions.annotation, slice_coords=slices).figure
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
@@ -1596,84 +1942,6 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    # A live page: this slide needs the network.
-    mo.vstack(
-        [
-            mo.md("# ConfUSIus dataset collection"),
-            mo.Html(
-                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
-                'title="ConfUSIus dataset collection" '
-                # The height follows the width, so it follows the slide and not the
-                # window: the page never makes the slide scroll.
-                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
-                'background: white"></iframe>'
-            ),
-        ],
-        gap=1,
-    )
-    return
-
-
-@app.cell
-def _(cf):
-    from bids import BIDSLayout
-
-    # Fetch one recording of rat 75, with the videos of the tracking.
-    bids_root = cf.datasets.fetch_cybis_pereira_2026(
-        datasets=["rawdata", "dlc-videos"], subjects="rat75", sessions="20220523", acqs="slice32"
-    )
-    # fUSI-BIDS is not in the BIDS validator yet: do not validate the file names.
-    layout = BIDSLayout(bids_root, derivatives=bids_root / "derivatives/dlc-videos", validate=False)
-    layout.get(subject="rat75", extension="mp4", scope="derivatives")
-    return (layout,)
-
-
-@app.cell
-def _(Path, layout):
-    # All the files of one recording: raw data and derivatives.
-    recording = {"subject": "rat75", "session": "20220523", "acquisition": "slice32"}
-    [Path(file).relative_to(layout.root) for file in layout.get(**recording)]
-    return (recording,)
-
-
-@app.cell
-def _(layout, recording):
-    # Two files have the suffix "pwd". Only the recording has a task: the other is an angiography.
-    pwd_file = layout.get(**recording, task="openfield", suffix="pwd", extension=".nii.gz")[0]
-    metadata = pwd_file.get_metadata()
-    metadata
-    # {key: metadata[key] for key in ("ProbeModel", "ProbeCenterFrequency", "ClutterFilters")}
-    return (pwd_file,)
-
-
-@app.cell
-def _(cf, pwd_file):
-    pwd = cf.load(pwd_file.path)
-    pwd.isel(time=0).fusi.scale.db().fusi.plot.volume().figure
-    return
-
-
-@app.cell
-def _(layout, recording):
-    motion_file = layout.get(**recording, suffix="motion", extension=".tsv")[0]
-    motion_file.get_df()
-    return
-
-
-@app.cell
-def _(layout, mo, recording):
-    import cv2
-
-    # The same entities find the video of the tracking, in the derivatives.
-    video_file = layout.get(**recording, suffix="video", extension=".mp4")[0]
-    video = cv2.VideoCapture(video_file.path)
-    video.set(cv2.CAP_PROP_POS_FRAMES, 3000)  # 60 s after the start, at 50 frames per second
-    mo.image(video.read()[1][..., ::-1], height=350)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
@@ -1716,7 +1984,9 @@ def _():
         fragment,
         intro_figure,
         intro_topic,
+        keep_napari_live,
         row,
+        show_progress_in_marimo,
         swap_stops,
     )
 
@@ -1731,6 +2001,11 @@ def _():
             "savefig.facecolor": "none",
         }
     )
+
+    # ConfUSIus draws its progress for a terminal or for Jupyter: send it to the cells.
+    show_progress_in_marimo()
+    # marimo runs no Qt event loop: let napari windows respond between the runs of the cells.
+    keep_napari_live()
     return (
         CARD,
         FIXED,

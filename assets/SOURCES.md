@@ -25,6 +25,11 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 - `xkcd-standards.png`: "Standards", [xkcd 927](https://xkcd.com/927/) by Randall Munroe, the [double-size picture](https://imgs.xkcd.com/comics/standards_2x.png) unchanged, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). Non-commercial use only.
 
+## fUSI-BIDS QR codes
+
+- `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website, supplied for the workshop.
+- `qr-fusi-bids-discord.png`: QR code to the fUSI-BIDS channel on Discord (`https://discord.com/channels/1309093618325131274/1483031057824485406`), supplied for the workshop. It is a link to a channel, not an invitation: it opens only for members of the server.
+
 ## Orientation figure
 
 - `orientation-qform-sform.png`: screenshot of Figure 3 of the fUSI-BIDS BIDS Extension Proposal (BEP) document, S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), [v0.0.13](https://zenodo.org/records/22087776), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
