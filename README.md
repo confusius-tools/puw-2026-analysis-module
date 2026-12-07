@@ -14,8 +14,8 @@ uv run marimo edit slides.py
 ```
 
 `just prepare` downloads the hands-on datasets and precomputes what is too slow to
-run in the deck (the IQ maps and the group connectivity, about 25 min) into
-`data/`.
+run in the deck (the IQ maps, the group connectivity and the PCA of the freely
+moving rat, about 35 min) into `data/`.
 
 `uv sync` installs the local `puw_2026_analysis_module` package in editable mode.
 Keep demo settings and calls in the slide that first uses them. Shared imports

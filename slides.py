@@ -15,7 +15,13 @@ def _(mo):
     <div style="display:grid; align-content:center; gap:1.2rem; padding:8cqh 1rem; text-align:center">
       <div style="color:#9fb7bc; font-size:clamp(.9rem, 2cqw, 1.4rem); font-weight:700; letter-spacing:.12em; text-transform:uppercase">Paris Ultrasound Workshop</div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">fUSI analysis &amp;<br><span style="color:#e94b5f">open-source tools</span></div>
+      <div style="font-size:clamp(1rem, 2.1cqw, 1.6rem)">Felipe Cybis Pereira<sup>1</sup> · Samuel Le Meur-Diebolt<sup>2</sup> · Jean-Charles Mariani<sup>3</sup></div>
       <div style="color:#9fb7bc; font-size:clamp(1rem, 2cqw, 1.5rem)">9 December 2026</div>
+      <div style="margin-top:5cqh; color:#9fb7bc; font-size:clamp(.7rem, 1.2cqw, .95rem); line-height:1.6">
+        <sup>1</sup> Paris Brain Institute, Paris, France<br>
+        <sup>2</sup> UCL Institute of Ophthalmology, University College London, London, UK<br>
+        <sup>3</sup> Functional Neuroimaging Laboratory, Istituto Italiano di Tecnologia, Center for Neuroscience and Cognitive Systems @UniTn, Rovereto, Italy
+      </div>
     </div>
     """)
 
@@ -754,7 +760,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Open-source fUSI analysis software</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -847,7 +852,6 @@ def _(code_block, mo, open_gui, pwd):
             open_gui,
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1332,8 +1336,8 @@ def _(cf):
     # fUSI-BIDS is not in the BIDS validator yet: do not validate the file names.
     layout = BIDSLayout(bids_root, derivatives=bids_root / "derivatives/dlc-videos", validate=False)
     # layout.get(subject="rat75", session="20220524", extension=".nii.gz")
-    layout.get(return_type="id", target="UltrafastSamplingFrequency")
-    # layout.get(UltrafastSamplingFrequency=500.0)
+    # layout.get(return_type="id", target="UltrafastSamplingFrequency")
+    layout.get(UltrafastSamplingFrequency=500.0)
     return BIDSLayout, layout
 
 
@@ -1973,49 +1977,51 @@ def _(cf, day_1, day_2):
 
 
 @app.cell
-def _(cf, np):
-    # A power Doppler template of the mouse brain, and one mouse of the dataset that made it.
-    template = cf.datasets.fetch_template_pepe_mariani_2026().compute()
-    mouse_root = cf.datasets.fetch_pepe_mariani_2026(
-        datasets="rawdata", subjects="cp230328a", sessions="1CPTses1", datatypes="susi"
+def _(cf):
+    from puw_2026_analysis_module import khallaf
+
+    # A naked mole-rat, imaged in 3D (Khallaf et al., 2026). The mean of one recording shows its anatomy.
+    mole_rat_root = cf.datasets.fetch_khallaf_2026(
+        datasets="rawdata", subjects="5622", sessions="IPM", runs=1, reconstruction="resampled"
     )
-    mouse = cf.load(
-        mouse_root / "sub-cp230328a/ses-1CPTses1/susi"
-        / "sub-cp230328a_ses-1CPTses1_acq-3dscan_probe-linear_pwd.nii.gz"
-    ).compute()
-    # The y and z axes of this volume point the other way: turn it half a turn around x.
-    mouse = mouse.vd.apply(np.diag([-1.0, -1.0, 1.0, 1.0]))
-    template.fusi.scale.db().fusi.plot.volume(slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1).figure
-    return mouse, template
+    mole_rat = khallaf.load_recording(
+        mole_rat_root / "sub-5622/ses-IPM/fusi"
+        / "sub-5622_ses-IPM_task-olfactory_rec-resampled_run-1_space-5622run1_pwd.nii"
+    ).mean("time")
+    # A power Doppler template of the mouse brain: the fixed volume of the registration.
+    template = cf.datasets.fetch_template_pepe_mariani_2026().compute()
+    mole_rat.fusi.scale.db().fusi.plot.volume(
+        slice_coords=[-19.0, -17.5, -16.0, -14.5], nrows=1, vmin=-20, vmax=0
+    ).figure
+    return khallaf, mole_rat, template
 
 
 @app.cell
-def _(cf, mouse, template):
-    # An affine transform can also scale. The square root makes the large vessels count less.
-    in_template, template_to_mouse, _ = cf.registration.register_volume(
-        moving=mouse,
+def _(cf, khallaf, mole_rat, np, template):
+    # A coarse alignment, done by hand in napari, starts the search. An affine transform can also scale.
+    _, template_to_mole_rat, _ = cf.registration.register_volume(
+        moving=mole_rat,
         fixed=template,
         transform_type="affine",
-        moving_intensity_scaling="sqrt",
-        fixed_intensity_scaling="sqrt",
+        learning_rate="auto",
+        initialization=np.linalg.inv(khallaf.NAPARI_TRANSFORM),
+        show_progress=True,
     )
-    cf.plotting.plot_composite(
-        template, in_template, slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1, normalize_strategy="per_slice"
-    ).figure
-    return (template_to_mouse,)
+    return (template_to_mole_rat,)
 
 
 @app.cell
-def _(cf, mouse, np, template, template_to_mouse):
+def _(cf, mole_rat, np, template, template_to_mole_rat):
     # The template knows its transform to the Allen space: chain it with ours.
-    mouse_to_allen = template.vd.affines["world_to_sform"] @ np.linalg.inv(template_to_mouse)
+    allen_to_mole_rat = template_to_mole_rat @ np.linalg.inv(template.vd.affines["world_to_sform"])
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
-    regions = atlas.atlas.resample_like(mouse, mouse_to_allen)
-    slices = [2.0, 3.5, 5.0, 6.5]
-    plotter = mouse.fusi.scale.db().fusi.plot.volume(
-        slice_coords=slices, nrows=1, cmap="gray", show_colorbar=False
+    # The mole-rat on the grid of the atlas, with the regions of the atlas outlined.
+    in_allen = cf.registration.resample_like(mole_rat, atlas.annotation, allen_to_mole_rat)
+    slices = [6.0, 7.0, 8.0, 9.0]
+    plotter = in_allen.fusi.scale.db().fusi.plot.volume(
+        slice_coords=slices, nrows=1, cmap="gray", vmin=-20, vmax=0, show_colorbar=False
     )
-    plotter.add_contours(regions.annotation, slice_coords=slices).figure
+    plotter.add_contours(atlas.annotation, slice_coords=slices, linewidths=0.6).figure
 
 
 @app.cell(hide_code=True)
@@ -2840,7 +2846,6 @@ def _(mo):
       <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Task-evoked activity</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2911,7 +2916,6 @@ def _(code_block, fig_data_url, human_mean_db, mo):
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -2940,7 +2944,6 @@ def _(code_block, fig_data_url, human_scaled, mo, plt, shade_task):
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -2978,7 +2981,6 @@ def _(cf, code_block, fig_data_url, human_model, mo, plt, row):
             ),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -3044,7 +3046,6 @@ def _(
             ),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -3055,7 +3056,6 @@ def _(mo):
       <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Functional connectivity</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -3119,7 +3119,6 @@ def _(code_block, fc_labels, fc_template, fig_data_url, mo, plt):
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -3145,7 +3144,6 @@ def _(code_block, mo):
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -3204,7 +3202,6 @@ def _(
             mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -3243,7 +3240,214 @@ def _(cf, code_block, fc_matrix, fc_regions, fig_data_url, mo, np, row):
             ),
         ]
     )
-    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">PCA &amp; behavior</div>
+    </div>
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo, np):
+    from puw_2026_analysis_module import freely_moving_pca
+
+    # Cybis Pereira et al. (2026): four sessions of one rat in an open field, registered
+    # then decomposed together by `just freely-moving-pca`.
+    if not freely_moving_pca.PCA_PATH.exists():
+        raise FileNotFoundError(
+            f"{freely_moving_pca.PCA_PATH} is missing: run `just freely-moving-pca` first."
+        )
+    pca_maps, pca_template, pca_regions, pca_time_courses, pca_speed = (
+        freely_moving_pca.load()
+    )
+    pca_speed_r = freely_moving_pca.speed_correlation(pca_time_courses, pca_speed)
+    pca_component = mo.ui.slider(
+        1, freely_moving_pca.N_COMPONENTS, value=3, show_value=True, label="Component"
+    )
+    # The plane is sagittal, and a little turned in the space of the atlas: the plots
+    # cut the volumes along x, and leave the outside of the plane empty.
+    pca_view = {
+        "slice_mode": "x",
+        "transpose": True,
+        "show_axes": False,
+        "show_colorbar": False,
+        "show_titles": False,
+        "resample_fill_value": np.nan,
+        "bg_color": "none",
+        "fg_color": "#c9d1d9",
+    }
+
+    def pca_outline(plotter):
+        """Outline the regions of the atlas on a plot of the plane."""
+        plotter.add_contours(
+            pca_regions,
+            slice_coords=[float(pca_maps.x.mean())],
+            colors={
+                n: color
+                for n, (_, color) in enumerate(freely_moving_pca.REGIONS.values(), start=1)
+            },
+            linewidths=1.6,
+        )
+
+    def pca_map(component, ax):
+        """Draw the map of a component on `ax`, with the regions outlined."""
+        one = pca_maps.sel(component=component)
+        pca_outline(
+            one.where(one != 0).fusi.plot.stat_map(
+                axes=ax, cmap="RdBu_r", vmin=-40, vmax=40, **pca_view
+            )
+        )
+        ax.set_title(f"PC {component}")
+
+    # The names of the regions, in the colors of their outlines.
+    pca_legend = " · ".join(
+        f"<span style='color: {color}'>{name}</span>"
+        for name, color in freely_moving_pca.REGIONS.values()
+    )
+    return (
+        pca_component,
+        pca_legend,
+        pca_map,
+        pca_maps,
+        pca_outline,
+        pca_speed,
+        pca_speed_r,
+        pca_template,
+        pca_view,
+    )
+
+
+@app.cell(hide_code=True)
+def _(
+    code_block,
+    fig_data_url,
+    mo,
+    pca_legend,
+    pca_outline,
+    pca_speed,
+    pca_template,
+    pca_view,
+    plt,
+):
+    _code = code_block("""
+    root = cf.datasets.fetch_cybis_pereira_2026(subjects="rat75", acqs="slice32")
+    session = root / "sub-rat75/ses-20220523"
+    pwd = cf.load(session / "fusi/..._task-openfield_acq-slice32_pwd.nii.gz")
+    body = pd.read_csv(session / "motion/..._acq-slice32_motion.tsv", sep="\\t")
+    speed = 50 * np.hypot(body.body_x.diff(), body.body_y.diff())  # cm/s
+    speed = speed.rolling(50, center=True).mean()  # over 1 s
+    """)
+    _fig, (_plane, _trace) = plt.subplots(
+        1, 2, figsize=(12, 3.3), width_ratios=(1, 2.2), layout="constrained"
+    )
+    pca_outline(
+        pca_template.fusi.scale.db().fusi.plot.volume(axes=_plane, cmap="gray", **pca_view)
+    )
+    _trace.set_facecolor("none")
+    _trace.plot(pca_speed.time, pca_speed.sel(session="20220523"), color="#9fb7bc", lw=1)
+    _trace.set(xlabel="Time (s)", ylabel="Speed (cm/s)")
+    _trace.spines[["top", "right"]].set_visible(False)
+    mo.vstack(
+        [
+            mo.md("# A freely moving rat"),
+            mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
+            _code,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+            mo.md(
+                f"<span style='font-size: 0.8em'>{pca_legend}<br>1 rat in an open field, "
+                "4 sessions of 12 min, one sagittal plane. Data: [Cybis Pereira *et al.*, "
+                "2026](https://doi.org/10.1016/j.celrep.2025.116791)</span>"
+            ).center(),
+        ]
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, mo):
+    _code = code_block("""
+    pwd = cf.registration.register_volumewise(pwd, moving_intensity_scaling="db")
+    pwd = cf.registration.resample_like(pwd, template, session_to_template)
+    confounds = cf.signal.compute_compcor_confounds(
+        pwd, noise_mask=white_matter_and_csf, n_components=12, detrend=True
+    )
+    z = cf.signal.clean(
+        pwd, confounds=confounds, low_cutoff=0.01, standardize_method="zscore"
+    )
+    z = cf.spatial.smooth_volume(z, fwhm=0.2)
+    """)
+    mo.vstack(
+        [
+            mo.md("# Preprocessing"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.md(
+                "<span style='font-size: 0.8em'>Each session alone, on one template. "
+                "Then the 4 sessions, one after the other.</span>"
+            ).center(),
+        ]
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, mo, pca_legend, pca_map, pca_maps, plt):
+    _code = code_block("""
+    pca = cf.decomposition.PCA(n_components=6, mode="spatial", mask=brain)
+    time_courses = pca.fit_transform(z)
+    pca.maps_.sel(component=0).fusi.plot.stat_map(cmap="RdBu_r")
+    """)
+    _fig, _axes = plt.subplots(1, 6, figsize=(16, 2.9), layout="constrained")
+    for _ax, _component in zip(_axes, pca_maps.component.values):
+        pca_map(int(_component), _ax)
+    mo.vstack(
+        [
+            mo.md("# Spatial PCA"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            # Six maps in one line: the width of the slide limits their size.
+            mo.image(
+                fig_data_url(_fig, dpi=200), style={"max-width": "100%", "max-height": "40cqh"}
+            ).center(),
+            mo.md(f"<span style='font-size: 0.8em'>{pca_legend}</span>").center(),
+        ]
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, mo, pca_component, pca_map, pca_speed_r, plt):
+    _code = code_block("""
+    lags = range(-40, 41)  # in volumes of 0.5 s: from -20 s to 20 s
+    r = [xr.corr(time_courses.shift(time=-lag), speed, dim="time") for lag in lags]
+    """)
+    _fig, (_map, _curve) = plt.subplots(
+        1, 2, figsize=(11, 3.8), width_ratios=(1, 1.5), layout="constrained"
+    )
+    pca_map(pca_component.value, _map)
+    _curve.set_facecolor("none")
+    _curve.axhline(0, color="#6e7681", lw=0.8)
+    _curve.axvline(0, color="#6e7681", lw=0.8, ls=":")
+    _curve.plot(
+        pca_speed_r.lag, pca_speed_r.sel(component=pca_component.value), color="#e94b5f", lw=2.5
+    )
+    _curve.set(xlabel="Lag (s)", ylabel="Pearson r", xlim=(-20, 20), ylim=(-0.3, 0.3))
+    _curve.spines[["top", "right"]].set_visible(False)
+    mo.vstack(
+        [
+            mo.md("# Components and speed"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            pca_component,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "42cqh"}).center(),
+            mo.md(
+                "<span style='font-size: 0.8em'>At a positive lag, the component follows "
+                "the speed.</span>"
+            ).center(),
+        ]
+    )
 
 
 @app.cell(hide_code=True)
