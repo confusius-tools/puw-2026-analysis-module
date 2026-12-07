@@ -959,17 +959,17 @@ def _(
     # ConfUSIus brings the atlas into the world space of the volume. The grid is finer
     # than the volume in the plane of the picture, for a clean line between the two sides.
     _finer = {"k": 1, "j": 2, "i": 4}
-    _spacing = {dim: _volume.fusi.spacing[dim] / _finer[dim] for dim in "kji"}
+    _spacing = {dim: _volume.vd.spacing[dim] / _finer[dim] for dim in "kji"}
     _in_world = tower_atlas_mip.atlas.resample(
         np.linalg.inv(tower_template_registration[3]),
         output_sizes={dim: _volume.sizes[dim] * _finer[dim] for dim in "kji"},
         output_spacing=_spacing,
         output_origin={
-            axis: _volume.fusi.origin[axis]
-            + (_spacing[dim] - _volume.fusi.spacing[dim]) / 2
+            axis: _volume.vd.origin[axis]
+            + (_spacing[dim] - _volume.vd.spacing[dim]) / 2
             for axis, dim in zip("zyx", "kji")
         },
-        output_direction=_volume.fusi.direction,
+        output_direction=_volume.vd.direction,
     )
     tower_side_pngs = {
         "template": eiffel.picture_tower_sides(_template, _sides.values[0], _names),

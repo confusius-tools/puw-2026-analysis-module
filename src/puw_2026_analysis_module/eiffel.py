@@ -281,10 +281,10 @@ def render_tower_spaces(scan):
     power_db = 10 * np.log10(scan.values[0] / scan.values.max())
     # Voxel space has no size in mm: draw every voxel as a square of the smallest
     # spacing, so the two spaces fit in one frame.
-    unit = min(scan.fusi.spacing[dim] for dim in "ji")
+    unit = min(scan.vd.spacing[dim] for dim in "ji")
     voxel_dim = {"x": "i", "y": "j"}
     voxel_box = {dim: (0, scan.sizes[voxel_dim[dim]] * unit) for dim in "xy"}
-    world_box = scan.fusi.affine.bounding_box
+    world_box = scan.vd.bounding_box
     limits = {
         dim: (min(world_box[dim][0], 0) - 0.4, world_box[dim][1] + 0.4) for dim in "xy"
     }
@@ -326,7 +326,7 @@ def film_tower_registration(fixed, moving, **settings):
     """
     peak = float(fixed.max())
     # 40 pixels for each mm, as (width, height).
-    size = [round(40 * fixed.sizes[dim] * fixed.fusi.spacing[dim]) for dim in "ij"]
+    size = [round(40 * fixed.sizes[dim] * fixed.vd.spacing[dim]) for dim in "ij"]
 
     def shade(scan):
         """Shades from 0 to 1, over the top 22 dB of the reference."""
@@ -391,7 +391,7 @@ def render_tower_warp(moving, bspline):
     arrows = field.isel(k=0, j=slice(2, None, 4), i=slice(1, None, 3))
     u, v = arrows.sel(component="i").values, arrows.sel(component="j").values
 
-    box = moving.fusi.affine.bounding_box
+    box = moving.vd.bounding_box
     # 40 pixels for each mm, like the films.
     fig = plt.figure(figsize=[0.4 * (box[dim][1] - box[dim][0]) for dim in "xy"])
     ax = fig.add_axes((0, 0, 1, 1))
@@ -423,7 +423,7 @@ def render_tower_warp(moving, bspline):
 
 def render_tower_atlas(template, regions):
     """Draw the template in its world space, under the regions of the atlas (PNG)."""
-    box = template.fusi.affine.bounding_box
+    box = template.vd.bounding_box
     fig, ax = plt.subplots(figsize=(4.4, 7.6), layout="constrained")
     ax.imshow(
         10 * np.log10(template.values[0] / template.values.max()),
@@ -476,7 +476,7 @@ def film_template_registration(template, regions, volume, **settings):
         The same shades in red and in cyan give a grey picture.
         """
         # 40 pixels for each mm, as (width, height).
-        size = [round(40 * grid.sizes[dim] * grid.fusi.spacing[dim]) for dim in "ij"]
+        size = [round(40 * grid.sizes[dim] * grid.vd.spacing[dim]) for dim in "ij"]
         image = Image.fromarray(np.uint8(255 * np.dstack([red, cyan, cyan])))
         image = np.array(image.resize(size, Image.Resampling.BICUBIC))
         for label, (_, color) in TOWER_REGIONS.items():
@@ -564,7 +564,7 @@ def picture_tower_sides(volume, sides, names):
     beside the foot of its side.
     """
     # 40 pixels for each mm, as (width, height).
-    size = [round(40 * volume.sizes[dim] * volume.fusi.spacing[dim]) for dim in "ij"]
+    size = [round(40 * volume.sizes[dim] * volume.vd.spacing[dim]) for dim in "ij"]
 
     def enlarge(values):
         """Values from 0 to 1 on a grid, at the size of the picture."""

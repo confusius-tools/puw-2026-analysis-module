@@ -21,8 +21,8 @@ def render_navigation_slices(path):
     scale = np.diag([5, 5, 5, 1])
     # The published template is already in CCF; sample the 10 µm labels on its 50 µm grid.
     np.testing.assert_allclose(
-        annotation.fusi.affine.voxel_to_world @ scale,
-        template.fusi.affine.voxel_to_world,
+        annotation.vd.voxel_to_world @ scale,
+        template.vd.voxel_to_world,
     )
     k = np.array([96, 140, 184])
     doppler = template.isel(k=k).to_numpy()
@@ -103,19 +103,19 @@ def render_space_stops(rotation_deg, shift_mm):
     )
 
     # Put the first voxel at the world origin, so the affine starts as a pure zoom.
-    zoomed = scan.fusi.translate([-scan.fusi.origin[dim] for dim in "zyx"])
-    spacing = np.array([scan.fusi.spacing[dim] for dim in "kji"])
+    zoomed = scan.vd.translate([-scan.vd.origin[dim] for dim in "zyx"])
+    spacing = np.array([scan.vd.spacing[dim] for dim in "kji"])
     # Voxel space has no physical size: draw every voxel as a cube of the smallest
     # spacing, so the scan keeps a comparable size on screen.
     unit = spacing.min()
-    voxels = zoomed.fusi.zoom(unit / spacing, center=(0, 0, 0))
-    rotated = zoomed.fusi.rotate(rotation_deg, "z", center=(0, 0, 0))
-    translated = rotated.fusi.translate(shift_mm)
+    voxels = zoomed.vd.zoom(unit / spacing, center=(0, 0, 0))
+    rotated = zoomed.vd.rotate(rotation_deg, "z", center=(0, 0, 0))
+    translated = rotated.vd.translate(shift_mm)
     stops = [voxels, zoomed, rotated, translated]
-    affines = [np.eye(4)] + [stop.fusi.affine.voxel_to_world for stop in stops[1:]]
+    affines = [np.eye(4)] + [stop.vd.voxel_to_world for stop in stops[1:]]
 
     # One fixed frame for all stops, so the scan visibly moves inside it.
-    boxes = [stop.fusi.affine.bounding_box for stop in stops]
+    boxes = [stop.vd.bounding_box for stop in stops]
     limits = {
         dim: (
             min(box[dim][0] for box in boxes) - 0.6,
@@ -123,7 +123,7 @@ def render_space_stops(rotation_deg, shift_mm):
         )
         for dim in "zyx"
     }
-    box_before = zoomed.fusi.affine.bounding_box
+    box_before = zoomed.vd.bounding_box
     # (slice normal, horizontal axis, vertical axis, name)
     views = [
         ("z", "x", "y", "coronal"),
@@ -134,7 +134,7 @@ def render_space_stops(rotation_deg, shift_mm):
 
     def render(step):
         data = stops[step]
-        center = data.fusi.affine.geometry_center
+        center = data.vd.geometry_center
         width_x, height_y, width_z = (np.ptp(limits[dim]) for dim in "xyz")
         fig = plt.figure(figsize=(11, 11 * (height_y + width_z) / (width_x + width_z)))
         grid = fig.add_gridspec(
@@ -269,7 +269,7 @@ def render_session_registration():
             .compute()
         )
         # This dataset's sform space is not metric: work in its qform space.
-        return angio.fusi.affine.apply(angio.affines["world_to_qform"])
+        return angio.vd.apply(angio.vd.affines["world_to_qform"])
 
     fixed, moving = load_angio(sessions[0]), load_angio(sessions[1])
     # register_volume returns the transform from fixed world to moving world.
@@ -277,8 +277,8 @@ def render_session_registration():
         moving=moving, fixed=fixed, transform_type="rigid"
     )
     affines = {
-        "fixed": fixed.fusi.affine.voxel_to_world,
-        "moving": moving.fusi.affine.voxel_to_world,
+        "fixed": fixed.vd.voxel_to_world,
+        "moving": moving.vd.voxel_to_world,
         "moving_to_fixed": np.linalg.inv(fixed_to_moving),
     }
 
@@ -352,7 +352,7 @@ def render_motion_correction():
     before = recording.fusi.scale.db().isel(zoom).values
     after = corrected.fusi.scale.db().isel(zoom).values
     vmin, vmax = np.nanpercentile(before, [2, 99.8])
-    spacing = recording.fusi.spacing
+    spacing = recording.vd.spacing
 
     fig, axes = plt.subplots(1, 2, figsize=(8, 6.2), layout="constrained")
     images = []
@@ -414,7 +414,7 @@ def render_atlas_overlay():
     # registration needs it as a starting point and then refines it.
     placement = np.eye(4)
     placement[:3, 3] = (5.594638656430411, -2.50293925701927, 5.6650243788545875)
-    slice_z = placement[0, 3] + recording.fusi.origin["z"]
+    slice_z = placement[0, 3] + recording.vd.origin["z"]
     fixed = template.sel(z=slice(slice_z - 1.0, slice_z + 1.0)).fusi.scale.db()
     _, affine, _ = cf.registration.register_volume(
         moving=recording,
@@ -428,7 +428,7 @@ def render_atlas_overlay():
     )
 
     # The template carries its own transform to Allen space: chain the two.
-    recording_to_atlas = template.attrs["affines"]["world_to_sform"] @ np.linalg.inv(
+    recording_to_atlas = template.vd.affines["world_to_sform"] @ np.linalg.inv(
         affine
     )
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um", check_latest=False)

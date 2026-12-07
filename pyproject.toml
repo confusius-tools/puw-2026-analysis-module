@@ -27,4 +27,4 @@ build-backend = "uv_build"
 theme = "dark"
 
 [tool.uv.sources]
-confusius = { git = "https://github.com/confusius-tools/confusius", rev = "main" }
+confusius = { git = "https://github.com/confusius-tools/confusius", branch = "feat/voxeldata-integration" }
