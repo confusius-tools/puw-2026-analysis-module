@@ -24,6 +24,70 @@ FUSI_PAPERS_QUERY = (
 )
 
 
+REST_TRACE_COLORS = ("#68bded", "#75efbd", "#f7b76c")
+TASK_RESPONSE_COLOR = "#ce9af5"
+
+
+def render_task_rest_traces():
+    """Draw task events and illustrative measured CBV and resting traces."""
+    dt = 0.1
+    time = np.arange(0, 40 + dt, dt)
+    onsets = np.array([3, 8, 24])
+    events = np.zeros_like(time)
+    events[np.rint(onsets / dt).astype(int)] = 1
+
+    def gamma_shape(shape):
+        curve = time ** (shape - 1) * np.exp(-time)
+        return curve / curve.max()
+
+    hrf = gamma_shape(6) - 0.15 * gamma_shape(16)
+    cbv = np.convolve(events, hrf)[: time.size]
+    cbv += 0.035 * np.sin(2.5 * time) + 0.023 * np.sin(4.1 * time)
+
+    rng = np.random.default_rng(42)
+    lag = np.arange(-30, 31) * dt
+    smoothing = np.exp(-0.5 * (lag / 0.65) ** 2)
+
+    def fluctuations():
+        noise = rng.normal(size=time.size + smoothing.size - 1)
+        trace = np.convolve(noise, smoothing, mode="valid")
+        return (trace - trace.mean()) / trace.std()
+
+    shared = fluctuations()
+    region_a = 0.8 * shared + 0.6 * fluctuations()
+    region_b = 0.8 * shared + 0.6 * fluctuations()
+    region_c = 0.15 * shared + np.sqrt(1 - 0.15**2) * fluctuations()
+    rest_traces = (region_a, region_b, region_c)
+    rest_limit = 1.15 * np.abs(rest_traces).max()
+    axis_color = "#9fb7bc"
+    pictures = []
+    for trace, color, limits in (
+        (None, "#e94b5f", (-0.04, 1.12)),
+        (cbv, TASK_RESPONSE_COLOR, (-0.25, 1.15 * cbv.max())),
+        *(
+            (trace, color, (-rest_limit, rest_limit))
+            for trace, color in zip(rest_traces, REST_TRACE_COLORS, strict=True)
+        ),
+    ):
+        fig, ax = plt.subplots(figsize=(5.4, 1.18), facecolor="#111720")
+        fig.subplots_adjust(left=0.035, right=0.965, bottom=0.29, top=0.92)
+        ax.set_facecolor("#111720")
+        ax.axhline(0, color="#364257", linewidth=0.8)
+        if trace is None:
+            ax.vlines(onsets, 0, 0.91, color=color, linewidth=1.8)
+            ax.plot(onsets, np.full_like(onsets, 0.91, dtype=float), "^", color=color, markersize=4)
+        else:
+            ax.plot(time, trace, color=color, linewidth=1.8)
+        ax.set(xlim=(0, 40), ylim=limits, yticks=[], xticks=np.arange(0, 41, 10))
+        ax.set_xticklabels(["0", "10", "20", "30", "40 s"])
+        ax.tick_params(axis="x", colors=axis_color, labelsize=10, length=3, pad=2)
+        for side in ("left", "top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(axis_color)
+        pictures.append(fig_png(fig, 170))
+    return tuple(pictures)
+
+
 def render_navigation_slices(path):
     """Save three coronal Doppler slices above their filled Allen CCF labels."""
     template = cf.datasets.fetch_template_brunner_grillet_2021(print_citation=False)

@@ -539,10 +539,10 @@
     ]
   },
   "23": {
-    "section": "1.1",
+    "section": "1.2",
     "title": [
       [
-        "Principle of Neuroimaging - Neuroanatomy",
+        "Registration",
         false
       ]
     ],
@@ -550,24 +550,13 @@
       {
         "runs": [
           [
-            "Mouse",
-            false
+            "Registration",
+            true
           ]
         ],
-        "left": 6.814,
-        "top": 12.469,
-        "size": 2.5
-      },
-      {
-        "runs": [
-          [
-            "Human",
-            false
-          ]
-        ],
-        "left": 7.418,
-        "top": 48.345,
-        "size": 2.5
+        "left": 50,
+        "top": 12.5,
+        "size": 3.0
       }
     ]
   },

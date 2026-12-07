@@ -21,9 +21,18 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
+def _(mo):
+    mo.md(r"""
+    <div style="display:grid; align-content:center; gap:1.2rem; padding:8cqh 1rem; text-align:center">
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">0.0<br><span style="color:#e94b5f">Preamble</span></div>
+    </div>
+    """)
+
+
+@app.cell(hide_code=True)
+def _(intro_figure, intro_opioids, intro_topic):
     intro_topic(
-        "What can fUSI see?",
+        "0.0 What you see",
         [
             intro_figure(3, "Functional ultrasound time series, Macé 2011"),
             intro_figure(
@@ -37,17 +46,19 @@ def _(intro_figure, intro_topic):
             intro_figure(6, "Functional ultrasound applications including Demené 2018"),
             intro_figure(7, "Functional ultrasound applications including Bergel 2026"),
         ],
+        overlay=intro_opioids(1, left=6.9, top=17.9, width=26.0),
     )
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
+def _(intro_figure, intro_opioids, intro_topic):
     intro_topic(
-        "From animals to experiments",
+        "0.0 What we image",
         [
             intro_figure(8, "A lizard, human infant, chimpanzee, rat, and mouse"),
-            intro_figure(9, "How do we image a mouse?"),
+            intro_figure(9, "Circled mouse with an arrow pointing to the fUSI map"),
         ],
+        overlay=intro_opioids(0, left=58.5, top=28.9, width=33),
     )
 
 
@@ -67,10 +78,9 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "What is an image?",
+        "1.1 What is Neuroimaging ?",
         [
             intro_figure(11, "Introduction to imaging"),
-            intro_figure(12, "Introduction to neuroimaging"),
             intro_figure(13, "Object and image: a lizard and its illustration"),
             intro_figure(14, "Imaging illustrated by Escher’s Reptiles"),
             intro_figure(15, "Imaging as a transform between spaces"),
@@ -83,22 +93,21 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "What does the brain look like?",
+        "1.2 About brain space",
         [
             intro_figure(18, "Introduction to neuroimaging"),
-            intro_figure(19, "Introduction to neuroimaging"),
-            intro_figure(20, "Animated brain anatomy"),
-            intro_figure(21, "The Brain, with animated anatomy"),
+            intro_figure(21, "Animated brain anatomy", labels_at=1),
             intro_figure(22, "The Brains, illustrated by J. Arthur Thompson"),
-            intro_figure(23, "Mouse and human brain anatomy"),
+            intro_figure(23, "Four brain slices morphing in sequence", labels_at=4),
         ],
+        hold_at=1,
     )
 
 
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "From images to time series",
+        "1.3 About brain clock",
         [
             intro_figure(28, "A functional ultrasound slice"),
             intro_figure(29, "A functional ultrasound slice with a brain mask"),
@@ -113,7 +122,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "From neurons to blood vessels",
+        "1.4 From neurons to voxels",
         [
             intro_figure(33, "A single neuron"),
             intro_figure(34, "Multiple neurons"),
@@ -129,7 +138,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "Predicting the blood-flow response",
+        "1.5 Task",
         [
             intro_figure(
                 40,
@@ -143,27 +152,225 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "Task vs. rest",
+        "1.5 Task vs. rest",
         [
             intro_figure(42, "Task versus rest: task carpet plot"),
             intro_figure(43, "Task windows and a mean image"),
             intro_figure(44, "Task windows and mean time courses"),
             intro_figure(
                 45,
-                "Brain activity map, linked to the source animation",
-                href="https://drive.google.com/file/d/19H4BA8Smx9cys4dweUdTFhjH-2hOiNQe/view",
+                "Animated brain functional connectivity map on a black background",
+                href="https://drive.google.com/file/d/1TlHIxHK-qwPQzwrbFOkOZDGkB_fP5Adz/view?usp=sharing",
             ),
         ],
     )
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Multimodality
+def _(Path, intro_topic, mo):
+    intro_topic(
+        "1.5 Task vs. rest",
+        [
+            mo.Html(
+                '<div class="task-rest-carpet">'
+                + mo.image(
+                    Path("assets/jc-introduction/task-rest-carpet.webp"),
+                    alt="Carpet plot showing fUSI signals across voxels and time",
+                    width="100%",
+                ).text
+                + '<div class="task-rest-carpet-time">Time →</div>'
+                + '<div class="task-rest-carpet-voxels">Voxels</div></div>'
+            )
+        ],
+    )
 
-    ## Plato’s cave 2.0
-    """)
+
+@app.cell(hide_code=True)
+def _(Path, figures, fragment, intro_topic, mo):
+    _assets = Path("assets/jc-introduction")
+    _events, _measured, _rest_a, _rest_b, _rest_c = figures.render_task_rest_traces()
+
+    def _chart(picture, label, alt):
+        return mo.Html(
+            f'<div class="task-rest-chart-label">{label}</div>'
+            + mo.image(picture, width="100%", alt=alt).text
+        )
+
+    def _dot(index, left, top, color, kind=""):
+        return fragment(
+            mo.Html('<span aria-hidden="true"></span>'),
+            index,
+            f"task-rest-dot {kind}",
+            f"left:{left}%;top:{top}%;background:{color}",
+        ).text
+
+    _task_chart = fragment(
+        _chart(
+            _measured,
+            "Measured CBV",
+            "Simulated example of a measured cerebral blood volume response to three stimuli",
+        ),
+        0,
+    )
+    _event_chart = fragment(
+        _chart(_events, "Stimulus events", "Three stimulus events at known times"),
+        1,
+    )
+    _task_caption = fragment(
+        mo.Html(
+            "<strong>First-order statistics</strong><br>Estimate the task-evoked response."
+        ),
+        1,
+    )
+    _task_heading = fragment(mo.Html("<h2>Task</h2>"), 0)
+    _task = (
+        f'<div>{_task_heading.text}{_task_chart.text}{_event_chart.text}'
+        f'{_task_caption.text}</div>'
+    )
+
+    _blue, _green, _amber = figures.REST_TRACE_COLORS
+    _brain_image = mo.image(
+        _assets / "task-rest-brain.webp",
+        alt="Coronal mouse brain slice with illustrative cortical and thalamic markers",
+        width="100%",
+    )
+    _brain = (
+        f'<div class="task-rest-brain-panel"><div class="task-rest-brain">{_brain_image.text}'
+        f'{_dot(0, 15, 39, figures.TASK_RESPONSE_COLOR)}'
+        f'{_dot(2, 24.9, 20.4, _blue)}'
+        f'{_dot(3, 75.1, 20.4, _green, "current-visible")}'
+        f'{_dot(4, 40, 54, _amber)}</div></div>'
+    )
+
+    _rest_heading = fragment(mo.Html("<h2>Rest</h2>"), 2)
+    _rest_first = fragment(
+        _chart(_rest_a, "Region A · left S1", "Simulated trace from left somatosensory cortex"),
+        2,
+    )
+    _rest_second = fragment(
+        _chart(
+            _rest_b, "Region B · right S1 · high correlation",
+            "Simulated right somatosensory trace with high correlation to region A",
+        ),
+        3,
+        "current-visible",
+    )
+    _rest_third = fragment(
+        _chart(
+            _rest_c, "Region C · thalamus · low correlation",
+            "Simulated thalamic trace with low correlation to region A",
+        ),
+        4,
+    )
+    _rest_caption = fragment(
+        mo.Html(
+            "<strong>Second-order statistics</strong><br>"
+            "Measure the correlation between regions."
+        ),
+        3,
+    )
+    _rest = (
+        f'<div>{_rest_heading.text}{_rest_first.text}'
+        f'<div class="task-rest-replacement">{_rest_second.text}{_rest_third.text}</div>'
+        f'{_rest_caption.text}</div>'
+    )
+    _comparison = fragment(
+        mo.Html(f'<div class="task-rest-grid">{_task}{_brain}{_rest}</div>'),
+        5,
+        "fade-out",
+    )
+    _seed_picture = mo.image(
+        _assets / "task-rest-seed-map.webp",
+        alt="Seed-based map across four coronal slices with the cortical seed outlined",
+        width="100%",
+    )
+    _seed_map = fragment(
+        mo.Html(
+            f'{_seed_picture.text}<div class="task-rest-seed-credit">'
+            "Pepe et al. 2026 <em>in press</em></div>"
+        ),
+        5,
+        "task-rest-seed-map",
+    )
+
+    intro_topic(
+        "1.5 Task vs. rest",
+        [mo.Html(f'<div class="task-rest-stage">{_comparison.text}{_seed_map.text}</div>')],
+    )
+
+
+@app.cell(hide_code=True)
+def _(Path, fragment, intro_topic, mo):
+    _assets = Path("assets/jc-introduction")
+
+    def _illustration(filename, alt):
+        return mo.image(_assets / filename, alt=alt, width="100%").text
+
+    def _panel(label, content, step):
+        return fragment(mo.Html(f"<h2>{label}</h2>{content}"), step).text
+
+    _space = _panel(
+        "Space",
+        _illustration("task-rest-brain.webp", "Coronal mouse brain slice"),
+        0,
+    )
+    _time = _panel(
+        "Time",
+        _illustration("task-rest-carpet.webp", "Carpet plot of voxels over time"),
+        1,
+    )
+    _contrast = _panel(
+        "Contrast",
+        '<div class="summary-contrast"><span>CBV</span>'
+        + _illustration("summary-contrast.webp", "Grayscale CBV contrast ramp")
+        + '<div class="summary-contrast-range"><span>−σ</span><span>+σ</span></div></div>',
+        2,
+    )
+    _activation = _illustration(
+        "summary-activation.webp", "Single-subject activation map with highlighted responses"
+    )
+    _correlation = _illustration(
+        "summary-correlation.webp", "Population correlation map with the seed outlined"
+    )
+    _first_order = fragment(
+        mo.Html(
+            '<div class="summary-result activation">'
+            '<span class="summary-result-arrow" aria-hidden="true">↙</span>'
+            '<div class="summary-result-caption">'
+            '<h2>First-order statistics</h2>Activation maps</div>'
+            f'<div class="summary-map">{_activation}</div></div>'
+        ),
+        3,
+    ).text
+    _second_order = fragment(
+        mo.Html(
+            '<div class="summary-result correlation">'
+            '<span class="summary-result-arrow" aria-hidden="true">↘</span>'
+            f'<div class="summary-map">{_correlation}'
+            '<div class="summary-credit">Pepe et al. 2026 <em>in press</em></div></div>'
+            '<div class="summary-result-caption">'
+            '<h2>Second-order statistics</h2>Correlation maps</div></div>'
+        ),
+        4,
+    ).text
+    _levels = fragment(
+        mo.Html(
+            '<div class="summary-levels"><span>Single subject</span>'
+            '<span>Population</span></div>'
+        ),
+        5,
+    ).text
+    intro_topic(
+        "Summary",
+        [
+            mo.Html(
+                '<div class="summary-overview">'
+                f'<div class="summary-dimensions">{_space}{_time}{_contrast}</div>'
+                f'<div class="summary-statistics">{_first_order}{_second_order}</div>'
+                f'{_levels}</div>'
+            )
+        ],
+    )
 
 
 @app.cell(hide_code=True)
@@ -3088,6 +3295,7 @@ def _():
         file_listing,
         fragment,
         intro_figure,
+        intro_opioids,
         intro_topic,
         keep_napari_live,
         row,
@@ -3133,6 +3341,7 @@ def _():
         fragment,
         human_glm,
         intro_figure,
+        intro_opioids,
         intro_topic,
         io,
         mo,
