@@ -225,7 +225,7 @@ def _(Path, mo):
         )
     )
     mo.md(f"""
-    # Probe, scanner & software
+    # What makes a fUSI system?
 
     <span class="acquisition-cut" hidden></span>
 
@@ -287,7 +287,8 @@ def _(Path, mo, swap_stops):
     <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:.8rem; margin:1.5rem 0">{probe_cards}</div>
 
     - **Coverage:** One plane → several planes → full volume.
-    - **Trade-off:** Less probe movement, more complex hardware and reconstruction.
+    - **Volumetric:** large FOV at lower SNR and higher cost.
+    - **Manufacturers:** Vermon, Iconeus, ULSO, HYUS, Imasonics, Daxsonics, etc.
 
     <small>Probe photos: [Iconeus](https://iconeus.com/products/probes/).</small>
     """)
@@ -315,8 +316,8 @@ def _(Path, mo):
         _card(*scanner)
         for scanner in (
             ("iconeus-one", "Iconeus", "Iconeus One"),
-            ("verasonics-nxt", "Verasonics", "Vantage NXT"),
             ("visualsonics-vevo-f2xc", "VisualSonics", "Vevo F2xc"),
+            ("verasonics-nxt", "Verasonics", "Vantage NXT"),
             ("us4us-us4r", "us4us", "us4R"),
             ("opensonics-openexplorer", "OpenSonics", "OpenExplorer"),
         )
@@ -328,7 +329,7 @@ def _(Path, mo):
 
     <div style="display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; margin:1.5rem 0">{cards}</div>
 
-    **Probe compatibility?** · **Frequency and pulse rate?** · **Scan software and data export?** · **Fit and sync with other equipment?**
+    **Budget? · Expertise? · Probe compatibility?** · **Frequency and pulse rate?** · **Acquisition software and data export?** · **Fit and sync with other equipment?**
     """)
     return
 
@@ -355,9 +356,9 @@ def _(mo):
         )
         + "</tr>"
         for scanner, software, available in (
-            ("Iconeus One", "Iconeus", True),
+            ("Iconeus One", "IcoScan", True),
             ("Verasonics", "AUTC (proprietary) / EffUSIve (open-source)", True),
-            ("VisualSonics Vevo F2xc", "VisualSonics", False),
+            ("VisualSonics Vevo F2xc", "VADA", False),
             ("us4us us4R", "Your own / third-party software", False),
             ("OpenSonics OpenExplorer", "Your own / third-party software", False),
         )
@@ -381,7 +382,7 @@ def _(mo):
     <table style="width:100%; margin:0 auto; text-align:left; border-collapse:collapse">
       <colgroup><col style="width:34%"><col style="width:46%"><col style="width:20%"></colgroup>
       <thead>
-        <tr>{_workflow_cell("Scanner", header=True)}{_workflow_cell("Software", header=True)}{_workflow_cell("fUSI workflow", header=True, centered=True)}</tr>
+        <tr>{_workflow_cell("Scanner", header=True)}{_workflow_cell("Software", header=True)}{_workflow_cell("fUSI software", header=True, centered=True)}</tr>
       </thead>
       <tbody>{_workflow_rows}</tbody>
     </table>
@@ -418,7 +419,7 @@ def _(Path, mo):
 @app.cell(hide_code=True)
 def _(Path, mo):
     mo.md(f"""
-    # Iconeus BPS for rodents
+    # Iconeus BPS for mice and rats
 
     <span class="acquisition-cut" hidden></span>
 
@@ -503,28 +504,27 @@ def _(mo):
       </div>
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
         <div style="color:#f5c2ca; font-weight:700">02 · Align the clocks</div>
-        <svg viewBox="0 0 560 210" role="img" aria-label="Three shared timing pulses align the clocks of a Doppler frame stream, an on-off stimulus, and a fluctuating behaviour trace." style="display:block; width:100%; margin:.35rem 0">
+        <svg viewBox="0 0 560 240" role="img" aria-label="Three shared timing pulses align the clocks of a Doppler volume stream, an on-off stimulus, and a fluctuating behaviour trace." style="display:block; width:100%; margin:.35rem 0">
           <g fill="#1a2030">
-            <rect x="118" y="36" width="420" height="45" rx="8"/>
-            <rect x="118" y="86" width="420" height="45" rx="8"/>
-            <rect x="118" y="136" width="420" height="45" rx="8"/>
+            <rect x="118" y="36" width="420" height="55" rx="8"/>
+            <rect x="118" y="96" width="420" height="55" rx="8"/>
+            <rect x="118" y="156" width="420" height="55" rx="8"/>
           </g>
-          <path d="M156 30v151 M328 30v151 M500 30v151" stroke="#f392a1" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>
+          <path d="M157 30v181 M337 30v181 M517 30v181" stroke="#f392a1" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>
           <g fill="#f392a1">
-            <circle cx="156" cy="27" r="3.5"/><circle cx="328" cy="27" r="3.5"/><circle cx="500" cy="27" r="3.5"/>
+            <circle cx="157" cy="27" r="3.5"/><circle cx="337" cy="27" r="3.5"/><circle cx="517" cy="27" r="3.5"/>
           </g>
-          <path d="M130 58H526" stroke="#526176" stroke-width="1.2"/>
-          <path d="M137 52v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12" stroke="#68bded" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M130 119h63V97h76v22h91V97h92v22h74" fill="none" stroke="#e6bf77" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M130 164l8 -4 8 8 8 -6 8 1 8 5 8 -9 8 3 8 -5 8 11 8 -4 8 -12 8 3 8 8 8 -5 8 11 8 -5 8 2 8 -8 8 9 8 -2 8 -14 8 3 8 8 8 -5 8 9 8 -3 8 -7 8 5 8 -5 8 9 8 2 8 -11 8 8 8 -16 8 4 8 11 8 -6 8 10 8 -5 8 2 8 -12 8 10 8 -3 8 8 8 2 8 -8 8 3 8 -8 4 5" fill="none" stroke="#8cd9ac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M130 63H526" stroke="#526176" stroke-width="1.2"/>
+          <path d="M137 57v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12 m20 -12v12" stroke="#68bded" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M130 134h63V112h76v22h91V112h92v22h74" fill="none" stroke="#e6bf77" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M130 189l8 -4 8 8 8 -6 8 1 8 5 8 -9 8 3 8 -5 8 11 8 -4 8 -12 8 3 8 8 8 -5 8 11 8 -5 8 2 8 -8 8 9 8 -2 8 -14 8 3 8 8 8 -5 8 9 8 -3 8 -7 8 5 8 -5 8 9 8 2 8 -11 8 8 8 -16 8 4 8 11 8 -6 8 10 8 -5 8 2 8 -12 8 10 8 -3 8 8 8 2 8 -8 8 3 8 -8 4 5" fill="none" stroke="#8cd9ac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           <g font-size="17" font-weight="600">
-            <text x="156" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 1</text><text x="328" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 2</text><text x="500" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 3</text>
-            <text x="0" y="64" fill="#68bded">fUSI frames</text><text x="0" y="114" fill="#e6bf77">Stimulus</text><text x="0" y="164" fill="#8cd9ac">Behaviour</text>
+            <text x="157" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 1</text><text x="337" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 2</text><text x="517" y="17" text-anchor="middle" fill="#f5c2ca">Pulse 3</text>
+            <text x="0" y="69" fill="#68bded">fUSI volumes</text><text x="0" y="129" fill="#e6bf77">Stimulus</text><text x="0" y="189" fill="#8cd9ac">Behaviour</text>
           </g>
-          <path d="M118 195H535l-6 -4m6 4 -6 4" fill="none" stroke="#9fb7bc" stroke-width="1.4"/>
-          <text x="112" y="200" text-anchor="end" fill="#9fb7bc" font-size="15">Time</text>
+          <path d="M118 225H535l-6 -4m6 4 -6 4" fill="none" stroke="#9fb7bc" stroke-width="1.4"/>
+          <text x="112" y="230" text-anchor="end" fill="#9fb7bc" font-size="15">Time</text>
         </svg>
-        <div style="font-size:.82em; line-height:1.3">Log shared pulses to check clock offset and drift.</div>
       </div>
     </div>
     """)
@@ -545,6 +545,70 @@ def _(mo):
 
     <small style="display:block; font-size:.7em; line-height:1.3">&#42; EffUSIve 3D planned Jan. 2027.</small>
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    _tools = [
+        (
+            "OfUSA",
+            "MATLAB GUI toolbox",
+            "Huang et al. (2025)",
+            "https://doi.org/10.1101/2025.09.16.676515",
+        ),
+        (
+            "PyfUS",
+            "Python package",
+            "Lambert et al. (2025)",
+            "https://doi.org/10.1016/j.neucom.2025.130899",
+        ),
+        (
+            "deConfUSIon",
+            "MATLAB GUI toolbox",
+            "GitHub · talk at PUW",
+            "https://github.com/SonerCgu/deConfUSIon",
+        ),
+        (
+            "ConfUSIus",
+            "Python package + napari GUI",
+            "Le Meur-Diebolt &amp; Cybis Pereira (2026)",
+            "https://doi.org/10.64898/2026.10.27.762250",
+        ),
+    ]
+    _cards = "".join(
+        f'<div style="padding:.6rem .8rem; line-height:1.3; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{name}</strong><br>{what}<br><small><a href="{url}">{ref}</a></small></div>'
+        for name, what, ref, url in _tools
+    )
+    mo.md(f"""
+    # Hands-on: data acquisition
+
+    **Load your recording, then look at it.** Several open tools can do this:
+
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin:.8rem 0">{_cards}</div>
+
+    We use **ConfUSIus** for the hands-on examples.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, mo):
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022()
+    pwd = cf.load(
+        data_dir
+        / "sub-CR022/ses-20201007/fusi"
+        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
+    )
+    mo.show_code(pwd, position="above")
+    return (pwd,)
+
+
+@app.cell(hide_code=True)
+def _(mo, pwd):
+    mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
+    carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
+    mo.show_code(mo.hstack([mean_image.figure, carpet], widths=(1, 1.25)), position="above")
     return
 
 
@@ -1090,7 +1154,7 @@ def _(mo):
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
       <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px dashed #e94b5f; border-radius:12px; background:#111720; text-align:center">
-        <strong>Pre-scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Extreme bursts</span>
+        <strong>Pre-scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Spike interpolation</span>
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
       <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
@@ -1098,15 +1162,15 @@ def _(mo):
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
       <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
-        <strong>Confound regression</strong><span style="color:#9fb7bc; font-size:.86em">Model and remove confounds</span>
+        <strong>Scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Remove spikes</span>
       </div>
       <div style="align-self:center; color:#f5c2ca">→</div>
-      <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
-        <strong>Scrubbing</strong><span style="color:#9fb7bc; font-size:.86em">Residual spikes</span>
+        <div style="flex:1; min-width:0; display:grid; align-content:center; gap:.2rem; line-height:1.25; padding:.8rem .35rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:center">
+        <strong>Confound regression</strong><span style="color:#9fb7bc; font-size:.86em">Model and remove confounds</span>
       </div>
     </div>
 
-    - **Order matters:** filter confounds like the signal *(Lindquist et al., 2019)*
+    - **Order matters:** see Lindquist *et al.*, 2019
     - **Context matters:** adapt to task vs. rsFC and awake vs. anaesthetised
     - **Always QC** before and after denoising
     """)
@@ -1385,6 +1449,7 @@ def _():
     import marimo as mo
     import matplotlib.pyplot as plt
     import numpy as np
+    import xarray as xr
 
     from puw_2026_analysis_module import eiffel, figures
     from puw_2026_analysis_module.presentation import (
@@ -1410,6 +1475,9 @@ def _():
             "savefig.facecolor": "none",
         }
     )
+
+    # Collapse the bulky data and attribute sections of xarray reprs on slides.
+    xr.set_options(display_expand_data=False, display_expand_attrs=False)
     return (
         FIXED,
         MOVING,
