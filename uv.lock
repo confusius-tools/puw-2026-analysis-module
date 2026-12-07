@@ -3247,6 +3247,7 @@ dependencies = [
     { name = "pillow" },
     { name = "scipy" },
     { name = "simpleitk" },
+    { name = "threadpoolctl" },
     { name = "xarray" },
 ]
 
@@ -3265,6 +3266,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=10.1" },
     { name = "scipy" },
     { name = "simpleitk" },
+    { name = "threadpoolctl", specifier = ">=3.8.0" },
     { name = "xarray" },
 ]
 

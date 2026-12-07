@@ -249,3 +249,14 @@ body,
 [data-testid="marimo-plugin-button"]:hover {
   background: #e94b5f !important;
 }
+
+/* Code sized to the slide width, so a line never overflows: marimo sets code font sizes
+   in `rem`, which ignore the font size of the wrapper. */
+.fit-code {
+  font-size: 1.7cqw;
+  min-width: 0;
+}
+
+.fit-code :is(pre, code, span) {
+  font-size: inherit !important;
+}

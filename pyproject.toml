@@ -13,6 +13,7 @@ dependencies = [
     "pillow>=10.1",
     "scipy",
     "simpleitk",
+    "threadpoolctl>=3.8.0",
     "xarray",
 ]
 

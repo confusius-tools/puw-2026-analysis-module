@@ -63,7 +63,7 @@ def _(mo):
 
     - **Concepts:** Neuroimaging, fUSI data, Task-based, resting state
     - **Data description:** Space, Time, Contrast
-    - **Analysis choices:** fUSI-BIDS standardisation → registration → denoising → statistics
+    - **Analysis choices:** fUSI-BIDS standardisation → registration → preprocessing → statistics
     """)
     return
 
@@ -573,7 +573,7 @@ def _(mo):
         ),
         (
             "ConfUSIus",
-            "Python package + naparic GUI",
+            "Python package + napari GUI",
             "Le Meur-Diebolt &amp; Cybis Pereira (2026)",
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
@@ -854,15 +854,12 @@ def _(FIXED, MOVING, eiffel, fragment, mo, tower_mips):
 
     _before = tower_registrations["translated"][0]
 
-
     def _colored(text, color):
         return f"<span style='color: {color}'>{text}</span>"
-
 
     def _world_space(color):
         """The world space of one volume, with its S in the color of the volume."""
         return mo.md(rf"$$(x_0, y_0, z_0) = \textcolor{{{color}}}{{S}}(i, j, k)$$")
-
 
     # The two volumes have the same voxel grid and the same S. Key press 1 asks the
     # question. Key press 2 shows the transform.
@@ -1118,14 +1115,12 @@ def _(figures, fragment, mo):
     # One image box size for the three columns, whatever the figure proportions.
     _box = {"width": "100%", "height": "300px", "object-fit": "contain"}
 
-
     def _part(index, title, png, text):
         """One column, shown at key press `index`."""
         column = mo.callout(
             mo.vstack([mo.md(f"## {title}"), mo.image(png, style=_box), mo.md(text)])
         )
         return fragment(column, index)
-
 
     mo.vstack(
         [
@@ -1166,7 +1161,7 @@ def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Denoising</div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Preprocessing</div>
     </div>
     """)
     return
@@ -1175,7 +1170,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # The denoising workflow
+    # The preprocessing workflow
 
     <span class="acquisition-cut" hidden></span>
 
@@ -1212,11 +1207,7 @@ def _(mo):
 def _(fig_png, mo, np, plt):
     _k = np.arange(1, 101)
     # Schematic SVD singular value decay: tissue, blood, and thermal noise regimes.
-    _sv = (
-        1.0 * np.exp(-(_k - 1) / 4.0)
-        + 0.045 * np.exp(-(_k - 1) / 18.0)
-        + 0.0022
-    )
+    _sv = 1.0 * np.exp(-(_k - 1) / 4.0) + 0.045 * np.exp(-(_k - 1) / 18.0) + 0.0022
     _k1, _k2 = 18, 62
 
     _fig, _ax = plt.subplots(figsize=(5.4, 3.1))
@@ -1265,35 +1256,117 @@ def _(fig_png, mo, np, plt):
 
 
 @app.cell(hide_code=True)
-def _(cf, mo, plt):
-    with mo.persistent_cache("clutter_filters"):
-        # Same awake mouse as the Landemard et al. (2026) ref25 session, streamed from S3.
-        iq = cf.datasets.fetch_sample_beamformed_iq().sel(time=slice(1529, 1541))
-        windows = dict(clutter_window_width=300, doppler_window_width=150)
-        threshold = cf.iq.compute_svd_cumulative_energy_threshold(
-            iq, 30, window_width=300
-        ).compute()
-        pwd_by_filter = {
-            "High-pass": iq.fusi.iq.process_to_power_doppler(
-                filter_method="butterworth", low_cutoff=40, **windows
-            ),
-            "Static SVD": iq.fusi.iq.process_to_power_doppler(
-                filter_method="svd_indices", low_cutoff=30, **windows
-            ),
-            "Adaptive SVD": iq.fusi.iq.process_to_power_doppler(
-                filter_method="svd_cumulative_energy", high_cutoff=threshold, **windows
-            ),
-        }
-        pwd_by_filter = {name: pwd.compute() for name, pwd in pwd_by_filter.items()}
+def _(cf, mo, threadpool_limits):
+    with mo.persistent_cache("iq_block"):
+        # Same awake mouse as the Landemard et al. (2026) ref25 session, streamed from
+        # S3. Kept on disk, so the deck reruns offline.
+        iq_block = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 900))
+        iq_block = iq_block.compute()
 
-    _fig, _ax = plt.subplots(figsize=(10, 3.4))
-    for _name, _pwd in pwd_by_filter.items():
-        _global = _pwd.mean(["k", "j", "i"])
-        (_global / _global.median()).plot(ax=_ax, label=_name, lw=2)
-    _ax.set(xlabel="Time (s)", ylabel="Global signal / median", title="")
-    _ax.legend(frameon=False)
-    _fig.tight_layout()
-    mo.show_code(_fig, position="above")
+    with mo.persistent_cache("iq_map_grid"):
+        # Every map the controls can show, so switching is instant.
+        _p = iq_block.fusi.iq
+        # The processing runs on Dask workers: one BLAS thread each avoids
+        # oversubscription (about 3x faster here).
+        with threadpool_limits(limits=1, user_api="blas"):
+            iq_maps = {
+                ("B-mode", 0): _p.process_to_bmode()
+                .mean("time")
+                .fusi.scale.db(factor=20)
+            }
+            for _k in range(151):
+                iq_maps["Power Doppler", _k] = (
+                    _p.process_to_power_doppler(low_cutoff=_k)
+                    .mean("time")
+                    .fusi.scale.db()
+                )
+                iq_maps["Blood velocity", _k] = (
+                    _p.process_to_axial_velocity(low_cutoff=_k).mean("time") * 1e3
+                )
+                # Absolute value first, so opposite motions do not cancel out. A cutoff
+                # of 0 keeps every component: no filtering.
+                iq_maps["Tissue velocity", _k] = (
+                    abs(_p.process_to_axial_velocity(high_cutoff=_k or None)).mean(
+                        "time"
+                    )
+                    * 1e6
+                )
+            iq_maps = {key: image.compute() for key, image in iq_maps.items()}
+
+    iq_measure = mo.ui.dropdown(
+        ["B-mode", "Power Doppler", "Blood velocity", "Tissue velocity"],
+        value="Power Doppler",
+        label="Measure",
+    )
+    svd_cutoff = mo.ui.slider(0, 150, value=40, show_value=True, label="SVD cutoff")
+    return iq_maps, iq_measure, svd_cutoff
+
+
+@app.cell(hide_code=True)
+def _(base64, fig_png, iq_maps, iq_measure, mo, svd_cutoff):
+    _bmode = iq_measure.value == "B-mode"
+    _map = iq_maps[iq_measure.value, 0 if _bmode else svd_cutoff.value]
+    match iq_measure.value:
+        case "B-mode":
+            _style = dict(cmap="gray", vmin=-60, vmax=0, cbar_label="dB")
+        case "Power Doppler":
+            _style = dict(cmap="gray", vmax=0, cbar_label="dB")
+        case "Blood velocity":
+            # Symmetric limits keep zero velocity at the centre of the colormap.
+            _vmax = float(abs(_map).max())
+            _style = dict(cmap="coolwarm", vmin=-_vmax, vmax=_vmax, cbar_label="mm/s")
+        case "Tissue velocity":
+            _style = dict(cmap="inferno", vmin=0, vmax=5, cbar_label="µm/s")
+
+    _plot = _map.fusi.plot.volume(
+        slice_mode="z", show_titles=False, bg_color="none", **_style
+    )
+    _controls = [iq_measure] if _bmode else [iq_measure, svd_cutoff]
+    # The call for the map on screen, with the cutoff of the slider.
+    _k = svd_cutoff.value
+    _call = {
+        "B-mode": "bmode = iq.fusi.iq.process_to_bmode()",
+        "Power Doppler": f"power_doppler = iq.fusi.iq.process_to_power_doppler(low_cutoff={_k})",
+        "Blood velocity": f"blood_velocity = iq.fusi.iq.process_to_axial_velocity(low_cutoff={_k})",
+        "Tissue velocity": "tissue_velocity = iq.fusi.iq.process_to_axial_velocity("
+        + (f"high_cutoff={_k})" if _k else ")"),
+    }[iq_measure.value]
+    # A fixed canvas and fixed axes: a tight bounding box, or constrained layout,
+    # moves the map whenever the colorbar labels change width.
+    _plot.figure.set_layout_engine("none")
+    _map_ax, _cbar_ax = _plot.figure.axes
+    # The axes box matches the 8 mm x 6 mm map, so little of the canvas is empty.
+    _plot.figure.set_size_inches(7.2, 4)
+    _map_ax.set_position([0.115, 0.14, 0.607, 0.82])
+    _cbar_ax.set_position([0.75, 0.14, 0.024, 0.82])
+    # Inline as a data URL: a virtual file loads after the output swaps, which
+    # blanks the image for a frame.
+    _png = base64.b64encode(fig_png(_plot.figure)).decode()
+    _png = f"data:image/png;base64,{_png}"
+    mo.vstack(
+        [
+            mo.Html(
+                '<div class="fit-code">'
+                + mo.md(f"""
+        ```python
+        iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 900))
+        {_call}
+        ```
+        """).text
+                + "</div>"
+            ),
+            # The map is capped by its column width and the slide height, keeping its
+            # aspect ratio.
+            mo.hstack(
+                [
+                    mo.vstack(_controls),
+                    mo.image(_png, style={"max-width": "100%", "max-height": "60cqh"}),
+                ],
+                widths=(1, 2),
+                align="center",
+            ),
+        ]
+    )
     return
 
 
@@ -1303,12 +1376,15 @@ def _(fig_png, mo, np, plt):
     _fs = 2.5
     _freqs = np.linspace(0.0, _fs / 2, 260)
     # 1/f-like decay up to ~1.12 Hz, low-frequency neural bump (0.01-0.1 Hz), and 2 physiological spikes.
-    _base = 85.0 / (1.0 + (_freqs / 0.12) ** 1.35) * np.clip(1.0 - 0.15 * (_freqs / 1.12), 0.15, 1.0)
+    _base = (
+        85.0
+        / (1.0 + (_freqs / 0.12) ** 1.35)
+        * np.clip(1.0 - 0.15 * (_freqs / 1.12), 0.15, 1.0)
+    )
     _drift = 110.0 * np.exp(-0.5 * (_freqs / 0.0045) ** 2)
     _neural = 55.0 * np.exp(-0.5 * ((_freqs - 0.048) / 0.024) ** 2)
-    _spikes = (
-        135.0 * np.exp(-0.5 * ((_freqs - 0.65) / 0.007) ** 2)
-        + 105.0 * np.exp(-0.5 * ((_freqs - 1.08) / 0.007) ** 2)
+    _spikes = 135.0 * np.exp(-0.5 * ((_freqs - 0.65) / 0.007) ** 2) + 105.0 * np.exp(
+        -0.5 * ((_freqs - 1.08) / 0.007) ** 2
     )
     _mag = (_base + _drift + _neural) * _rng.uniform(0.88, 1.12, len(_freqs)) + _spikes
 
@@ -1464,10 +1540,7 @@ def _(fig_png, mo, np, plt):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Hands-on: denoising
-    """)
+def _():
     return
 
 
@@ -1507,6 +1580,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _():
+    import base64
     from pathlib import Path
 
     import confusius as cf
@@ -1514,6 +1588,7 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     import xarray as xr
+    from threadpoolctl import threadpool_limits
 
     from puw_2026_analysis_module import eiffel, figures
     from puw_2026_analysis_module.presentation import (
@@ -1546,6 +1621,7 @@ def _():
         FIXED,
         MOVING,
         Path,
+        base64,
         captioned,
         cf,
         eiffel,
@@ -1559,6 +1635,7 @@ def _():
         plt,
         row,
         swap_stops,
+        threadpool_limits,
     )
 
 
