@@ -1876,6 +1876,9 @@ def _(Path, cf, data_url, io, mo, np, plt):
         cf.plotting.plot_carpet(
             moving_pwd,
             detrend_order=1,
+            # By default, it keeps only every 4th frame of this recording, which would
+            # hide most one-frame spikes.
+            decimation_threshold=None,
             vmin=-2,
             vmax=2,
             ax=_carpet,
