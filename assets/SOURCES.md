@@ -27,8 +27,10 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 ## fUSI-BIDS QR codes
 
-- `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website, supplied for the workshop.
-- `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`, supplied for the workshop.
+- `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website.
+- `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`.
+- `qr-repository.png`: QR code to the [repository of these slides](https://github.com/confusius-tools/puw-2026-analysis-module).
+- The three QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
 
 ## Orientation figure
 

@@ -10,14 +10,20 @@ app = marimo.App(
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="display:grid; align-content:center; gap:1.2rem; padding:8cqh 1rem; text-align:center">
+def _(Path, mo):
+    # The QR code leads to the repository of these slides.
+    _repository = mo.image(Path("assets/qr-repository.png"), height="12cqh").text
+    mo.md(f"""
+    <div style="display:grid; align-content:center; gap:1rem; padding:3cqh 1rem; text-align:center">
       <div style="color:#9fb7bc; font-size:clamp(.9rem, 2cqw, 1.4rem); font-weight:700; letter-spacing:.12em; text-transform:uppercase">Paris Ultrasound Workshop</div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">fUSI analysis &amp;<br><span style="color:#e94b5f">open-source tools</span></div>
       <div style="font-size:clamp(1rem, 2.1cqw, 1.6rem)">Felipe Cybis Pereira<sup>1</sup> · Samuel Le Meur-Diebolt<sup>2</sup> · Jean-Charles Mariani<sup>3</sup></div>
       <div style="color:#9fb7bc; font-size:clamp(1rem, 2cqw, 1.5rem)">9 December 2026</div>
-      <div style="margin-top:5cqh; color:#9fb7bc; font-size:clamp(.7rem, 1.2cqw, .95rem); line-height:1.6">
+      <div style="display:flex; justify-content:center; align-items:center; gap:1rem; text-align:left; font-size:clamp(.8rem, 1.5cqw, 1.1rem); line-height:1.5">
+        {_repository}
+        <div>Slides and code<br><span style="color:#9fb7bc">github.com/confusius-tools/puw-2026-analysis-module</span></div>
+      </div>
+      <div style="margin-top:1cqh; color:#9fb7bc; font-size:clamp(.7rem, 1.2cqw, .95rem); line-height:1.6">
         <sup>1</sup> Paris Brain Institute, Paris, France<br>
         <sup>2</sup> UCL Institute of Ophthalmology, University College London, London, UK<br>
         <sup>3</sup> Functional Neuroimaging Laboratory, Istituto Italiano di Tecnologia, Center for Neuroscience and Cognitive Systems @UniTn, Rovereto, Italy
@@ -1444,6 +1450,18 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    # Standardization · Recap
+
+    - **Shared standards** make data FAIR
+    - **fUSI-BIDS:** one way to name and describe fUSI files
+    - **Community code:** tested and reused, not rewritten
+    - **In practice:** `pybids` finds the files, ConfUSIus loads them
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Registration</div>
@@ -2022,6 +2040,18 @@ def _(cf, mole_rat, np, template, template_to_mole_rat):
         slice_coords=slices, nrows=1, cmap="gray", vmin=-20, vmax=0, show_colorbar=False
     )
     plotter.add_contours(atlas.annotation, slice_coords=slices, linewidths=0.6).figure
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    # Registration · Recap
+
+    - **Spaces:** voxel → world → reference
+    - **Transforms:** translation, rigid, affine, deformation
+    - **Motion correction:** every volume on one volume
+    - **Templates and atlases:** a common space, with region names
+    """)
 
 
 @app.cell(hide_code=True)
@@ -3461,14 +3491,18 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    # Tools, datasets & community
-
+def _(Path, captioned, mo, row):
+    _points = mo.md("""
     - **Connect the tools:** Echoframe, EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, Pepe fMRI, fUSI-RABIES & NIPY
     - **Share datasets:** make analyses reproducible and comparisons possible
     - **Join in:** report issues, improve documentation & contribute workflows
     """)
+    # The QR code leads to the repository of these slides.
+    _repository = captioned(Path("assets/qr-repository.png"), "Slides and code", "28cqh")
+    mo.vstack(
+        [mo.md("# Tools, datasets & community"), row([_points, _repository], gap=3)],
+        gap=1,
+    )
 
 
 @app.cell(hide_code=True)
