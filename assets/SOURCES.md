@@ -16,9 +16,23 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 - `navigation-rodent-bps.webp`: resized full Figure 1, Nouhoum et al., [Scientific Reports (2021)](https://doi.org/10.1038/s41598-021-94764-7), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - `navigation-human-tracking.webp`: cropped panel B of Figure 1, Soloukey et al., [Science Advances (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Standards in history
+
+- `foot-table-1848.jpg`: page 131 of F. Močnik, *Lehrbuch des gesammten Rechnens für die vierte Classe der Hauptschulen in den k.k. Staaten* (Vienna, 1848), scan from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fußmaße1.jpg), public domain. The slide shows the top of the table, with boxes drawn by `puw_2026_analysis_module.figures.render_foot_table`.
+- `metre-rue-de-vaugirard.jpg`: the public metre at 36 rue de Vaugirard, Paris, photo by The wub (2025), 1280 px preview from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standard_metre,_rue_de_Vaugirard,_Paris_2025-09-05.jpg), unchanged, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Standards comic
+
+- `xkcd-standards.png`: "Standards", [xkcd 927](https://xkcd.com/927/) by Randall Munroe, the [double-size picture](https://imgs.xkcd.com/comics/standards_2x.png) unchanged, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). Non-commercial use only.
+
+## fUSI-BIDS QR codes
+
+- `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website, supplied for the workshop.
+- `qr-fusi-bids-discord.png`: QR code to the fUSI-BIDS channel on Discord (`https://discord.com/channels/1309093618325131274/1483031057824485406`), supplied for the workshop. It is a link to a channel, not an invitation: it opens only for members of the server.
+
 ## Orientation figure
 
-- `orientation-qform-sform.png`: screenshot of the qform/sform orientation figure from the fUSI-BIDS BIDS Extension Proposal (BEP) document.
+- `orientation-qform-sform.png`: screenshot of Figure 3 of the fUSI-BIDS BIDS Extension Proposal (BEP) document, S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), [v0.0.13](https://zenodo.org/records/22087776), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Workshop introduction
 

@@ -19,10 +19,10 @@
         "speakerNotes": "A fUSI system = three components:\n- Probe: transducer converting electrical pulses into ultrasound waves, and backscattered echoes back into electrical signals.\n- Scanner: generates the transmit pulses sent to the probe and processes the received signals.\n- Acquisition software: runs on a host computer connected to the scanner; turns raw ultrasound data into a series of volumes."
       },
       {
-        "speakerNotes": "Three probe types in most fUSI systems:\n- Linear arrays: 64\u2013256 elements in a line \u2192 conventional 2D fUSI.\n- Stacked linear arrays: several parallel linear arrays in one housing \u2192 multiple parallel slices at once.\n- Volumetric arrays: 2D grids of elements \u2192 volumetric imaging. Sub-types include fully populated matrix arrays and row-column-addressed (RCA) arrays.\n\nWhy not always volumetric? Experimental needs, SNR, cost:\n- Much lower sensitivity and spatial resolution than linear arrays.\n- Pricier probes, and scanners need more channels:\n  - Cheapest Verasonics setup for 2D+t fUSI in mice: ~\u20ac60k.\n  - System + RCA probe: ~\u20ac190k.\n- Much more data \u2192 more computing power:\n  - Verasonics NXT 128-channel + 15 MHz linear array: real time on this laptop, with room to spare.\n  - 256-channel system + RCA probe: needs a very beefy computer, ~\u20ac30k.\n\nManufacturers:\n- Vermon: field leader; no longer sells to individual clients \u2192 buy through resellers (e.g. Verasonics sells Vermon probes adapted to its systems).\n- Iconeus: probes adapted to its own fUSI scanners.\n- Others (standard and custom probes): ULSO, HYUS, Imasonics, Daxsonics, and more."
+        "speakerNotes": "Three probe types in most fUSI systems:\n- Linear arrays: 64–256 elements in a line → conventional 2D fUSI.\n- Stacked linear arrays: several parallel linear arrays in one housing → multiple parallel slices at once.\n- Volumetric arrays: 2D grids of elements → volumetric imaging. Sub-types include fully populated matrix arrays and row-column-addressed (RCA) arrays.\n\nWhy not always volumetric? Experimental needs, SNR, cost:\n- Much lower sensitivity and spatial resolution than linear arrays.\n- Pricier probes, and scanners need more channels:\n  - Cheapest Verasonics setup for 2D+t fUSI in mice: ~€60k.\n  - System + RCA probe: ~€190k.\n- Much more data → more computing power:\n  - Verasonics NXT 128-channel + 15 MHz linear array: real time on this laptop, with room to spare.\n  - 256-channel system + RCA probe: needs a very beefy computer, ~€30k.\n\nManufacturers:\n- Vermon: field leader; no longer sells to individual clients → buy through resellers (e.g. Verasonics sells Vermon probes adapted to its systems).\n- Iconeus: probes adapted to its own fUSI scanners.\n- Others (standard and custom probes): ULSO, HYUS, Imasonics, Daxsonics, and more."
       },
       {
-        "speakerNotes": "Two categories of scanner to plug the probe into:\n\nAll-in-one commercial scanners (made for fUSI):\n- Iconeus One (Iconeus): first fUSI system manufacturer, founded by the lab that developed fUSI; still the only scanner specifically intended for fUSI (and ULM).\n- Vevo F2xc (Visualsonics): in vivo scanner for cardiovascular, oncology and neurobiology research; recently added fUSI and ULM options.\n\nProgrammable research scanners (fUSI among other things):\n- Verasonics Vantage NXT: market leader for 25 years; powers the Iconeus One and 99.9% of the fUSI literature.\n- us4us and OpenSonics: specs allow fUSI, but much less used in fUSI/ULM so far.\n- Trade-off vs plug-and-play: expert knowledge needed, you set everything up yourself with less support; but much cheaper and more flexible.\n\nChoosing a scanner, consider:\n- Budget and expertise.\n- Brain coverage \u2192 probe compatibility.\n- Frequency and pulse rate (depends on preclinical model, or humans).\n- Acquisition software and data export (do you need raw data?).\n- Fit with your existing rig."
+        "speakerNotes": "Two categories of scanner to plug the probe into:\n\nAll-in-one commercial scanners (made for fUSI):\n- Iconeus One (Iconeus): first fUSI system manufacturer, founded by the lab that developed fUSI; still the only scanner specifically intended for fUSI (and ULM).\n- Vevo F2xc (Visualsonics): in vivo scanner for cardiovascular, oncology and neurobiology research; recently added fUSI and ULM options.\n\nProgrammable research scanners (fUSI among other things):\n- Verasonics Vantage NXT: market leader for 25 years; powers the Iconeus One and 99.9% of the fUSI literature.\n- us4us and OpenSonics: specs allow fUSI, but much less used in fUSI/ULM so far.\n- Trade-off vs plug-and-play: expert knowledge needed, you set everything up yourself with less support; but much cheaper and more flexible.\n\nChoosing a scanner, consider:\n- Budget and expertise.\n- Brain coverage → probe compatibility.\n- Frequency and pulse rate (depends on preclinical model, or humans).\n- Acquisition software and data export (do you need raw data?).\n- Fit with your existing rig."
       },
       {
         "type": "slide",
@@ -33,7 +33,7 @@
         "speakerNotes": "- Whole-brain rodent volumes may not need plane targeting during acquisition.\n- Registration can still be needed to compare across animals."
       },
       {
-        "speakerNotes": "The Iconeus platform includes a BPS software for neuronavigation in mice (and possibly rats).\n- Acquire a 3D volume \u2192 register to the Allen mouse brain atlas \u2192 Choose a target plane for manually selected landmarks \u2192 the motorized stage moves the probe."
+        "speakerNotes": "The Iconeus platform includes a BPS software for neuronavigation in mice (and possibly rats).\n- Acquire a 3D volume → register to the Allen mouse brain atlas → Choose a target plane for manually selected landmarks → the motorized stage moves the probe."
       },
       {
         "speakerNotes": "In larger brains, there is a lot of literature on neuronavigation from several modalities. The fUSI literature there is still very recent and you should expect to have to implement everything by yourself.\n- Soloukey et al.: custom helmet + custom tracking software.\n- Open workflow (needs integration and validation):\n  - PLUS: calibration and tracking.\n  - OpenIGTLink: streams images and poses.\n  - 3D Slicer/SlicerIGT: display and alignment.\n- Other examples:\n  - Motorized stage + MRI in macaques (https://pmc.ncbi.nlm.nih.gov/articles/PMC12305011/).\n  - MRI atlas registration in neonates (https://doi.org/10.1038/s41467-021-21387-x)."
@@ -52,7 +52,7 @@
         "speakerNotes": "Data: Nunez-Elizalde et al. (2022), awake mice, in fUSI-BIDS format, from the ConfUSIus dataset collection.\n- One session: subject CR022, spontaneous activity, slice 2.\n- fetch downloads the whole dataset once (~7 GB), then reuses the local copy.\n\ncf.load returns an xarray DataArray:\n- Dimensions: time and voxel indices (k, j, i).\n- Coordinates: z, y, x in mm; time in s.\n- Metadata (attributes): Verasonics Vantage 128 + AUTC, Vermon L22 probe, plane-wave angles, clutter filters.\n- The recording carries its own geometry and timing: the metadata from the previous slides."
       },
       {
-        "speakerNotes": "- Mean power Doppler image: the vascular anatomy of the slice; first check of probe placement and image quality.\n- Carpet plot: every voxel's standardized signal (rows) over time (columns).\n- Vertical bands = fluctuations shared by all voxels \u2192 why we need denoising (later section)."
+        "speakerNotes": "- Mean power Doppler image: the vascular anatomy of the slice; first check of probe placement and image quality.\n- Carpet plot: every voxel's standardized signal (rows) over time (columns).\n- Vertical bands = fluctuations shared by all voxels → why we need denoising (later section)."
       },
       {
         "type": "slide"
@@ -68,9 +68,24 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {
         "type": "slide"
       },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},

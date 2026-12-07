@@ -1,4 +1,4 @@
-"""Figures for the coordinate-space and real fUSI worked examples."""
+"""Figures for the standardization, coordinate-space and real fUSI worked examples."""
 
 import io
 import tempfile
@@ -7,12 +7,21 @@ from pathlib import Path
 import confusius as cf
 import matplotlib.pyplot as plt
 import numpy as np
+import SimpleITK as sitk
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from .presentation import ACCENT, OUTLINE, PANEL, fig_png
+from .presentation import ACCENT, OUTLINE, PANEL, fig_png, loop_film
+
+# The PubMed query that counts the papers on fUSI of the brain. `[tiab]` is a search in
+# the title and the abstract.
+FUSI_PAPERS_QUERY = (
+    '("functional ultrasound"[tiab] OR "fUS imaging"[tiab] OR "fUSI"[tiab] '
+    'OR "functional ultrafast ultrasound"[tiab]) '
+    'AND (brain[tiab] OR cerebral[tiab] OR neuro*[tiab] OR "spinal cord"[tiab])'
+)
 
 
 def render_navigation_slices(path):
@@ -242,11 +251,11 @@ def render_space_stops(rotation_deg, shift_mm):
     return [render(step) for step in range(len(stops))], affines
 
 
-def render_session_registration():
-    """Register one rat slice from two consecutive days.
+def film_session_registration():
+    """Register one rat slice from two consecutive days, and film it.
 
-    Returns the overlays as PNGs (before, after, and the pair), and the affines of
-    the registration.
+    The film shows the first day in red and the second day in cyan: they add to white.
+    Returns a looping animated WebP.
     """
     sessions = ["20220523", "20220524"]
     root = Path(
@@ -274,44 +283,52 @@ def render_session_registration():
         return angio.vd.apply(angio.vd.affines["world_to_qform"])
 
     fixed, moving = load_angio(sessions[0]), load_angio(sessions[1])
-    # register_volume returns the transform from fixed world to moving world.
-    registered, fixed_to_moving, _ = cf.registration.register_volume(
-        moving=moving, fixed=fixed, transform_type="rigid"
-    )
-    affines = {
-        "fixed": fixed.vd.voxel_to_world,
-        "moving": moving.vd.voxel_to_world,
-        "moving_to_fixed": np.linalg.inv(fixed_to_moving),
-    }
+    # 40 pixels for each mm, as (width, height).
+    size = [round(40 * fixed.sizes[dim] * fixed.vd.spacing[dim]) for dim in "ij"]
 
-    def overlay(panels):
-        fig, axes = plt.subplots(
-            1,
-            len(panels),
-            figsize=(6.5 * len(panels), 5.2),
-            layout="constrained",
-            squeeze=False,
-        )
-        for ax, (title, image) in zip(axes[0], panels):
-            cf.plotting.plot_composite(
-                fixed,
-                image,
-                axes=ax,
-                show_titles=False,
-                show_axes=False,
-                bg_color=PANEL,
+    def shade(values, limits):
+        """Shades from 0 to 1 for a (k, j, i) array in dB, between two limits."""
+        low, high = limits
+        return np.clip((values[0] - low) / (high - low), 0, 1)
+
+    # Each day has its own limits: its 2nd and 98th percentiles.
+    red = shade(fixed.values, np.nanpercentile(fixed.values, [2, 98]))
+    limits = np.nanpercentile(moving.values, [2, 98])
+    pictures = []
+
+    class Recorder:
+        """ConfUSIus calls `update` at each iteration of the optimizer."""
+
+        def __init__(self, method, fixed_image, moving_image, *, resample_kwargs, **_):
+            self.resample = lambda: sitk.Resample(
+                moving_image,
+                fixed_image,
+                method.GetInitialTransform(),
+                sitk.sitkLinear,
+                resample_kwargs["fill_value"],
             )
-            ax.set_title(title)
-        return fig_png(fig)
+            # The state before the first iteration.
+            self.update()
 
-    before = ("Before", moving)
-    after = ("After rigid registration", registered)
-    pngs = {
-        "before": overlay([before]),
-        "after": overlay([after]),
-        "pair": overlay([before, after]),
-    }
-    return pngs, affines
+        def update(self):
+            # `.T` gives back the (k, j, i) order.
+            cyan = shade(sitk.GetArrayFromImage(self.resample()).T, limits)
+            colors = np.uint8(255 * np.dstack([red, cyan, cyan]))
+            pictures.append(
+                Image.fromarray(colors).resize(size, Image.Resampling.BICUBIC)
+            )
+
+        def close(self):
+            pass
+
+    cf.registration.register_volume(
+        moving=moving,
+        fixed=fixed,
+        transform_type="rigid",
+        show_progress=True,
+        progress_plotter=Recorder,
+    )
+    return loop_film(pictures)
 
 
 def render_motion_correction():
@@ -676,3 +693,72 @@ def render_filter_film(raw, filtered, frames=slice(200, 500, 2), fps=15):
         quality=60,
     )
     return film.getvalue()
+
+
+def render_foot_table():
+    """Cut the top of a table of the feet of Europe (1848), with boxes on the lengths.
+
+    The last column is a length in metres. Red boxes: a foot, different in each place.
+    Green boxes: a metre, the same everywhere. Returns a PNG.
+    """
+    page = Image.open(Path("assets/foot-table-1848.jpg")).convert("RGB")
+    draw = ImageDraw.Draw(page)
+    first, pitch = 279.5, 26.55  # center of the first row and distance between rows, px
+    # Rows of the table, from 0 (Baden) to 12 (Lemberg), by the unit that they give.
+    boxes = {"#d81e3c": (0, 1, 3, 4, 5, 7, 9, 10, 12), "#1a9850": (2, 6)}
+    for color, rows in boxes.items():
+        for row in rows:
+            y = first + row * pitch
+            draw.rectangle((545, y - 12, 616, y + 12), outline=color, width=3)
+    buffer = io.BytesIO()
+    page.crop((40, 88, 632, 614)).save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+def render_reproducibility_survey():
+    """Draw the answers to "Is there a reproducibility crisis?" as a ring (PNG).
+
+    The numbers are from the survey of 1,576 researchers in Baker (2016), Nature 533,
+    452-454 (https://doi.org/10.1038/533452a). The drawing is ours.
+    """
+    # Answer: share (%), color, then the side of the label that points to the ring and
+    # its distance from the center (the two labels at the top go above the ring).
+    answers = {
+        "Yes, a significant\ncrisis": (52, "#e94b5f", "right", 1.1),
+        "Yes, a slight\ncrisis": (38, "#f29aa6", "left", 1.1),
+        "No, there is\nno crisis": (3, "#5aa9ff", "left", 1.38),
+        "Don't know": (7, "#8a96a8", "right", 1.38),
+    }
+    fig, ax = plt.subplots(figsize=(9.4, 6.1))
+    fig.subplots_adjust(0, 0, 1, 1)
+    shares, colors, _, _ = zip(*answers.values())
+    wedges, _ = ax.pie(shares, colors=colors, startangle=90, wedgeprops={"width": 0.3})
+    for wedge, (answer, (share, color, side, radius)) in zip(wedges, answers.items()):
+        angle = np.deg2rad((wedge.theta1 + wedge.theta2) / 2)
+        x, y = radius * np.cos(angle), radius * np.sin(angle)
+        ax.text(
+            x, y, f"{share}%", color=color, size=28, weight="bold", ha=side, va="bottom"
+        )
+        ax.text(x, y - 0.03, answer, color=color, size=17, ha=side, va="top")
+    question = "Is there a\nreproducibility\ncrisis?"
+    ax.text(0, 0, question, size=23, weight="bold", ha="center", va="center")
+    ax.set(xlim=(-2.5, 2.2), ylim=(-1.3, 1.75), aspect="equal")
+    return fig_png(fig)
+
+
+def render_fusi_publications():
+    """Draw the number of PubMed records on fUSI of the brain, for each year (PNG).
+
+    Counted on 2026-11-30 with `FUSI_PAPERS_QUERY`, one search for each year of
+    publication (E-utilities `esearch`, `datetype=pdat`). The first fUSI paper is from
+    2011. 2026 is not complete.
+    ponytail: the counts are typed here, the slide needs no network. Count again to
+    add a year.
+    """
+    counts = (3, 1, 1, 5, 5, 3, 7, 9, 9, 19, 24, 24, 32, 36, 59)
+    years = range(2011, 2011 + len(counts))
+    fig, ax = plt.subplots(figsize=(7.6, 5), layout="constrained")
+    ax.bar(years, counts, color="#e94b5f", width=0.75)
+    ax.set(xticks=years[::2], ylabel="Papers each year", facecolor="none")
+    ax.spines[["top", "right"]].set_visible(False)
+    return fig_png(fig)

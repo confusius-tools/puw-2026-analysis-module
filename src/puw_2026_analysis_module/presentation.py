@@ -1,12 +1,17 @@
 """Slide layout, colors, and image encoding."""
 
+import asyncio
 import base64
 import io
-from functools import cache
+import os
+import threading
+from functools import cache, wraps
 from html import escape
 from json import loads
 from pathlib import Path
+from types import SimpleNamespace
 
+import confusius as cf
 import marimo as mo
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,6 +22,8 @@ OUTLINE = "#4dd0e1"
 # The red and cyan of the fixed/moving overlays, a little lighter for text.
 FIXED = "#ff4d4d"
 MOVING = "#00e5ff"
+# The look of a card of the deck, as CSS.
+CARD = "border: 1px solid #2b3548; border-radius: 12px; background: #111720"
 
 INTRODUCTION_ASSETS = Path("assets/jc-introduction")
 
@@ -183,6 +190,25 @@ def captioned(picture, caption, height="50cqh"):
     )
 
 
+def file_listing(lines, size=0.8):
+    """Show a folder and its files as a card, in a fixed-width font.
+
+    Parameters
+    ----------
+    lines : str
+        The listing, as HTML: one file on each line.
+    size : float, default: 0.8
+        Size of the font, in em.
+
+    Returns
+    -------
+    marimo.Html
+        The card.
+    """
+    style = f"{CARD}; margin: 0; padding: 1rem 1.4rem; font-size: {size}em; line-height: 1.55"
+    return mo.Html(f'<pre style="{style}">{lines}</pre>')
+
+
 def loop_film(pictures):
     """Make a looping film (an animated WebP) from the pictures of a search.
 
@@ -201,3 +227,95 @@ def loop_film(pictures):
         loop=0,
     )
     return film.getvalue()
+
+
+def show_progress_in_marimo():
+    """Make ConfUSIus show its registration progress in the output of a marimo cell.
+
+    With `show_progress=True`, ConfUSIus draws for a terminal, for Jupyter or for a
+    matplotlib window. A marimo cell shows none of them while it runs. After this
+    call, `register_volume` draws its live figure in the output of the cell, and
+    `register_volumewise` shows a marimo progress bar.
+    """
+    # ponytail: patches ConfUSIus in place. Delete when ConfUSIus knows marimo.
+    from confusius.registration.progress import MatplotlibRegistrationProgressPlotter
+
+    def render(plotter):
+        mo.output.replace(plotter.figure)
+
+    def close(plotter):
+        render(plotter)
+        plt.close(plotter.figure)
+
+    MatplotlibRegistrationProgressPlotter._render = render
+    MatplotlibRegistrationProgressPlotter.close = close
+
+    # A second call must wrap the function of ConfUSIus, not the wrapper.
+    original = getattr(
+        cf.registration.register_volumewise,
+        "__wrapped__",
+        cf.registration.register_volumewise,
+    )
+
+    @wraps(original)
+    def register_volumewise(
+        data, *, show_progress=True, progress_reporter=None, **options
+    ):
+        if not show_progress or progress_reporter is not None:
+            return original(
+                data,
+                show_progress=show_progress,
+                progress_reporter=progress_reporter,
+                **options,
+            )
+        # marimo only draws from the thread of the cell. ConfUSIus reports each
+        # volume there, and its own bar is updated from the threads of joblib.
+        with mo.status.progress_bar(
+            total=data.sizes["time"], title="Registering volumes"
+        ) as bar:
+            reporter = SimpleNamespace(
+                frame_completed=lambda *_: bar.update(), close=lambda: None
+            )
+            return original(
+                data, show_progress=False, progress_reporter=reporter, **options
+            )
+
+    cf.registration.register_volumewise = register_volumewise
+
+
+# The task that lets Qt process its events. asyncio needs a reference to keep it.
+_napari_events = None
+
+
+def keep_napari_live():
+    """Let napari windows respond while the notebook is idle.
+
+    marimo runs no Qt event loop: a napari window opens from a cell and then
+    freezes. This starts one task on the event loop of the kernel. The task lets Qt
+    process its events 50 times per second, between the runs of the cells. A window
+    still freezes while a cell runs.
+
+    On WSL, napari then draws with the CPU. The GPU driver of WSL stopped the
+    kernel once (2026-12-04) while napari compiled its shaders.
+    """
+    global _napari_events
+    # Qt must stay in the main thread, where only the kernel of the editor runs.
+    in_editor = mo.app_meta().mode == "edit"
+    if not in_editor or threading.current_thread() is not threading.main_thread():
+        return
+    if Path("/mnt/wslg").exists():
+        # Mesa reads this when napari makes its first window.
+        os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
+    if _napari_events is not None and not _napari_events.done():
+        return
+
+    async def process_events():
+        from qtpy.QtWidgets import QApplication
+
+        while True:
+            # napari makes the Qt application with its first viewer.
+            if application := QApplication.instance():
+                application.processEvents()
+            await asyncio.sleep(0.02)
+
+    _napari_events = asyncio.get_running_loop().create_task(process_events())
