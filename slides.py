@@ -623,7 +623,9 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(cf, code_block, mo):
-    data_dir = cf.datasets.fetch_nunez_elizalde_2022()
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
     pwd = cf.load(
         data_dir
         / "sub-CR022/ses-20201007/fusi"
@@ -633,7 +635,9 @@ def _(cf, code_block, mo):
         [
             mo.md("# Exploring your recordings"),
             code_block("""
-    data_dir = cf.datasets.fetch_nunez_elizalde_2022()
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
     pwd = cf.load(
         data_dir
         / "sub-CR022/ses-20201007/fusi"
@@ -2250,6 +2254,205 @@ def _(
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Functional connectivity</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, np, rest_fc):
+    # Pepe, Mariani et al. (2026), preprocessed with ConfUSIus, all planes together.
+    if not rest_fc.REST_FC_PATH.exists():
+        raise FileNotFoundError(
+            f"{rest_fc.REST_FC_PATH} is missing: run `just rest-fc` first."
+        )
+    _group = np.load(rest_fc.REST_FC_PATH)
+    fc_matrix = rest_fc.fisher_mean(_group["matrices"])
+    fc_maps = _group["maps"]
+    fc_labels, fc_regions, fc_template, _ = rest_fc.load_atlas()
+    fc_seed_labels = rest_fc.seed_labels(fc_labels, fc_regions)
+    fc_seed = mo.ui.dropdown(list(rest_fc.SEEDS), value="Thalamus", label="Seed")
+    return (
+        fc_labels,
+        fc_maps,
+        fc_matrix,
+        fc_regions,
+        fc_seed,
+        fc_seed_labels,
+        fc_template,
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fc_labels, fc_template, fig_data_url, mo, plt):
+    _code = code_block("""
+    mice = ["cp230328a", "cp230328b", ...]  # The 42 that passed quality control.
+    root = cf.datasets.fetch_pepe_mariani_2026(
+        datasets=["registered", "Params"], subjects=mice
+    )
+    pwd = cf.load(
+        root / "derivatives/registered/sub-cp230328a/.../..._chunk-{chunk}_..._pwd.nii.gz"
+    )
+    labels = cf.load(root / "derivatives/Params/.../..._parcellation.nii.gz")
+    """)
+    _fig, _axes = plt.subplots(1, 4, figsize=(12, 2.6), layout="constrained")
+    _plot = fc_template.fusi.plot.volume(
+        cmap="gray",
+        yincrease=True,
+        show_axes=False,
+        show_colorbar=False,
+        figure=_fig,
+        axes=_axes,
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _plot.add_contours(fc_labels, linewidths=0.6)
+    mo.vstack(
+        [
+            mo.md("# Resting-state data"),
+            mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
+            _code,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+            mo.md(
+                "<span style='font-size: 0.8em'>42 sedated mice, 4 planes registered to"
+                " the Allen atlas. Data: [Pepe, Mariani *et al.*, 2026]"
+                "(https://doi.org/10.64898/2026.02.05.704055)</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(code_block, mo):
+    _code = code_block("""
+    confounds = cf.signal.compute_compcor_confounds(
+        pwd, noise_mask=white_matter_and_csf, n_components=5
+    )
+    pwd = cf.signal.clean(
+        pwd, confounds=confounds, low_cutoff=0.01, high_cutoff=0.1
+    )
+    pwd = cf.spatial.smooth_volume(pwd, fwhm={"j": 0.3, "i": 0.3})
+    pwd = cf.multipose.correct_slice_timings(pwd)
+    """)
+    mo.vstack(
+        [
+            mo.md("# Preprocessing"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.md(
+                "<span style='font-size: 0.8em'>All 4 planes at once, for each mouse."
+                "</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    code_block,
+    fc_labels,
+    fc_maps,
+    fc_regions,
+    fc_seed,
+    fc_seed_labels,
+    fc_template,
+    fig_data_url,
+    mo,
+    np,
+    plt,
+    rest_fc,
+):
+    _n = list(rest_fc.SEEDS).index(fc_seed.value) + 1
+    _acronyms = rest_fc.SEEDS[fc_seed.value]
+    _ids = [
+        int(i)
+        for i in fc_regions.index[
+            fc_regions.acro.isin(_acronyms) & (fc_regions.side == "Right")
+        ]
+    ]
+    _plane = int(np.flatnonzero((fc_seed_labels == _n).any(("j", "i")))[0])
+    _code = code_block(f"""
+    seed = labels.isin({_ids}) & (labels.k == {_plane})  # {" + ".join(_acronyms)}
+    mapper = cf.connectivity.SeedBasedMaps(seed_masks=seed)
+    maps = [mapper.fit(pwd).maps_ for pwd in mice]
+    group = np.tanh(np.mean(np.arctanh(maps), axis=0))
+    group.fusi.plot.stat_map(bg_volume=template, threshold=0.1)
+    """)
+    _fig, _axes = plt.subplots(1, 4, figsize=(12, 2.6), layout="constrained")
+    _plot = fc_labels.copy(data=fc_maps[_n - 1]).fusi.plot.stat_map(
+        bg_volume=fc_template,
+        threshold=0.1,
+        vmax=0.4,
+        yincrease=True,
+        show_axes=False,
+        cbar_label="Pearson r",
+        figure=_fig,
+        axes=_axes,
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _plot.add_contours(
+        (fc_seed_labels == _n).astype(int), colors="#3ad9a4", linewidths=1
+    )
+    mo.vstack(
+        [
+            mo.md("# Seed-based maps"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            fc_seed,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, code_block, fc_matrix, fc_regions, fig_data_url, mo, np, row):
+    _code = code_block("""
+    signals = [pwd.vd.extract_with_labels(labels) for pwd in mice]
+    by_network = regions.sort_values("Network")
+    signals = [s.sel(region=by_network.index) for s in signals]
+    fc = cf.connectivity.ConnectivityMatrix()
+    matrices = fc.fit_transform(signals)
+    group = np.tanh(np.mean(np.arctanh(matrices), axis=0))
+    cf.plotting.plot_matrix(
+        group, groups=by_network["Network"]
+    )
+    """)
+    _order = np.argsort(fc_regions["Network"].to_numpy(), kind="stable")
+    _fig, _ax = cf.plotting.plot_matrix(
+        fc_matrix[np.ix_(_order, _order)],
+        groups=list(fc_regions["Network"].iloc[_order]),
+        vmax=0.4,
+        cbar_label="Pearson r",
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    mo.vstack(
+        [
+            mo.md("# Correlation matrix"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            # row keeps the matrix at its own size: hstack would squash it to half the slide.
+            row(
+                [
+                    _code,
+                    mo.image(fig_data_url(_fig, dpi=280), style={"height": "60cqh"}),
+                ],
+                gap=2,
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
     </div>
@@ -2282,7 +2485,7 @@ def _():
     import xarray as xr
     from confusius.glm import FirstLevelModel
 
-    from puw_2026_analysis_module import eiffel, figures, human_glm
+    from puw_2026_analysis_module import eiffel, figures, human_glm, rest_fc
     from puw_2026_analysis_module.iq_maps import IQ_MAPS_PATH
     from puw_2026_analysis_module.presentation import (
         FIXED,
@@ -2335,6 +2538,7 @@ def _():
         mo,
         np,
         plt,
+        rest_fc,
         row,
         swap_stops,
         warnings,
