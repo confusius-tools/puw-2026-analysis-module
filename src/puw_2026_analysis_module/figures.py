@@ -1,5 +1,6 @@
 """Figures for the coordinate-space and real fUSI worked examples."""
 
+import io
 import tempfile
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
+from PIL import Image
 
 from .presentation import ACCENT, OUTLINE, PANEL, fig_png
 
@@ -384,8 +386,16 @@ def render_motion_correction():
     return data
 
 
-def render_atlas_overlay():
-    """Register one mouse slice to a fUSI template and draw the Allen atlas on it."""
+def register_to_allen():
+    """Register one mouse slice to a fUSI template and put the Allen atlas on it.
+
+    Returns
+    -------
+    recording : (k, j, i) xarray.DataArray
+        Mean power Doppler of the slice, in dB.
+    labels : (k, j, i) xarray.DataArray
+        Allen annotation labels on the voxels of the slice.
+    """
     template = cf.datasets.fetch_template_pepe_mariani_2026(
         print_citation=False
     ).compute()
@@ -433,7 +443,60 @@ def render_atlas_overlay():
     )
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um", check_latest=False)
     labels = atlas.atlas.resample_like(recording, recording_to_atlas).annotation
+    return recording, labels
 
+
+# Allen regions for a readable outline: cortical areas are the children of the
+# isocortex (315); the others are whole structures. See
+# https://atlas.brain-map.org for the hierarchy.
+ISOCORTEX = 315
+COARSE_REGIONS = {
+    1089: "Hippocampal formation",
+    549: "Thalamus",
+    1097: "Hypothalamus",
+    477: "Striatum",
+    803: "Pallidum",
+    313: "Midbrain",
+    698: "Olfactory areas",
+    703: "Cortical subplate",
+    1009: "Fiber tracts",
+    73: "Ventricles",
+}
+
+
+def coarse_allen_labels(labels):
+    """Merge Allen labels into cortical areas and large structures.
+
+    Parameters
+    ----------
+    labels : xarray.DataArray
+        Allen annotation labels, as from `register_to_allen`.
+
+    Returns
+    -------
+    xarray.DataArray
+        The same voxels, labelled with a cortical area (such as VIS) or one of
+        `COARSE_REGIONS`. Other labels, outside the brain included, are kept.
+    """
+    structures = cf.datasets.fetch_brainglobe_atlas(
+        "allen_mouse_100um", check_latest=False
+    ).atlas.structures
+
+    def coarse(label):
+        if label not in structures:
+            return label
+        path = structures[label]["structure_id_path"]
+        if ISOCORTEX in path[:-1]:
+            return path[path.index(ISOCORTEX) + 1]
+        return next((region for region in path if region in COARSE_REGIONS), label)
+
+    mapping = {label: coarse(label) for label in np.unique(labels.values).tolist()}
+    return labels.copy(data=np.vectorize(mapping.get)(labels.values))
+
+
+def render_atlas_overlay():
+    """Register one mouse slice to a fUSI template and draw the Allen atlas on it."""
+    recording, labels = register_to_allen()
     fig, ax = plt.subplots(figsize=(6.4, 4.8), layout="constrained")
     plotter = cf.plotting.plot_volume(
         recording,
@@ -495,3 +558,121 @@ def render_space_definitions():
         # its axis can point the other way.
         "Reference space": render(millimetres(middle, -1), origin=(middle, -0.4, -1)),
     }
+
+
+# Margins of the filter film, in rows of the recording, so a plot beside the film
+# can line its axes up with the panels.
+FILM_HEADER = 4
+FILM_FOOTER = 30
+
+
+def film_height(raw):
+    """Height in pixels of the filter film of `raw`, margins included."""
+    return FILM_HEADER + raw.sizes["j"] + FILM_FOOTER
+
+
+def _framed(picture):
+    """Put a picture between the film margins and double each column.
+
+    Voxels are about twice as wide as they are tall: doubling the columns makes
+    them about square.
+    """
+    canvas = np.full(
+        (FILM_HEADER + picture.shape[0] + FILM_FOOTER, picture.shape[1], 3),
+        (9, 12, 16),
+        dtype=np.uint8,
+    )
+    canvas[FILM_HEADER : FILM_HEADER + picture.shape[0]] = picture
+    return Image.fromarray(np.repeat(canvas, 2, axis=1))
+
+
+def render_filter_anatomy(raw, labels):
+    """Draw the mean power Doppler with the Allen regions outlined, as a PNG.
+
+    The outlines are in the regions' atlas colors, so the audience can tell where
+    the activity of the filter film is. The picture matches the film's voxels and
+    margins: show it at the same height, with `image-rendering: pixelated`.
+
+    Parameters
+    ----------
+    raw : (time, k, j, i) xarray.DataArray
+        Power Doppler, with one slice (`k` of size 1).
+    labels : (k, j, i) xarray.DataArray
+        Allen annotation labels on the voxels of `raw`, from `register_to_allen`.
+
+    Returns
+    -------
+    bytes
+        A PNG.
+    """
+    mean = raw.mean("time").isel(k=0).values
+    decibels = 10 * np.log10(mean / mean.max())
+    low, high = np.percentile(decibels, [1, 99])
+    gray = np.clip((decibels - low) / (high - low), 0, 1)
+    anatomy = np.repeat((gray * 255).astype(np.uint8)[..., None], 3, axis=2)
+
+    regions = labels.isel(k=0).values
+    structures = cf.datasets.fetch_brainglobe_atlas(
+        "allen_mouse_100um", check_latest=False
+    ).atlas.structures
+    # Outside the brain (label 0) has no Allen color.
+    inside = np.isin(regions, list(structures.keys()))
+    edges = np.zeros(regions.shape, dtype=bool)
+    edges[1:] |= regions[1:] != regions[:-1]
+    edges[:, 1:] |= regions[:, 1:] != regions[:, :-1]
+    # Draw the brain's lower and right borders on the brain side too.
+    edges[:-1] |= inside[:-1] & ~inside[1:]
+    edges[:, :-1] |= inside[:, :-1] & ~inside[:, 1:]
+    for j, i in zip(*np.nonzero(edges & inside)):
+        anatomy[j, i] = structures[regions[j, i]]["rgb_triplet"]
+
+    picture = io.BytesIO()
+    _framed(anatomy).save(picture, format="PNG")
+    return picture.getvalue()
+
+
+def render_filter_film(raw, filtered, frames=slice(200, 500, 2), fps=15):
+    """Animate filtered power Doppler, as an animated WebP.
+
+    Each frame is the filtered signal in % change from the mean of `raw`, on a
+    symmetric color scale (the 99th percentile of the frames shown). The film keeps
+    the recording's resolution, with each column doubled to about square voxels,
+    between `FILM_HEADER` and `FILM_FOOTER` rows of margin: show it with
+    `image-rendering: pixelated`.
+
+    Parameters
+    ----------
+    raw, filtered : (time, k, j, i) xarray.DataArray
+        Power Doppler before and after filtering, with one slice (`k` of size 1).
+    frames : slice, default: slice(200, 500, 2)
+        Frames to show. The default skips the start, where filters ring, and shows
+        90 s of a 0.3 s recording at every other frame.
+    fps : int, default: 15
+        Frames per second of the film.
+
+    Returns
+    -------
+    bytes
+        A looping animated WebP.
+    """
+    mean = raw.mean("time")
+    change = ((filtered - filtered.mean("time")) / mean * 100).isel(time=frames, k=0)
+    change = change.values
+    # Cyclic: zero change is the dark middle, rises go red and falls go blue.
+    colormap = plt.get_cmap("twilight")
+    limit = np.percentile(np.abs(change), 99)
+    colors = colormap(np.clip(change / limit / 2 + 0.5, 0, 1))[..., :3]
+    pictures = [_framed((frame * 255).astype(np.uint8)) for frame in colors]
+
+    film = io.BytesIO()
+    pictures[0].save(
+        film,
+        format="WEBP",
+        save_all=True,
+        append_images=pictures[1:],
+        duration=round(1000 / fps),
+        loop=0,
+        # Noisy frames compress poorly: a marimo output must stay under 10 MB.
+        quality=60,
+    )
+    return film.getvalue()

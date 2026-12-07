@@ -1,5 +1,6 @@
 """Slide layout, colors, and image encoding."""
 
+import base64
 import io
 from functools import cache
 from html import escape
@@ -81,6 +82,21 @@ def fig_png(fig, dpi=140):
     fig.savefig(buffer, format="png", dpi=dpi)
     plt.close(fig)
     return buffer.getvalue()
+
+
+def fig_data_url(fig, dpi=140):
+    """Render a figure to a PNG data URL and close it.
+
+    Interactive slides use it in place of `mo.image(fig_png(fig))`: marimo serves PNG
+    bytes as a virtual file, which loads after the output swaps and blanks the
+    picture for a frame.
+    """
+    return data_url(fig_png(fig, dpi))
+
+
+def data_url(picture, kind="png"):
+    """Encode picture bytes, such as a PNG or an animated WebP, as a data URL."""
+    return f"data:image/{kind};base64," + base64.b64encode(picture).decode()
 
 
 def affine_latex(affine, previous=None):

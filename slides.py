@@ -540,10 +540,10 @@ def _(mo):
 
     | Route | Expertise | Coverage | Motorized stage | Flexibility | Cost |
     | :-- | :--: | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400–500k |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400k–500k |
     | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | ~€300k |
     | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k |
-    | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60–240k |
+    | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60k–240k |
 
     <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes. &#42;EffUSIve 3D planned Jan. 2027.</small>
     """)
@@ -1256,42 +1256,11 @@ def _(fig_png, mo, np, plt):
 
 
 @app.cell(hide_code=True)
-def _(cf, mo, threadpool_limits):
-    with mo.persistent_cache("iq_block"):
-        # Same awake mouse as the Landemard et al. (2026) ref25 session, streamed from
-        # S3. Kept on disk, so the deck reruns offline.
-        iq_block = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 900))
-        iq_block = iq_block.compute()
-
-    with mo.persistent_cache("iq_map_grid"):
-        # Every map the controls can show, so switching is instant.
-        _p = iq_block.fusi.iq
-        # The processing runs on Dask workers: one BLAS thread each avoids
-        # oversubscription (about 3x faster here).
-        with threadpool_limits(limits=1, user_api="blas"):
-            iq_maps = {
-                ("B-mode", 0): _p.process_to_bmode()
-                .mean("time")
-                .fusi.scale.db(factor=20)
-            }
-            for _k in range(151):
-                iq_maps["Power Doppler", _k] = (
-                    _p.process_to_power_doppler(low_cutoff=_k)
-                    .mean("time")
-                    .fusi.scale.db()
-                )
-                iq_maps["Blood velocity", _k] = (
-                    _p.process_to_axial_velocity(low_cutoff=_k).mean("time") * 1e3
-                )
-                # Absolute value first, so opposite motions do not cancel out. A cutoff
-                # of 0 keeps every component: no filtering.
-                iq_maps["Tissue velocity", _k] = (
-                    abs(_p.process_to_axial_velocity(high_cutoff=_k or None)).mean(
-                        "time"
-                    )
-                    * 1e6
-                )
-            iq_maps = {key: image.compute() for key, image in iq_maps.items()}
+def _(IQ_MAPS_PATH, cf, mo):
+    # Precomputed by `just iq-maps`: about 15 min of SVDs, too slow to run in the deck.
+    if not IQ_MAPS_PATH.exists():
+        raise FileNotFoundError(f"{IQ_MAPS_PATH} is missing: run `just iq-maps` first.")
+    iq_maps = cf.load(IQ_MAPS_PATH).compute()
 
     iq_measure = mo.ui.dropdown(
         ["B-mode", "Power Doppler", "Blood velocity", "Tissue velocity"],
@@ -1303,9 +1272,9 @@ def _(cf, mo, threadpool_limits):
 
 
 @app.cell(hide_code=True)
-def _(base64, fig_png, iq_maps, iq_measure, mo, svd_cutoff):
+def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
     _bmode = iq_measure.value == "B-mode"
-    _map = iq_maps[iq_measure.value, 0 if _bmode else svd_cutoff.value]
+    _map = iq_maps.sel(measure=iq_measure.value, cutoff=svd_cutoff.value)
     match iq_measure.value:
         case "B-mode":
             _style = dict(cmap="gray", vmin=-60, vmax=0, cbar_label="dB")
@@ -1339,17 +1308,14 @@ def _(base64, fig_png, iq_maps, iq_measure, mo, svd_cutoff):
     _plot.figure.set_size_inches(7.2, 4)
     _map_ax.set_position([0.115, 0.14, 0.607, 0.82])
     _cbar_ax.set_position([0.75, 0.14, 0.024, 0.82])
-    # Inline as a data URL: a virtual file loads after the output swaps, which
-    # blanks the image for a frame.
-    _png = base64.b64encode(fig_png(_plot.figure)).decode()
-    _png = f"data:image/png;base64,{_png}"
+    _png = fig_data_url(_plot.figure)
     mo.vstack(
         [
             mo.Html(
                 '<div class="fit-code">'
                 + mo.md(f"""
         ```python
-        iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 900))
+        iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 9000))
         {_call}
         ```
         """).text
@@ -1427,6 +1393,174 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, data_url, figures, mo, np, pwd, warnings):
+    # Filtering needs a regular time grid, but one frame of this recording comes 85 ms
+    # late. Resampling warns that it uses the median step, which is what we want here.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        pwd_uniform = cf.timing.resample_to_uniform_time(pwd).compute()
+
+    # 0 means no high-pass and the top step, just below Nyquist (1.67 Hz), no low-pass.
+    filter_steps = [0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 1.6]
+    # Its own value display breaks on uneven steps: the slide writes the band out.
+    filter_band = mo.ui.range_slider(
+        steps=filter_steps, value=[0, filter_steps[-1]], label="Band"
+    )
+
+    def band_cutoffs(low, high):
+        """Butterworth cutoffs for a band of the slider, leaving open sides out."""
+        cutoffs = {}
+        if low > 0:
+            cutoffs["low_cutoff"] = low
+        if high < filter_steps[-1]:
+            cutoffs["high_cutoff"] = high
+        return cutoffs
+
+    def band_filter(low, high):
+        """Filter the recording to a band of the slider."""
+        cutoffs = band_cutoffs(low, high)
+        if not cutoffs:
+            return pwd_uniform
+        return cf.signal.filter_butterworth(pwd_uniform, **cutoffs)
+
+    def pwd_spectrum(signals):
+        """Mean power spectrum of every voxel, in units of the raw mean signal."""
+        values = (signals - signals.mean("time")) / pwd_uniform.mean("time")
+        values = values.values.reshape(values.sizes["time"], -1)
+        return (np.abs(np.fft.rfft(values, axis=0)) ** 2).mean(axis=1)
+
+    # The anatomy beside the films: Allen regions on this recording's voxels. It stays
+    # out of the films, whose lossy encoding would smear its thin colored outlines.
+    filter_anatomy = data_url(
+        figures.render_filter_anatomy(
+            pwd_uniform, figures.coarse_allen_labels(figures.register_to_allen()[1])
+        )
+    )
+
+    with mo.persistent_cache("filter_films"):
+        # Every band the slider can pick, so switching is instant: encoding one film
+        # takes 1-2 s.
+        filter_films = {
+            (low, high): data_url(
+                figures.render_filter_film(pwd_uniform, band_filter(low, high)),
+                "webp",
+            )
+            for low in filter_steps
+            for high in filter_steps
+            if low < high
+        }
+    return (
+        band_cutoffs,
+        band_filter,
+        filter_anatomy,
+        filter_band,
+        filter_films,
+        filter_steps,
+        pwd_spectrum,
+        pwd_uniform,
+    )
+
+
+@app.cell(hide_code=True)
+def _(
+    band_cutoffs,
+    band_filter,
+    fig_data_url,
+    figures,
+    filter_anatomy,
+    filter_band,
+    filter_films,
+    filter_steps,
+    mo,
+    np,
+    plt,
+    pwd_spectrum,
+    pwd_uniform,
+):
+    _low, _high = filter_band.value
+    _args = "".join(
+        f", {key}={value:g}" for key, value in band_cutoffs(_low, _high).items()
+    )
+    _code = mo.Html(
+        '<div class="fit-code">'
+        + mo.md(f"""
+        ```python
+        filtered = cf.signal.filter_butterworth(
+            pwd{_args}
+        )
+        ```
+        """).text
+        + "</div>"
+    )
+
+    if _low >= _high:
+        _result = mo.callout(
+            mo.md("Pick a band whose low edge is below its high edge.")
+        )
+    else:
+        _freqs = np.fft.rfftfreq(pwd_uniform.sizes["time"], 0.3)[1:]
+        _raw = pwd_spectrum(pwd_uniform)[1:]
+        _kept = pwd_spectrum(band_filter(_low, _high))[1:]
+
+        # Fixed axes and limits, so the figure does not move between bands.
+        # The axes span the film's panels, so both line up when shown at the same height.
+        _height = figures.film_height(pwd_uniform)
+        _fig, _ax = plt.subplots(figsize=(7.5, 4.2))
+        _fig.subplots_adjust(
+            left=0.14,
+            right=0.97,
+            bottom=figures.FILM_FOOTER / _height,
+            top=1 - figures.FILM_HEADER / _height,
+        )
+        _ax.set_facecolor("none")
+        _ax.loglog(_freqs, _raw, color="#9fb7bc", lw=1, label="Raw")
+        _ax.loglog(_freqs, _kept, color="#3ad9a4", lw=1.5, label="Filtered")
+        _cutoffs = band_cutoffs(_low, _high)
+        _ax.axvspan(
+            _cutoffs.get("low_cutoff", _freqs[0]),
+            _cutoffs.get("high_cutoff", _freqs[-1]),
+            color="#3ad9a4",
+            alpha=0.12,
+        )
+        _ax.set(
+            xlim=(_freqs[0], _freqs[-1]),
+            ylim=(_raw.min() / 30, _raw.max() * 2),
+            xlabel="Frequency (Hz)",
+            ylabel="Power",
+        )
+        _ax.spines[["top", "right"]].set_visible(False)
+        _ax.legend(frameon=False, loc="lower left")
+
+        # The same height for all keeps them aligned: as tall as the slide allows,
+        # unless the row, about 3.8 times as wide as it is tall, would overflow its width.
+        # align-self: in a column, an image would otherwise stretch to the column width
+        # and lose its aspect ratio.
+        _size = {"height": "min(50cqh, 22cqw)", "align-self": "center"}
+        # The anatomy and the film are at the recording's resolution: enlarge them with
+        # nearest-neighbour, so each voxel stays a crisp block.
+        _pixelated = _size | {"image-rendering": "pixelated"}
+        _panels = {
+            "Spectrum": mo.image(fig_data_url(_fig), style=_size),
+            "Anatomy": mo.image(filter_anatomy, style=_pixelated),
+            "Filtered": mo.image(filter_films[_low, _high], style=_pixelated),
+        }
+        _result = mo.hstack(
+            [
+                mo.vstack([mo.md(f"**{_title}**").center(), _image], gap=0.2)
+                for _title, _image in _panels.items()
+            ],
+            justify="center",
+            align="start",
+            gap=0.5,
+        )
+
+    _top = "Nyquist" if _high == filter_steps[-1] else f"{_high:g} Hz"
+    _band = mo.md(f"{_low:g} Hz – {_top}")
+    mo.vstack([_code, mo.hstack([filter_band, _band], justify="start"), _result])
     return
 
 
@@ -1580,7 +1714,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _():
-    import base64
+    import warnings
     from pathlib import Path
 
     import confusius as cf
@@ -1588,13 +1722,15 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     import xarray as xr
-    from threadpoolctl import threadpool_limits
 
     from puw_2026_analysis_module import eiffel, figures
+    from puw_2026_analysis_module.iq_maps import IQ_MAPS_PATH
     from puw_2026_analysis_module.presentation import (
         FIXED,
         MOVING,
         captioned,
+        data_url,
+        fig_data_url,
         fig_png,
         fragment,
         intro_figure,
@@ -1619,12 +1755,14 @@ def _():
     xr.set_options(display_expand_data=False, display_expand_attrs=False)
     return (
         FIXED,
+        IQ_MAPS_PATH,
         MOVING,
         Path,
-        base64,
         captioned,
         cf,
+        data_url,
         eiffel,
+        fig_data_url,
         fig_png,
         figures,
         fragment,
@@ -1635,7 +1773,7 @@ def _():
         plt,
         row,
         swap_stops,
-        threadpool_limits,
+        warnings,
     )
 
 
