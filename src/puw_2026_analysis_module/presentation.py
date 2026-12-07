@@ -44,7 +44,13 @@ def _slide_text(runs):
     return "".join(parts)
 
 
-def intro_figure(number: int, alt: str, *, href: str | None = None):
+def intro_figure(
+    number: int,
+    alt: str,
+    *,
+    href: str | None = None,
+    labels_at: int | None = None,
+):
     """Display workshop intro artwork with its original labels and credits."""
     layout = _introduction_layout()[str(number)]
     path = INTRODUCTION_ASSETS / f"slide-{number:02d}.webp"
@@ -61,24 +67,25 @@ def intro_figure(number: int, alt: str, *, href: str | None = None):
         "credit": "translateY(-100%)",
         "credit-right": "translate(-100%, -100%)",
     }
-    # These five frames share an off-centre collage; crop them as a group so it stays still.
-    x, y, width, height = (20, 14, 72, 84) if 3 <= number <= 7 else (0, 0, 100, 100)
     labels = "".join(
         f'<span class="intro-figure-label {label.get("kind", "")}" '
-        f'style="position:absolute;left:{max(label["left"], x + 1)}%;top:{label["top"]}%;'
+        f'style="position:absolute;left:{label["left"]}%;top:{label["top"]}%;'
         f'transform:{anchors.get(label.get("kind"), "translate(-50%, -50%)")};'
         f'font-size:{label["size"] * (1 if label.get("kind") in {"credit", "credit-right", "question", "operator"} else 1.18):g}cqw;'
         f'white-space:pre">{_slide_text(label["runs"])}</span>'
         for label in layout["labels"]
     )
-    # Keep geometry in the output so it also fits when the live deck has stale CSS.
-    max_width = 128 * width / height
+    if labels_at is not None:
+        labels = fragment(
+            mo.Html(labels),
+            labels_at,
+            "fade-up intro-label-reveal",
+            "position:absolute;inset:0;pointer-events:none",
+        ).text
     return mo.Html(
         '<div class="intro-figure" style="position:relative;overflow:hidden;'
-        f'width:min(100%, {max_width:g}cqh, {max_width:g}vh);'
-        f'aspect-ratio:{16 * width}/{9 * height};margin:0 auto;line-height:1.15">'
-        '<div style="position:absolute;container-type:inline-size;'
-        f'width:{10000 / width:g}%;left:{-100 * x / width:g}%;top:{-100 * y / height:g}%">'
+        'width:min(100%, 128cqh, 128vh);aspect-ratio:16/9;margin:0 auto;line-height:1.15">'
+        '<div style="position:absolute;inset:0;container-type:inline-size">'
         f"{image}{labels}</div></div>"
     )
 
@@ -150,33 +157,52 @@ def fragment(content, index, kind="", style=""):
     )
 
 
-def swap_stops(stops, start=0):
+def swap_stops(stops, start=0, *, hold_at=None):
     """Show stops one at a time, in one place on the slide.
 
     Each key press swaps to the next stop, with no slide transition. The first swap is
-    at key press `start` (from 0): a stop can show its own fragments before that.
+    at key press `start` (from 0). An intermediate stop at `hold_at` stays
+    visible for one extra key press so a fragment can appear over it.
     """
     last = len(stops) - 1
-    layers = [
-        fragment(
-            stop,
-            start + max(step - 1, 0),
-            # The first stop shows until the first swap. The last stop stays.
-            "fade-out" if step == 0 else "" if step == last else "current-visible",
-            "grid-area: 1 / 1; transition: none",
-        ).text
-        for step, stop in enumerate(stops)
-    ]
-    return mo.Html(f'<div style="display: grid">{"".join(layers)}</div>')
+    layers = []
+    for step, stop in enumerate(stops):
+        index = start + max(step - 1, 0)
+        if hold_at is not None and step > hold_at:
+            index += 1
+        # The first stop shows until the first swap. The last stop stays.
+        kind = "fade-out" if step == 0 else "" if step == last else "current-visible"
+        if step == hold_at:
+            stop = fragment(stop, index + 2, "fade-out", "transition: none")
+            kind = ""
+        layers.append(
+            fragment(stop, index, kind, "grid-area: 1 / 1; transition: none").text
+        )
+    return mo.Html(f'<div class="slide-stops" style="display: grid">{"".join(layers)}</div>')
 
 
-def intro_topic(title, frames):
+def intro_opioids(index, *, left, top, width):
+    """Keep the GIF in one fragment while the collage frames swap underneath."""
+    image = mo.image(
+        INTRODUCTION_ASSETS / "opioids.gif",
+        alt="Functional ultrasound map of the response to opioids",
+        width="100%",
+    )
+    return fragment(
+        image, index, "intro-overlay", f"left:{left}%;top:{top}%;width:{width}%"
+    )
+
+
+def intro_topic(title, frames, *, overlay=None, hold_at=None):
     """Present an intro topic with a fixed title and successive illustrations."""
+    content = frames[0] if len(frames) == 1 else swap_stops(frames, hold_at=hold_at)
+    overlay_html = "" if overlay is None else overlay.text
     return mo.Html(
         '<div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font);'
         'font-size:clamp(1.8rem, 4.5cqw, 3.8rem);font-weight:700;'
         'line-height:1.12;margin:0 0 .35rem;text-align:left">'
-        f'{escape(title)}</div><div class="intro-frames">{swap_stops(frames).text}</div>'
+        f'{escape(title)}</div><div class="intro-frames">'
+        f"{content.text}{overlay_html}</div>"
     )
 
 

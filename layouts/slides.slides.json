@@ -15,6 +15,9 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
       {
         "speakerNotes": "A fUSI system = three components:\n- Probe: transducer converting electrical pulses into ultrasound waves, and backscattered echoes back into electrical signals.\n- Scanner: generates the transmit pulses sent to the probe and processes the received signals.\n- Acquisition software: runs on a host computer connected to the scanner; turns raw ultrasound data into a series of volumes."
       },

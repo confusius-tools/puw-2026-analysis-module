@@ -37,7 +37,14 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 ## Workshop introduction
 
 - `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` preserves the original metadata, labels, and credits. The notebook groups the illustrations into native topic slides with its own headings; it skips the source dividers and unfinished placeholders. Assets 20, 21, 39, and 41 contain the original embedded animations.
+- `jc-introduction/slide-23.webp`: eight-second registration morph of four brain slices from the supplied `PUW_JC_slides_warping.pptx`, in their original left-to-right order.
 - `jc-introduction/slide-40.webp`: redraw of the events, hemodynamic response, and predicted BOLD signal illustration from the supplied deck. The illustrative signal uses event times convolved with a double-gamma response.
+- `jc-introduction/slide-41.webp`: original brain animation with a dark grey silhouette outline, its white background removed, and its response curve redrawn from the source frames. The original timing and moving cursor are retained.
+- `jc-introduction/slide-45.webp`: functional-connectivity animation from the supplied `FC_GIF.zip`. Every third frame is retained at the original frame delay, with the silhouette composited on black and the animation encoded as a looping WebP.
+- `jc-introduction/opioids.gif`: supplied fUSI opioids animation used in the opening collage and the mouse experiment reveal.
+- `jc-introduction/task-rest-carpet.webp`: carpet plot from the supplied `PUW_JC_slides_1p5.pptx`. The CBV and resting-state traces are illustrative and are generated in `figures.py`.
+- `jc-introduction/summary-contrast.webp`, `summary-activation.webp`, and `summary-correlation.webp`: grayscale contrast ramp, single-subject activation map, and cropped population correlation map from the supplied `collection_intro.pptx`. The same PowerPoint contains the coronal slice and carpet plot reused on the summary slide.
+- `jc-introduction/slide-08.webp`, `slide-09.webp`, `task-rest-brain.webp`, and `task-rest-seed-map.webp`: animal photos, coronal mouse slice, and seed-based maps from the supplied `PUW_JC_slide1p5.pptx`. The colour-coded cortical and thalamic markers are illustrative.
 
 ## Probe fields of view
 
