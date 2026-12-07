@@ -1311,6 +1311,8 @@ def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
     _png = fig_data_url(_plot.figure)
     mo.vstack(
         [
+            # Within the preprocessing section: cut to the next slide, no slide animation.
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
             mo.Html(
                 '<div class="fit-code">'
                 + mo.md(f"""
@@ -1567,7 +1569,15 @@ def _(
 
     _top = "Nyquist" if _high == filter_steps[-1] else f"{_high:g} Hz"
     _band = mo.md(f"{_low:g} Hz – {_top}")
-    mo.vstack([_code, mo.hstack([filter_band, _band], justify="start"), _result])
+    mo.vstack(
+        [
+            # Within the preprocessing section: cut to the next slide, no slide animation.
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.hstack([filter_band, _band], justify="start"),
+            _result,
+        ]
+    )
     return
 
 
@@ -1749,6 +1759,8 @@ def _(
     # 280 dpi: sharp at full slide width on high-DPI screens, for about 1 MB.
     mo.vstack(
         [
+            # Within the preprocessing section: cut to the next slide, no slide animation.
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
             _code,
             mo.hstack(
                 [confound_method]
@@ -1819,6 +1831,156 @@ def _(fig_png, mo, np, plt):
 
 
 @app.cell(hide_code=True)
+def _(Path, cf, data_url, io, mo, np, plt):
+    # A freely moving rat in an open field: unlike the head-fixed mouse, it has real
+    # motion spikes.
+    _root = Path(
+        cf.datasets.fetch_cybis_pereira_2026(
+            datasets="rawdata",
+            subjects="rat75",
+            sessions="20220523",
+            acqs="slice32",
+            datatypes="fusi",
+            print_citation=False,
+        )
+    )
+    moving_pwd = cf.load(
+        _root
+        / "sub-rat75/ses-20220523/fusi"
+        / "sub-rat75_ses-20220523_task-openfield_acq-slice32_pwd.nii.gz"
+    ).compute()
+    moving_rdvars = cf.qc.compute_dvars(moving_pwd)
+    scrub_thresholds = np.round(np.arange(1.2, 3.41, 0.1), 1).tolist()
+    scrub_threshold = mo.ui.slider(
+        steps=scrub_thresholds, value=2.0, show_value=True, label="rDVARS threshold"
+    )
+
+    def scrub_keep(threshold):
+        """Frames to keep. The first frame has no rDVARS (NaN): it is dropped."""
+        return moving_rdvars <= threshold
+
+    with mo.persistent_cache("scrub_figures"):
+        # Every threshold the slider can pick, so switching is instant: drawing the
+        # carpet and saving one figure take about 2 s. The carpet does not depend on
+        # the threshold: draw it once, and redraw only the censored frames.
+        _fig = plt.figure(figsize=(11, 4.4))
+        _fig.set_layout_engine("none")
+        _trace = _fig.add_axes([0.08, 0.72, 0.9, 0.22])
+        _carpet = _fig.add_axes([0.08, 0.17, 0.9, 0.5])
+        _trace.set_facecolor("none")
+        _trace.plot(moving_rdvars.time, moving_rdvars, color="#9fb7bc", lw=0.6)
+        _trace.set_ylim(0.6, 3.5)
+        _trace.set_ylabel("rDVARS")
+        _trace.set_xticks([])
+        _trace.spines[["top", "right", "bottom"]].set_visible(False)
+        cf.plotting.plot_carpet(
+            moving_pwd,
+            detrend_order=1,
+            vmin=-2,
+            vmax=2,
+            ax=_carpet,
+            bg_color="none",
+            fg_color="#c9d1d9",
+        )
+        # The carpet's colorbar would squeeze it: z-scores from -2 to 2 need no legend.
+        for _extra in _fig.axes[2:]:
+            _extra.remove()
+        _carpet.set_position([0.08, 0.17, 0.9, 0.5])
+        _trace.set_xlim(_carpet.get_xlim())
+
+        scrub_figures = {}
+        for _threshold in scrub_thresholds:
+            _censored = moving_rdvars.time[~scrub_keep(_threshold)].values
+            _marks = [
+                _trace.axhline(_threshold, color="#f5c2ca", ls="--", lw=1),
+                *_trace.plot(
+                    _censored,
+                    moving_rdvars.sel(time=_censored),
+                    "o",
+                    color="#e94b5f",
+                    ms=3,
+                ),
+                _carpet.vlines(
+                    _censored, *_carpet.get_ylim(), color="#e94b5f", lw=1, alpha=0.8
+                ),
+            ]
+            _trace.set_title(
+                f"{len(_censored)} of {moving_rdvars.sizes['time']} frames censored "
+                f"({len(_censored) / moving_rdvars.sizes['time']:.1%})",
+                loc="left",
+            )
+            _buffer = io.BytesIO()
+            # 280 dpi: sharp at full slide width on high-DPI screens.
+            _fig.savefig(_buffer, format="png", dpi=280)
+            scrub_figures[_threshold] = data_url(_buffer.getvalue())
+            for _mark in _marks:
+                _mark.remove()
+        plt.close(_fig)
+    return scrub_figures, scrub_threshold
+
+
+@app.cell(hide_code=True)
+def _(mo, scrub_figures, scrub_threshold):
+    _code = mo.Html(
+        '<div class="fit-code">'
+        + mo.md(
+            "```python\n"
+            "rdvars = cf.qc.compute_dvars(pwd)\n"
+            f"keep = rdvars <= {scrub_threshold.value:g}\n"
+            "scrubbed = cf.signal.censor_samples(pwd, keep)\n"
+            "```"
+        ).text
+        + "</div>"
+    )
+    mo.vstack(
+        [
+            # Within the preprocessing section: cut to the next slide, no slide animation.
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            scrub_threshold,
+            mo.image(
+                scrub_figures[scrub_threshold.value],
+                style={"max-width": "100%", "max-height": "55cqh"},
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    _card = (
+        "flex:1; min-width:0; display:grid; gap:.3rem; padding:.8rem;"
+        " border:2px solid {border}; border-radius:12px; background:#111720;"
+        " text-align:center"
+    )
+    mo.md(f"""
+    # Preprocessing in ConfUSIus
+
+    <span class="acquisition-cut" hidden></span>
+
+    <div style="display:flex; gap:1rem; margin:1.2rem 0">
+      <div style="{_card.format(border="#2b3548")}">
+        <code>cf.iq</code><span style="color:#9fb7bc">IQ → power Doppler</span>
+      </div>
+      <div style="{_card.format(border="#2b3548")}">
+        <code>cf.signal</code><span style="color:#9fb7bc">One step at a time</span>
+      </div>
+      <div style="{_card.format(border="#e94b5f")}">
+        <code>cf.signal.clean</code><span style="color:#9fb7bc">All steps, in order</span>
+      </div>
+    </div>
+
+    ```python
+    clean = cf.signal.clean(
+        pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep
+    )
+    ```
+    """)
+    return
+
+
+@app.cell(hide_code=True)
 def _():
     return
 
@@ -1859,6 +2021,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _():
+    import io
     import warnings
     from pathlib import Path
 
@@ -1913,6 +2076,7 @@ def _():
         fragment,
         intro_figure,
         intro_topic,
+        io,
         mo,
         np,
         plt,
