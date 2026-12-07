@@ -225,10 +225,10 @@ body,
   border-color: #1a2030 !important;
 }
 
-/* "Which setup fits your experiment?": more space between columns. */
+/* "Which setup fits your experiment?": keep each cell on one line. */
 .markdown:has(.setup-table) table :is(th, td),
 .reveal .slides > section:has(.setup-table) table :is(th, td) {
-  padding-inline: 1.8rem;
+  white-space: nowrap;
 }
 
 /* marimo buttons, styled like the slide cards. marimo copies this file into each UI
