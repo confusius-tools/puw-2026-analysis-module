@@ -493,6 +493,8 @@ def _(mo):
     mo.md("""
     # Metadata & synchronization
 
+    <span class="acquisition-cut" hidden></span>
+
     <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.8rem; margin:1rem 0">
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
         <div style="color:#68bded; font-weight:700">01 · Save the metadata</div>
@@ -535,6 +537,8 @@ def _(mo):
 def _(mo):
     mo.md("""
     # Which setup fits your experiment?
+
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <span class="setup-table" hidden></span>
 
@@ -583,7 +587,9 @@ def _(mo):
         for name, what, ref, url in _tools
     )
     mo.md(f"""
-    # Hands-on: looking at your recordings
+    # Exploring your recordings
+
+    <span class="acquisition-cut topic-start" hidden></span>
 
     **Load your recording, then look at it.** Several open tools can do this:
 
@@ -1232,7 +1238,7 @@ def _(fig_png, mo, np, plt):
     mo.md(f"""
     # Clutter filtering
 
-    <span class="acquisition-cut" hidden></span>
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">
@@ -1378,7 +1384,7 @@ def _(fig_png, mo, np, plt):
     mo.md(f"""
     # Frequency filtering
 
-    <span class="acquisition-cut" hidden></span>
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_spec_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
@@ -1618,7 +1624,7 @@ def _(fig_png, mo, np, plt):
     mo.md(f"""
     # Confound regression
 
-    <span class="acquisition-cut" hidden></span>
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
@@ -1810,7 +1816,7 @@ def _(fig_png, mo, np, plt):
     mo.md(f"""
     # Scrubbing
 
-    <span class="acquisition-cut" hidden></span>
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
@@ -1960,7 +1966,7 @@ def _(mo):
     mo.md(f"""
     # Preprocessing in ConfUSIus
 
-    <span class="acquisition-cut" hidden></span>
+    <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; gap:1rem; margin:1.2rem 0">
       <div style="{_card.format(border="#2b3548")}">

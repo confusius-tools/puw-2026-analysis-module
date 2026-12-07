@@ -84,11 +84,12 @@ body,
   --acquisition-right: 1;
 }
 
-.reveal .slides > section:has(.acquisition-cut) + section:has(.acquisition-cut) {
+/* A topic-start slide begins a new topic within a section: it slides in. */
+.reveal .slides > section:has(.acquisition-cut) + section:has(.acquisition-cut):not(:has(.topic-start)) {
   --acquisition-right-time: 0s;
 }
 
-.reveal .slides > section:has(.acquisition-cut):has(+ section .acquisition-cut) {
+.reveal .slides > section:has(.acquisition-cut):has(+ section .acquisition-cut):not(:has(+ section .topic-start)) {
   --acquisition-left-time: 0s;
 }
 
