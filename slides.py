@@ -1227,7 +1227,7 @@ def _(fig_png, mo, np, plt):
     _ax.spines[["top", "right"]].set_visible(False)
     _ax.legend(frameon=False, fontsize=10, loc="upper right", labelcolor="#f8f9fb")
     _fig.tight_layout()
-    _svd_png = fig_png(_fig)
+    _svd_png = fig_png(_fig, dpi=280)
 
     mo.md(f"""
     # Clutter filtering
@@ -1371,7 +1371,7 @@ def _(fig_png, mo, np, plt):
     _ax.spines[["top", "right"]].set_visible(False)
     _ax.legend(frameon=False, fontsize=10, loc="upper right", labelcolor="#f8f9fb")
     _fig.tight_layout()
-    _spec_png = fig_png(_fig)
+    _spec_png = fig_png(_fig, dpi=280)
 
     mo.md(f"""
     # Frequency filtering
@@ -1435,11 +1435,8 @@ def _(cf, data_url, figures, mo, np, pwd, warnings):
 
     # The anatomy beside the films: Allen regions on this recording's voxels. It stays
     # out of the films, whose lossy encoding would smear its thin colored outlines.
-    filter_anatomy = data_url(
-        figures.render_filter_anatomy(
-            pwd_uniform, figures.coarse_allen_labels(figures.register_to_allen()[1])
-        )
-    )
+    allen_labels = figures.coarse_allen_labels(figures.register_to_allen()[1])
+    filter_anatomy = data_url(figures.render_filter_anatomy(pwd_uniform, allen_labels))
 
     with mo.persistent_cache("filter_films"):
         # Every band the slider can pick, so switching is instant: encoding one film
@@ -1454,6 +1451,7 @@ def _(cf, data_url, figures, mo, np, pwd, warnings):
             if low < high
         }
     return (
+        allen_labels,
         band_cutoffs,
         band_filter,
         filter_anatomy,
@@ -1480,6 +1478,7 @@ def _(
     plt,
     pwd_spectrum,
     pwd_uniform,
+    row,
 ):
     _low, _high = filter_band.value
     _args = "".join(
@@ -1509,9 +1508,9 @@ def _(
         # Fixed axes and limits, so the figure does not move between bands.
         # The axes span the film's panels, so both line up when shown at the same height.
         _height = figures.film_height(pwd_uniform)
-        _fig, _ax = plt.subplots(figsize=(7.5, 4.2))
+        _fig, _ax = plt.subplots(figsize=(9, 4.2))
         _fig.subplots_adjust(
-            left=0.14,
+            left=0.11,
             right=0.97,
             bottom=figures.FILM_FOOTER / _height,
             top=1 - figures.FILM_HEADER / _height,
@@ -1536,26 +1535,34 @@ def _(
         _ax.legend(frameon=False, loc="lower left")
 
         # The same height for all keeps them aligned: as tall as the slide allows,
-        # unless the row, about 3.8 times as wide as it is tall, would overflow its width.
+        # unless the row, about 4.2 times as wide as it is tall, would overflow its width.
         # align-self: in a column, an image would otherwise stretch to the column width
         # and lose its aspect ratio.
-        _size = {"height": "min(50cqh, 22cqw)", "align-self": "center"}
+        _size = {"height": "min(50cqh, 20cqw)", "align-self": "center"}
         # The anatomy and the film are at the recording's resolution: enlarge them with
         # nearest-neighbour, so each voxel stays a crisp block.
         _pixelated = _size | {"image-rendering": "pixelated"}
-        _panels = {
-            "Spectrum": mo.image(fig_data_url(_fig), style=_size),
-            "Anatomy": mo.image(filter_anatomy, style=_pixelated),
-            "Filtered": mo.image(filter_films[_low, _high], style=_pixelated),
-        }
-        _result = mo.hstack(
+
+        def _panel(title, image):
+            return mo.vstack([mo.md(f"**{title}**").center(), image], gap=0.2)
+
+        # row keeps each panel at its own width: mo.hstack would split the width evenly
+        # and squash the wide spectrum. The anatomy and the film sit close, as a pair.
+        _result = row(
             [
-                mo.vstack([mo.md(f"**{_title}**").center(), _image], gap=0.2)
-                for _title, _image in _panels.items()
+                _panel("Spectrum", mo.image(fig_data_url(_fig, dpi=280), style=_size)),
+                row(
+                    [
+                        _panel("Anatomy", mo.image(filter_anatomy, style=_pixelated)),
+                        _panel(
+                            "Filtered",
+                            mo.image(filter_films[_low, _high], style=_pixelated),
+                        ),
+                    ],
+                    gap=0.4,
+                ),
             ],
-            justify="center",
-            align="start",
-            gap=0.5,
+            gap=1.5,
         )
 
     _top = "Nyquist" if _high == filter_steps[-1] else f"{_high:g} Hz"
@@ -1596,7 +1603,7 @@ def _(fig_png, mo, np, plt):
     _ax.spines[["top", "right"]].set_visible(False)
     _ax.legend(frameon=False, fontsize=10, loc="upper left", labelcolor="#f8f9fb")
     _fig.tight_layout()
-    _reg_png = fig_png(_fig)
+    _reg_png = fig_png(_fig, dpi=280)
 
     mo.md(f"""
     # Confound regression
@@ -1618,6 +1625,154 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(allen_labels, mo):
+    # Allen labels are 0 outside the brain.
+    brain_mask = allen_labels > 0
+    # Fiber tracts (1009) and ventricles (73) hold no neurons: what fluctuates there is
+    # noise.
+    noise_mask = allen_labels.isin([1009, 73])
+    confound_method = mo.ui.dropdown(
+        ["None", "Global signal", "aCompCor"],
+        value="None",
+        label="Confounds",
+    )
+    confound_components = mo.ui.slider(
+        1, 10, value=5, show_value=True, label="aCompCor components"
+    )
+    return brain_mask, confound_components, confound_method, noise_mask
+
+
+@app.cell(hide_code=True)
+def _(
+    brain_mask,
+    cf,
+    confound_components,
+    confound_method,
+    fig_data_url,
+    mo,
+    noise_mask,
+    np,
+    plt,
+    pwd_uniform,
+):
+    _n = confound_components.value
+    _citation = ""
+    match confound_method.value:
+        case "None":
+            _confounds, _voxels = None, None
+            _call = ""
+        case "Global signal":
+            _confounds = pwd_uniform.where(brain_mask).mean(["k", "j", "i"])
+            _voxels = brain_mask
+            _call = 'confounds = pwd.where(brain_mask).mean(["k", "j", "i"])\n'
+        case "aCompCor":
+            _confounds = cf.signal.compute_compcor_confounds(
+                pwd_uniform, noise_mask=noise_mask, n_components=_n
+            )
+            _voxels = noise_mask
+            _call = (
+                "# noise_mask: fiber tracts and ventricles.\n"
+                "confounds = cf.signal.compute_compcor_confounds(\n"
+                f"    pwd, noise_mask=noise_mask, n_components={_n}\n)\n"
+            )
+            _citation = (
+                "[Behzadi et al., 2007](https://doi.org/10.1016/j.neuroimage.2007.04.042);"
+                " Le Meur-Diebolt, 2026"
+            )
+    if _confounds is None:
+        _clean = pwd_uniform
+        _call += "pwd.fusi.plot.carpet()"
+    else:
+        _clean = cf.signal.regress_confounds(pwd_uniform, _confounds)
+        _call += (
+            "clean = cf.signal.regress_confounds(pwd, confounds)\n"
+            "clean.fusi.plot.carpet()"
+        )
+
+    _code = mo.Html(
+        '<div class="fit-code">'
+        # Not an indented f-string: mo.md would dedent it unevenly around _call's lines.
+        + mo.md("```python\n" + _call + "\n```").text
+        + "</div>"
+    )
+
+    # Fixed axes, so the figure does not move between methods.
+    _fig = plt.figure(figsize=(11, 4.4))
+    _fig.set_layout_engine("none")
+    _anatomy = _fig.add_axes([0.0, 0.17, 0.3, 0.75])
+    # The image keeps its aspect: sit it at the bottom of its box, level with the carpet.
+    _anatomy.set_anchor("SE")
+    _traces = _fig.add_axes([0.36, 0.74, 0.62, 0.18])
+    _carpet = _fig.add_axes([0.36, 0.17, 0.62, 0.5])
+
+    # Voxels are about twice as wide as they are tall.
+    _mean = pwd_uniform.mean("time").isel(k=0).fusi.scale.db()
+    # Nearest: matplotlib smooths images it enlarges less than 3 times.
+    _anatomy.imshow(
+        _mean,
+        cmap="gray",
+        aspect=0.5,
+        vmin=float(np.percentile(_mean, 1)),
+        interpolation="nearest",
+    )
+    if _voxels is not None:
+        _overlay = np.zeros((*_mean.shape, 4))
+        _overlay[_voxels.isel(k=0).values] = (0.91, 0.29, 0.37, 0.6)
+        _anatomy.imshow(_overlay, aspect=0.5, interpolation="nearest")
+    _anatomy.set_axis_off()
+    _anatomy.set_title("Confound voxels", loc="left")
+
+    _traces.set_title("Confounds", loc="left")
+    _traces.set_axis_off()
+    if _confounds is not None:
+        _series = _confounds.values.reshape(_confounds.sizes["time"], -1)
+        _series = (_series - _series.mean(0)) / _series.std(0)
+        # One row per confound, top to bottom.
+        _traces.plot(
+            _confounds.time,
+            _series - 4 * np.arange(_series.shape[1]),
+            color="#e94b5f",
+            lw=0.8,
+        )
+
+    cf.plotting.plot_carpet(
+        _clean,
+        mask=brain_mask,
+        detrend_order=1,
+        vmin=-2,
+        vmax=2,
+        ax=_carpet,
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    # The carpet's colorbar would squeeze it: z-scores from -2 to 2 need no legend.
+    for _extra in _fig.axes[3:]:
+        _extra.remove()
+    _carpet.set_position([0.36, 0.17, 0.62, 0.5])
+    _traces.set_xlim(_carpet.get_xlim())
+
+    # 280 dpi: sharp at full slide width on high-DPI screens, for about 1 MB.
+    mo.vstack(
+        [
+            _code,
+            mo.hstack(
+                [confound_method]
+                + (
+                    [confound_components] if confound_method.value == "aCompCor" else []
+                ),
+                justify="start",
+            ),
+            mo.image(
+                fig_data_url(_fig, dpi=280),
+                style={"max-width": "100%", "max-height": "55cqh"},
+            ).center(),
+            mo.md(f"<small>{_citation}</small>").right(),
+        ]
+    )
     return
 
 
@@ -1648,7 +1803,7 @@ def _(fig_png, mo, np, plt):
     _ax.spines[["top", "right"]].set_visible(False)
     _ax.legend(frameon=False, fontsize=10, loc="upper left", labelcolor="#f8f9fb")
     _fig.tight_layout()
-    _scrub_png = fig_png(_fig)
+    _scrub_png = fig_png(_fig, dpi=280)
 
     mo.md(f"""
     # Scrubbing
