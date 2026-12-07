@@ -796,11 +796,19 @@ def _(mo):
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
     ]
+    # Every card starts grey. ConfUSIus's red border is an overlay shown at the first
+    # key press, with the sentence below, so the grid does not move when it appears.
+    _highlight = (
+        '<div class="fragment" data-fragment-index="0" style="position:absolute;'
+        " inset:-1px; border:2px solid #e94b5f; border-radius:12px;"
+        ' pointer-events:none"></div>'
+    )
     _cards = "".join(
-        '<div style="padding:.6rem .85rem; line-height:1.35; border-radius:12px;'
-        f' background:#111720; border:{"2px solid #e94b5f" if name == "ConfUSIus" else "1px solid #2b3548"}">'
+        '<div style="position:relative; padding:.6rem .85rem; line-height:1.35;'
+        ' border-radius:12px; background:#111720; border:1px solid #2b3548">'
         f"<strong>{name}</strong><br>{what}<br>"
-        f'<a href="{url}" style="color:#e94b5f; font-size:.8em">{ref}</a></div>'
+        f'<a href="{url}" style="color:#e94b5f; font-size:.8em">{ref}</a>'
+        f"{_highlight if name == 'ConfUSIus' else ''}</div>"
         for name, what, ref, url in _tools
     )
     mo.md(f"""
@@ -810,7 +818,7 @@ def _(mo):
 
     <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.7rem; margin:.6rem 0; font-size:.9em">{_cards}</div>
 
-    We use **ConfUSIus** for the hands-on examples.
+    <div class="fragment" data-fragment-index="0">We use <strong>ConfUSIus</strong> for the hands-on examples.</div>
     """)
 
 
@@ -828,6 +836,8 @@ def _(cf, code_block, mo):
         [
             mo.md("# Exploring your recordings"),
             code_block("""
+    import confusius as cf
+
     data_dir = cf.datasets.fetch_nunez_elizalde_2022(
         subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
     )
@@ -1995,49 +2005,51 @@ def _(cf, day_1, day_2):
 
 
 @app.cell
-def _(cf):
-    from puw_2026_analysis_module import khallaf
-
-    # A naked mole-rat, imaged in 3D (Khallaf et al., 2026). The mean of one recording shows its anatomy.
-    mole_rat_root = cf.datasets.fetch_khallaf_2026(
-        datasets="rawdata", subjects="5622", sessions="IPM", runs=1, reconstruction="resampled"
+def _(cf, np):
+    # One mouse of the dataset that made the template, imaged in 3D (Pepe, Mariani et al., 2026).
+    mouse_root = cf.datasets.fetch_pepe_mariani_2026(
+        datasets="rawdata", subjects="cp230509b", acqs="3dscan", datatypes="susi"
     )
-    mole_rat = khallaf.load_recording(
-        mole_rat_root / "sub-5622/ses-IPM/fusi"
-        / "sub-5622_ses-IPM_task-olfactory_rec-resampled_run-1_space-5622run1_pwd.nii"
-    ).mean("time")
+    mouse = cf.load(
+        mouse_root / "sub-cp230509b/ses-1HALOses7/susi"
+        / "sub-cp230509b_ses-1HALOses7_acq-3dscan_probe-linear_pwd.nii.gz"
+    ).compute()
+    # The y and z axes of this volume point the other way: turn it half a turn around x.
+    mouse = mouse.vd.apply(np.diag([-1.0, -1.0, 1.0, 1.0]))
     # A power Doppler template of the mouse brain: the fixed volume of the registration.
     template = cf.datasets.fetch_template_pepe_mariani_2026().compute()
-    mole_rat.fusi.scale.db().fusi.plot.volume(
-        slice_coords=[-19.0, -17.5, -16.0, -14.5], nrows=1, vmin=-20, vmax=0
-    ).figure
-    return khallaf, mole_rat, template
+    mouse.fusi.scale.db().fusi.plot.volume(slice_coords=[2.0, 3.5, 5.0, 6.5], nrows=1).figure
+    return mouse, template
 
 
 @app.cell
-def _(cf, khallaf, mole_rat, np, template):
-    # A coarse alignment, done by hand in napari, starts the search. An affine transform can also scale.
-    _, template_to_mole_rat, _ = cf.registration.register_volume(
-        moving=mole_rat,
+def _(cf, mouse, template):
+    # An affine transform can also scale. The square root makes the large vessels count less.
+    in_template, template_to_mouse, _ = cf.registration.register_volume(
+        moving=mouse,
         fixed=template,
         transform_type="affine",
-        learning_rate="auto",
-        initialization=np.linalg.inv(khallaf.NAPARI_TRANSFORM),
+        moving_intensity_scaling="sqrt",
+        fixed_intensity_scaling="sqrt",
         show_progress=True,
     )
-    return (template_to_mole_rat,)
+    # Red is the template and cyan the mouse. Where they agree, the picture is white.
+    cf.plotting.plot_composite(
+        template, in_template, slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1, normalize_strategy="per_slice"
+    ).figure
+    return (template_to_mouse,)
 
 
 @app.cell
-def _(cf, mole_rat, np, template, template_to_mole_rat):
+def _(cf, mouse, np, template, template_to_mouse):
     # The template knows its transform to the Allen space: chain it with ours.
-    allen_to_mole_rat = template_to_mole_rat @ np.linalg.inv(template.vd.affines["world_to_sform"])
+    allen_to_mouse = template_to_mouse @ np.linalg.inv(template.vd.affines["world_to_sform"])
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
-    # The mole-rat on the grid of the atlas, with the regions of the atlas outlined.
-    in_allen = cf.registration.resample_like(mole_rat, atlas.annotation, allen_to_mole_rat)
+    # The mouse on the grid of the atlas, with the regions of the atlas outlined.
+    in_allen = cf.registration.resample_like(mouse, atlas.annotation, allen_to_mouse)
     slices = [6.0, 7.0, 8.0, 9.0]
     plotter = in_allen.fusi.scale.db().fusi.plot.volume(
-        slice_coords=slices, nrows=1, cmap="gray", vmin=-20, vmax=0, show_colorbar=False
+        slice_coords=slices, nrows=1, cmap="gray", vmin=-30, vmax=0, show_colorbar=False
     )
     plotter.add_contours(atlas.annotation, slice_coords=slices, linewidths=0.6).figure
 
@@ -3098,7 +3110,11 @@ def _(mo, np, rest_fc):
     _group = np.load(rest_fc.REST_FC_PATH)
     fc_matrix = rest_fc.fisher_mean(_group["matrices"])
     fc_maps = _group["maps"]
-    fc_labels, fc_regions, fc_template, _ = rest_fc.load_atlas()
+    fc_labels, fc_regions, fc_template, _brain = rest_fc.load_atlas()
+    # NaN outside the brain draws as transparent rather than as the template's black.
+    fc_template = fc_template.copy(
+        data=np.where(_brain.values, fc_template.values, np.nan)
+    )
     fc_seed_labels = rest_fc.seed_labels(fc_labels, fc_regions)
     fc_seed = mo.ui.dropdown(list(rest_fc.SEEDS), value="Thalamus", label="Seed")
     return (
@@ -3168,10 +3184,6 @@ def _(code_block, mo):
             mo.md("# Preprocessing"),
             mo.Html('<span class="acquisition-cut" hidden></span>'),
             _code,
-            mo.md(
-                "<span style='font-size: 0.8em'>All 4 planes at once, for each mouse."
-                "</span>"
-            ).center(),
         ]
     )
 
@@ -3235,26 +3247,71 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(cf, code_block, fc_matrix, fc_regions, fig_data_url, mo, np, row):
+def _(
+    Normalize,
+    Patch,
+    ScalarMappable,
+    cf,
+    code_block,
+    fc_matrix,
+    fc_regions,
+    fig_data_url,
+    mo,
+    np,
+    plt,
+    row,
+):
     _code = code_block("""
-    signals = [pwd.vd.extract_with_labels(labels) for pwd in mice]
-    by_network = regions.sort_values("Network")
-    signals = [s.sel(region=by_network.index) for s in signals]
+    order = regions.sort_values("Network").index
+    signals = [
+        pwd.vd.extract_with_labels(labels).sel(region=order)
+        for pwd in mice
+    ]
     fc = cf.connectivity.ConnectivityMatrix()
     matrices = fc.fit_transform(signals)
-    group = np.tanh(np.mean(np.arctanh(matrices), axis=0))
+    group = np.tanh(np.arctanh(matrices).mean(axis=0))
     cf.plotting.plot_matrix(
-        group, groups=by_network["Network"]
+        group, groups=regions.loc[order, "Network"]
     )
     """)
     _order = np.argsort(fc_regions["Network"].to_numpy(), kind="stable")
-    _fig, _ax = cf.plotting.plot_matrix(
+    _colors = {
+        "BF": "#4c78a8",
+        "DMNmid": "#f58518",
+        "DMNpln": "#54a24b",
+        "DMNth": "#e45756",
+        "HC": "#b279a2",
+        "LCN": "#9d755d",
+    }
+    _fig, _ax = plt.subplots(figsize=(7, 7), layout="constrained")
+    # The small networks' names overlap on the matrix, so they go in a legend. The
+    # colorbar is drawn here, inside the layout, so its labels are not cut off.
+    cf.plotting.plot_matrix(
         fc_matrix[np.ix_(_order, _order)],
         groups=list(fc_regions["Network"].iloc[_order]),
+        group_colors=_colors,
+        show_group_labels=False,
+        vmin=-0.4,
         vmax=0.4,
-        cbar_label="Pearson r",
+        auto_range=False,
+        cmap="berlin",
+        show_colorbar=False,
         bg_color="none",
         fg_color="#c9d1d9",
+        ax=_ax,
+    )
+    _fig.colorbar(
+        ScalarMappable(Normalize(-0.4, 0.4), "berlin"),
+        ax=_ax,
+        shrink=0.8,
+        label="Pearson r",
+    )
+    _fig.legend(
+        handles=[Patch(color=c, label=n) for n, c in _colors.items()],
+        loc="outside lower center",
+        ncol=3,
+        frameon=False,
+        labelcolor="#c9d1d9",
     )
     mo.vstack(
         [
@@ -3264,7 +3321,12 @@ def _(cf, code_block, fc_matrix, fc_regions, fig_data_url, mo, np, row):
             row(
                 [
                     _code,
-                    mo.image(fig_data_url(_fig, dpi=280), style={"height": "60cqh"}),
+                    # contain: if the row runs short of width, the matrix shrinks
+                    # instead of being squeezed.
+                    mo.image(
+                        fig_data_url(_fig, dpi=280),
+                        style={"height": "58cqh", "object-fit": "contain"},
+                    ),
                 ],
                 gap=2,
             ),
@@ -3518,6 +3580,9 @@ def _():
     import numpy as np
     import xarray as xr
     from confusius.glm import FirstLevelModel
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import Normalize
+    from matplotlib.patches import Patch
 
     from puw_2026_analysis_module import eiffel, figures, human_glm, rest_fc
     from puw_2026_analysis_module.iq_maps import IQ_MAPS_PATH
@@ -3566,7 +3631,10 @@ def _():
         FirstLevelModel,
         IQ_MAPS_PATH,
         MOVING,
+        Normalize,
+        Patch,
         Path,
+        ScalarMappable,
         captioned,
         cf,
         code_block,
