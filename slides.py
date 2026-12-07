@@ -556,44 +556,56 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Open-source fUSI analysis software</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     _tools = [
         (
             "OfUSA",
-            "MATLAB GUI toolbox",
+            "MATLAB GUI for power Doppler processing and analysis.",
             "Huang et al. (2025)",
             "https://doi.org/10.1101/2025.09.16.676515",
         ),
         (
             "PyfUS",
-            "Python package",
+            "Python package for task-based analysis and voxelwise clustering.",
             "Lambert et al. (2025)",
             "https://doi.org/10.1016/j.neucom.2025.130899",
         ),
         (
             "deConfUSIon",
-            "MATLAB GUI toolbox",
-            "GitHub · talk at PUW",
+            "MATLAB GUI for power Doppler processing and analysis.",
+            "GitHub · Talk at PUW",
             "https://github.com/SonerCgu/deConfUSIon",
         ),
         (
             "ConfUSIus",
-            "Python package + napari GUI",
+            "General-purpose Python package and GUI for fUSI.",
             "Le Meur-Diebolt &amp; Cybis Pereira (2026)",
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
     ]
     _cards = "".join(
-        f'<div style="padding:.6rem .8rem; line-height:1.3; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{name}</strong><br>{what}<br><small><a href="{url}">{ref}</a></small></div>'
+        '<div style="padding:.6rem .85rem; line-height:1.35; border-radius:12px;'
+        f' background:#111720; border:{"2px solid #e94b5f" if name == "ConfUSIus" else "1px solid #2b3548"}">'
+        f"<strong>{name}</strong><br>{what}<br>"
+        f'<a href="{url}" style="color:#e94b5f; font-size:.8em">{ref}</a></div>'
         for name, what, ref, url in _tools
     )
     mo.md(f"""
-    # Exploring your recordings
+    # Software for fUSI analysis
 
     <span class="acquisition-cut topic-start" hidden></span>
 
-    **Load your recording, then look at it.** Several open tools can do this:
-
-    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin:.8rem 0">{_cards}</div>
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.7rem; margin:.6rem 0; font-size:.9em">{_cards}</div>
 
     We use **ConfUSIus** for the hands-on examples.
     """)
@@ -601,23 +613,45 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(cf, mo):
+def _(cf, code_block, mo):
     data_dir = cf.datasets.fetch_nunez_elizalde_2022()
     pwd = cf.load(
         data_dir
         / "sub-CR022/ses-20201007/fusi"
         / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
     )
-    mo.show_code(pwd, position="above")
+    mo.vstack(
+        [
+            mo.md("# Exploring your recordings"),
+            code_block("""
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022()
+    pwd = cf.load(
+        data_dir
+        / "sub-CR022/ses-20201007/fusi"
+        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
+    )
+    """),
+            pwd,
+        ]
+    )
     return data_dir, pwd
 
 
 @app.cell(hide_code=True)
-def _(mo, open_viewer, pwd):
+def _(code_block, mo, open_gui, pwd):
     mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
     carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
     plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
-    mo.show_code(mo.vstack([plots, open_viewer]), position="above")
+    mo.vstack(
+        [
+            code_block(
+                'mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()\n'
+                "carpet, _ = pwd.fusi.plot.carpet()"
+            ),
+            plots,
+            open_gui,
+        ]
+    )
     return
 
 
@@ -642,11 +676,11 @@ def _(data_dir, mo, pwd):
     widget._accordion_panels["Signals"].show_plot()
     napari.run()
     """
-    open_viewer = mo.ui.button(
-        label="Open in the ConfUSIus viewer",
+    open_gui = mo.ui.button(
+        label="Open in the ConfUSIus GUI",
         on_click=lambda _: subprocess.Popen([sys.executable, "-c", viewer_script]),
     )
-    return (open_viewer,)
+    return (open_gui,)
 
 
 @app.cell(hide_code=True)
@@ -1278,7 +1312,7 @@ def _(IQ_MAPS_PATH, cf, mo):
 
 
 @app.cell(hide_code=True)
-def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
+def _(code_block, fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
     _bmode = iq_measure.value == "B-mode"
     _map = iq_maps.sel(measure=iq_measure.value, cutoff=svd_cutoff.value)
     match iq_measure.value:
@@ -1319,15 +1353,9 @@ def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
         [
             # Within the preprocessing section: cut to the next slide, no slide animation.
             mo.Html('<span class="acquisition-cut" hidden></span>'),
-            mo.Html(
-                '<div class="fit-code">'
-                + mo.md(f"""
-        ```python
-        iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 9000))
-        {_call}
-        ```
-        """).text
-                + "</div>"
+            code_block(
+                "iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 9000))\n"
+                + _call
             ),
             # The map is capped by its column width and the slide height, keeping its
             # aspect ratio.
@@ -1475,6 +1503,7 @@ def _(cf, data_url, figures, mo, np, pwd, warnings):
 def _(
     band_cutoffs,
     band_filter,
+    code_block,
     fig_data_url,
     figures,
     filter_anatomy,
@@ -1492,17 +1521,7 @@ def _(
     _args = "".join(
         f", {key}={value:g}" for key, value in band_cutoffs(_low, _high).items()
     )
-    _code = mo.Html(
-        '<div class="fit-code">'
-        + mo.md(f"""
-        ```python
-        filtered = cf.signal.filter_butterworth(
-            pwd{_args}
-        )
-        ```
-        """).text
-        + "</div>"
-    )
+    _code = code_block(f"filtered = cf.signal.filter_butterworth(\n    pwd{_args}\n)")
 
     if _low >= _high:
         _result = mo.callout(
@@ -1666,6 +1685,7 @@ def _(allen_labels, mo):
 def _(
     brain_mask,
     cf,
+    code_block,
     confound_components,
     confound_method,
     fig_data_url,
@@ -1700,12 +1720,7 @@ def _(
     else:
         _clean = cf.signal.regress_confounds(pwd_uniform, _confounds)
         _call += "clean = cf.signal.regress_confounds(pwd, confounds)"
-        _code = mo.Html(
-            '<div class="fit-code">'
-            # Not an indented f-string: mo.md would dedent it unevenly around _call.
-            + mo.md("```python\n" + _call + "\n```").text
-            + "</div>"
-        )
+        _code = code_block(_call)
 
     # Fixed axes, so the figure does not move between methods.
     _fig = plt.figure(figsize=(11, 4.4))
@@ -1857,8 +1872,14 @@ def _(Path, cf, data_url, io, mo, np, plt):
     ).compute()
     moving_rdvars = cf.qc.compute_dvars(moving_pwd)
     scrub_thresholds = np.round(np.arange(1.2, 3.41, 0.1), 1).tolist()
+    # Debounced: each figure is about 1.4 MB, too much to send for every value passed
+    # while dragging.
     scrub_threshold = mo.ui.slider(
-        steps=scrub_thresholds, value=2.0, show_value=True, label="rDVARS threshold"
+        steps=scrub_thresholds,
+        value=2.0,
+        show_value=True,
+        debounce=True,
+        label="rDVARS threshold",
     )
 
     def scrub_keep(threshold):
@@ -1919,9 +1940,10 @@ def _(Path, cf, data_url, io, mo, np, plt):
                 loc="left",
             )
             _buffer = io.BytesIO()
-            # 280 dpi: sharp at full slide width on high-DPI screens.
-            _fig.savefig(_buffer, format="png", dpi=280)
-            scrub_figures[_threshold] = data_url(_buffer.getvalue())
+            # 280 dpi: sharp at full slide width on high-DPI screens. Lossless WebP: the
+            # same pixels as a PNG, at half the size, so the slider responds faster.
+            _fig.savefig(_buffer, format="webp", dpi=280, pil_kwargs={"lossless": True})
+            scrub_figures[_threshold] = data_url(_buffer.getvalue(), "webp")
             for _mark in _marks:
                 _mark.remove()
         plt.close(_fig)
@@ -1929,17 +1951,11 @@ def _(Path, cf, data_url, io, mo, np, plt):
 
 
 @app.cell(hide_code=True)
-def _(mo, scrub_figures, scrub_threshold):
-    _code = mo.Html(
-        '<div class="fit-code">'
-        + mo.md(
-            "```python\n"
-            "rdvars = cf.qc.compute_dvars(pwd)\n"
-            f"keep = rdvars <= {scrub_threshold.value:g}\n"
-            "scrubbed = cf.signal.censor_samples(pwd, keep)\n"
-            "```"
-        ).text
-        + "</div>"
+def _(code_block, mo, scrub_figures, scrub_threshold):
+    _code = code_block(
+        "rdvars = cf.qc.compute_dvars(pwd)\n"
+        f"keep = rdvars <= {scrub_threshold.value:g}\n"
+        "scrubbed = cf.signal.censor_samples(pwd, keep)"
     )
     mo.vstack(
         [
@@ -1957,11 +1973,16 @@ def _(mo, scrub_figures, scrub_threshold):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _(code_block, mo):
     _card = (
         "flex:1; min-width:0; display:grid; gap:.3rem; padding:.8rem;"
         " border:2px solid {border}; border-radius:12px; background:#111720;"
         " text-align:center"
+    )
+    _clean = code_block(
+        "clean = cf.signal.clean(\n"
+        "    pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep\n"
+        ")"
     )
     mo.md(f"""
     # Preprocessing in ConfUSIus
@@ -1980,11 +2001,7 @@ def _(mo):
       </div>
     </div>
 
-    ```python
-    clean = cf.signal.clean(
-        pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep
-    )
-    ```
+    {_clean}
     """)
     return
 
@@ -2046,6 +2063,7 @@ def _():
         FIXED,
         MOVING,
         captioned,
+        code_block,
         data_url,
         fig_data_url,
         fig_png,
@@ -2077,6 +2095,7 @@ def _():
         Path,
         captioned,
         cf,
+        code_block,
         data_url,
         eiffel,
         fig_data_url,
