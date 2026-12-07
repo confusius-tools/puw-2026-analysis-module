@@ -179,7 +179,10 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # What makes a fUSI system?
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Data acquisition</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">What makes a fUSI system?</div>
+    </div>
     """)
 
 
@@ -376,7 +379,10 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Neuronavigation
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Data acquisition</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Neuronavigation</div>
+    </div>
     """)
 
 
@@ -462,7 +468,10 @@ def _(Path, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Multimodal recordings
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Data acquisition</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Multimodal recordings</div>
+    </div>
     """)
 
 
@@ -532,67 +541,106 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Open-source fUSI analysis software</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     _tools = [
         (
             "OfUSA",
-            "MATLAB GUI toolbox",
+            "MATLAB GUI for power Doppler processing and analysis.",
             "Huang et al. (2025)",
             "https://doi.org/10.1101/2025.09.16.676515",
         ),
         (
             "PyfUS",
-            "Python package",
+            "Python package for task-based analysis and voxelwise clustering.",
             "Lambert et al. (2025)",
             "https://doi.org/10.1016/j.neucom.2025.130899",
         ),
         (
             "deConfUSIon",
-            "MATLAB GUI toolbox",
-            "GitHub · talk at PUW",
+            "MATLAB GUI for power Doppler processing and analysis.",
+            "GitHub · Talk at PUW",
             "https://github.com/SonerCgu/deConfUSIon",
         ),
         (
             "ConfUSIus",
-            "Python package + napari GUI",
+            "General-purpose Python package and GUI for fUSI.",
             "Le Meur-Diebolt &amp; Cybis Pereira (2026)",
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
     ]
     _cards = "".join(
-        f'<div style="padding:.6rem .8rem; line-height:1.3; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{name}</strong><br>{what}<br><small><a href="{url}">{ref}</a></small></div>'
+        '<div style="padding:.6rem .85rem; line-height:1.35; border-radius:12px;'
+        f' background:#111720; border:{"2px solid #e94b5f" if name == "ConfUSIus" else "1px solid #2b3548"}">'
+        f"<strong>{name}</strong><br>{what}<br>"
+        f'<a href="{url}" style="color:#e94b5f; font-size:.8em">{ref}</a></div>'
         for name, what, ref, url in _tools
     )
     mo.md(f"""
-    # Exploring your recordings
+    # Software for fUSI analysis
 
     <span class="acquisition-cut topic-start" hidden></span>
 
-    **Load your recording, then look at it.** Several open tools can do this:
-
-    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin:.8rem 0">{_cards}</div>
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.7rem; margin:.6rem 0; font-size:.9em">{_cards}</div>
 
     We use **ConfUSIus** for the hands-on examples.
     """)
 
 
 @app.cell(hide_code=True)
-def _(cf, mo):
-    data_dir = cf.datasets.fetch_nunez_elizalde_2022()
+def _(cf, code_block, mo):
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
     pwd = cf.load(
         data_dir
         / "sub-CR022/ses-20201007/fusi"
         / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
     )
-    mo.show_code(pwd, position="above")
+    mo.vstack(
+        [
+            mo.md("# Exploring your recordings"),
+            code_block("""
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
+    pwd = cf.load(
+        data_dir
+        / "sub-CR022/ses-20201007/fusi"
+        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
+    )
+    """),
+            pwd,
+        ]
+    )
     return data_dir, pwd
 
 
 @app.cell(hide_code=True)
-def _(mo, open_viewer, pwd):
+def _(code_block, mo, open_gui, pwd):
     mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
     carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
     plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
-    mo.show_code(mo.vstack([plots, open_viewer]), position="above")
+    mo.vstack(
+        [
+            code_block(
+                'mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()\n'
+                "carpet, _ = pwd.fusi.plot.carpet()"
+            ),
+            plots,
+            open_gui,
+        ]
+    )
+    return
 
 
 @app.cell(hide_code=True)
@@ -616,11 +664,11 @@ def _(data_dir, mo, pwd):
     widget._accordion_panels["Signals"].show_plot()
     napari.run()
     """
-    open_viewer = mo.ui.button(
-        label="Open in the ConfUSIus viewer",
+    open_gui = mo.ui.button(
+        label="Open in the ConfUSIus GUI",
         on_click=lambda _: subprocess.Popen([sys.executable, "-c", viewer_script]),
     )
-    return (open_viewer,)
+    return (open_gui,)
 
 
 @app.cell(hide_code=True)
@@ -1876,7 +1924,7 @@ def _(IQ_MAPS_PATH, cf, mo):
 
 
 @app.cell(hide_code=True)
-def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
+def _(code_block, fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
     _bmode = iq_measure.value == "B-mode"
     _map = iq_maps.sel(measure=iq_measure.value, cutoff=svd_cutoff.value)
     match iq_measure.value:
@@ -1917,15 +1965,9 @@ def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
         [
             # Within the preprocessing section: cut to the next slide, no slide animation.
             mo.Html('<span class="acquisition-cut" hidden></span>'),
-            mo.Html(
-                '<div class="fit-code">'
-                + mo.md(f"""
-        ```python
-        iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 9000))
-        {_call}
-        ```
-        """).text
-                + "</div>"
+            code_block(
+                "iq = cf.datasets.fetch_sample_beamformed_iq().isel(time=slice(0, 9000))\n"
+                + _call
             ),
             # The map is capped by its column width and the slide height, keeping its
             # aspect ratio.
@@ -2071,6 +2113,7 @@ def _(cf, data_url, figures, mo, np, pwd, warnings):
 def _(
     band_cutoffs,
     band_filter,
+    code_block,
     fig_data_url,
     figures,
     filter_anatomy,
@@ -2088,17 +2131,7 @@ def _(
     _args = "".join(
         f", {key}={value:g}" for key, value in band_cutoffs(_low, _high).items()
     )
-    _code = mo.Html(
-        '<div class="fit-code">'
-        + mo.md(f"""
-        ```python
-        filtered = cf.signal.filter_butterworth(
-            pwd{_args}
-        )
-        ```
-        """).text
-        + "</div>"
-    )
+    _code = code_block(f"filtered = cf.signal.filter_butterworth(\n    pwd{_args}\n)")
 
     if _low >= _high:
         _result = mo.callout(
@@ -2260,6 +2293,7 @@ def _(allen_labels, mo):
 def _(
     brain_mask,
     cf,
+    code_block,
     confound_components,
     confound_method,
     fig_data_url,
@@ -2294,12 +2328,7 @@ def _(
     else:
         _clean = cf.signal.regress_confounds(pwd_uniform, _confounds)
         _call += "clean = cf.signal.regress_confounds(pwd, confounds)"
-        _code = mo.Html(
-            '<div class="fit-code">'
-            # Not an indented f-string: mo.md would dedent it unevenly around _call.
-            + mo.md("```python\n" + _call + "\n```").text
-            + "</div>"
-        )
+        _code = code_block(_call)
 
     # Fixed axes, so the figure does not move between methods.
     _fig = plt.figure(figsize=(11, 4.4))
@@ -2449,8 +2478,14 @@ def _(Path, cf, data_url, io, mo, np, plt):
     ).compute()
     moving_rdvars = cf.qc.compute_dvars(moving_pwd)
     scrub_thresholds = np.round(np.arange(1.2, 3.41, 0.1), 1).tolist()
+    # Debounced: each figure is about 1.4 MB, too much to send for every value passed
+    # while dragging.
     scrub_threshold = mo.ui.slider(
-        steps=scrub_thresholds, value=2.0, show_value=True, label="rDVARS threshold"
+        steps=scrub_thresholds,
+        value=2.0,
+        show_value=True,
+        debounce=True,
+        label="rDVARS threshold",
     )
 
     def scrub_keep(threshold):
@@ -2511,9 +2546,10 @@ def _(Path, cf, data_url, io, mo, np, plt):
                 loc="left",
             )
             _buffer = io.BytesIO()
-            # 280 dpi: sharp at full slide width on high-DPI screens.
-            _fig.savefig(_buffer, format="png", dpi=280)
-            scrub_figures[_threshold] = data_url(_buffer.getvalue())
+            # 280 dpi: sharp at full slide width on high-DPI screens. Lossless WebP: the
+            # same pixels as a PNG, at half the size, so the slider responds faster.
+            _fig.savefig(_buffer, format="webp", dpi=280, pil_kwargs={"lossless": True})
+            scrub_figures[_threshold] = data_url(_buffer.getvalue(), "webp")
             for _mark in _marks:
                 _mark.remove()
         plt.close(_fig)
@@ -2521,17 +2557,11 @@ def _(Path, cf, data_url, io, mo, np, plt):
 
 
 @app.cell(hide_code=True)
-def _(mo, scrub_figures, scrub_threshold):
-    _code = mo.Html(
-        '<div class="fit-code">'
-        + mo.md(
-            "```python\n"
-            "rdvars = cf.qc.compute_dvars(pwd)\n"
-            f"keep = rdvars <= {scrub_threshold.value:g}\n"
-            "scrubbed = cf.signal.censor_samples(pwd, keep)\n"
-            "```"
-        ).text
-        + "</div>"
+def _(code_block, mo, scrub_figures, scrub_threshold):
+    _code = code_block(
+        "rdvars = cf.qc.compute_dvars(pwd)\n"
+        f"keep = rdvars <= {scrub_threshold.value:g}\n"
+        "scrubbed = cf.signal.censor_samples(pwd, keep)"
     )
     mo.vstack(
         [
@@ -2548,11 +2578,16 @@ def _(mo, scrub_figures, scrub_threshold):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _(code_block, mo):
     _card = (
         "flex:1; min-width:0; display:grid; gap:.3rem; padding:.8rem;"
         " border:2px solid {border}; border-radius:12px; background:#111720;"
         " text-align:center"
+    )
+    _clean = code_block(
+        "clean = cf.signal.clean(\n"
+        "    pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep\n"
+        ")"
     )
     mo.md(f"""
     # Preprocessing in ConfUSIus
@@ -2571,11 +2606,7 @@ def _(mo):
       </div>
     </div>
 
-    ```python
-    clean = cf.signal.clean(
-        pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep
-    )
-    ```
+    {_clean}
     """)
 
 
@@ -2592,6 +2623,420 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
     </div>
     """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Task-evoked activity</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(FirstLevelModel, human_glm, mo):
+    # Rabut et al. (2024), Fig. 4D: preprocessing takes about 15 s, so it is cached.
+    human_pwd, human_task = human_glm.load_recording()
+    human_scaled = mo.persistent_cache(human_glm.preprocess)(human_pwd, human_task)
+    human_events = human_glm.task_events(human_task)
+    human_model = FirstLevelModel(
+        hrf_model=human_glm.HUMAN_FUSI_HRF,
+        noise_model="ols",
+        drift_model="cosine",
+        low_cutoff=0.002,
+    )
+    human_model.fit(human_scaled, events=human_events)
+    human_z = human_model.compute_contrast("task")
+    human_mean_db = human_pwd.mean("time").fusi.scale.db()
+    human_top = mo.ui.slider(
+        1, 20, value=5, show_value=True, debounce=True, label="Top % of voxels"
+    )
+
+    def shade_task(ax):
+        """Shade the task blocks on a time axis."""
+        for _event in human_events.itertuples():
+            ax.axvspan(
+                _event.onset,
+                _event.onset + _event.duration,
+                color="#3ad9a4",
+                alpha=0.15,
+            )
+
+    return (
+        human_mean_db,
+        human_model,
+        human_scaled,
+        human_top,
+        human_z,
+        shade_task,
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, human_mean_db, mo):
+    _code = code_block("""
+    with h5py.File("S2R1.mat") as mat:
+        doppler, timestamps = mat["dop"][()], mat["timestamps"][0]
+        wavelength = mat["UF/Lambda"][0, 0]
+    pwd = cf.create_voxeldata(
+        doppler, dims=("time", "i", "j"), time=timestamps,
+        spacing=(1.0, wavelength, 0.3),
+    )
+    """)
+    _plot = human_mean_db.fusi.plot.volume(
+        cbar_label="Power Doppler (dB)", bg_color="none", fg_color="#c9d1d9"
+    )
+    mo.vstack(
+        [
+            mo.md("# A human task GLM"),
+            mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
+            _code,
+            # The image is wide: below the code, it can be much larger than beside it.
+            mo.image(
+                fig_data_url(_plot.figure, dpi=280), style={"height": "40cqh"}
+            ).center(),
+            mo.md(
+                "<span style='font-size: 0.8em'>Data: [Rabut *et al.*, 2024]"
+                "(https://doi.org/10.1126/scitranslmed.adj3143)</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, human_scaled, mo, plt, shade_task):
+    _code = code_block("""
+    registered = pwd.fusi.register.volumewise(learning_rate=1.0)
+    smoothed = cf.spatial.smooth_volume(registered, fwhm=0.471)
+    filtered = smoothed.rolling(time=6, min_periods=1).mean()
+    scaled = 100 * filtered / filtered.where(task == 0).mean("time")
+    """)
+    _fig, _ax = plt.subplots(figsize=(10, 3.4))
+    _ax.set_facecolor("none")
+    shade_task(_ax)
+    _ax.plot(human_scaled.time, human_scaled.mean(("k", "j", "i")), color="#9fb7bc")
+    _ax.set(xlabel="Time (s)", ylabel="Whole plane (% of rest)")
+    _ax.spines[["top", "right"]].set_visible(False)
+    _fig.tight_layout()
+    mo.vstack(
+        [
+            mo.md("# Preprocessing"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.image(
+                fig_data_url(_fig, dpi=280),
+                style={"max-width": "100%", "max-height": "48cqh"},
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, code_block, fig_data_url, human_model, mo, plt, row):
+    _code = code_block("""
+    model = FirstLevelModel(
+        hrf_model=human_fusi_hrf,
+        noise_model="ols",
+        drift_model="cosine",
+        low_cutoff=0.002,
+    )
+    model.fit(scaled, events=events)
+    """)
+    _notes = mo.md(
+        "- `human_fusi_hrf`: the single-gamma HRF of the paper.\n"
+        "- `events`: onset and duration of each task block."
+    )
+    _fig, _ax = plt.subplots(figsize=(4, 5))
+    cf.plotting.plot_design_matrix(
+        human_model.design_matrices_[0], bg_color="none", fg_color="#c9d1d9", ax=_ax
+    )
+    _fig.tight_layout()
+    mo.vstack(
+        [
+            mo.md("# Design matrix"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            # row keeps each item at its own width: in mo.hstack, the code would leave
+            # the figure a narrow column.
+            row(
+                [
+                    mo.vstack([_code, _notes]),
+                    mo.image(fig_data_url(_fig, dpi=280), style={"height": "55cqh"}),
+                ],
+                gap=2,
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    code_block,
+    fig_data_url,
+    human_mean_db,
+    human_scaled,
+    human_top,
+    human_z,
+    mo,
+    plt,
+    shade_task,
+):
+    _threshold = float(human_z.quantile(1 - human_top.value / 100))
+    _active = human_z > _threshold
+    _code = code_block(f"""
+    z_map = model.compute_contrast("task")
+    z_map.fusi.plot.stat_map(
+        bg_volume=mean_db, threshold=z_map.quantile({1 - human_top.value / 100:.2f})
+    )
+    """)
+    _map = human_z.fusi.plot.stat_map(
+        bg_volume=human_mean_db,
+        threshold=_threshold,
+        cbar_label="Task z-score",
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _fig, _ax = plt.subplots(figsize=(6, 3.6))
+    _ax.set_facecolor("none")
+    shade_task(_ax)
+    _ax.plot(
+        human_scaled.time,
+        human_scaled.mean(("k", "j", "i")),
+        color="#9fb7bc",
+        label="Whole plane",
+    )
+    _ax.plot(
+        human_scaled.time,
+        human_scaled.where(_active).mean(("k", "j", "i")),
+        color="#e94b5f",
+        label="Active voxels",
+    )
+    _ax.set(xlabel="Time (s)", ylabel="% of rest")
+    _ax.spines[["top", "right"]].set_visible(False)
+    _ax.legend(frameon=False, loc="upper left")
+    _fig.tight_layout()
+    _size = {"max-height": "45cqh", "max-width": "100%"}
+    mo.vstack(
+        [
+            mo.md("# Activation map"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            human_top,
+            mo.hstack(
+                [
+                    mo.image(fig_data_url(_map.figure, dpi=280), style=_size),
+                    mo.image(fig_data_url(_fig, dpi=280), style=_size),
+                ],
+                widths=(1, 1),
+                align="center",
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Functional connectivity</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, np, rest_fc):
+    # Pepe, Mariani et al. (2026), preprocessed with ConfUSIus, all planes together.
+    if not rest_fc.REST_FC_PATH.exists():
+        raise FileNotFoundError(
+            f"{rest_fc.REST_FC_PATH} is missing: run `just rest-fc` first."
+        )
+    _group = np.load(rest_fc.REST_FC_PATH)
+    fc_matrix = rest_fc.fisher_mean(_group["matrices"])
+    fc_maps = _group["maps"]
+    fc_labels, fc_regions, fc_template, _ = rest_fc.load_atlas()
+    fc_seed_labels = rest_fc.seed_labels(fc_labels, fc_regions)
+    fc_seed = mo.ui.dropdown(list(rest_fc.SEEDS), value="Thalamus", label="Seed")
+    return (
+        fc_labels,
+        fc_maps,
+        fc_matrix,
+        fc_regions,
+        fc_seed,
+        fc_seed_labels,
+        fc_template,
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fc_labels, fc_template, fig_data_url, mo, plt):
+    _code = code_block("""
+    mice = ["cp230328a", "cp230328b", ...]  # The 42 that passed quality control.
+    root = cf.datasets.fetch_pepe_mariani_2026(
+        datasets=["registered", "Params"], subjects=mice
+    )
+    pwd = cf.load(
+        root / "derivatives/registered/sub-cp230328a/.../..._chunk-{chunk}_..._pwd.nii.gz"
+    )
+    labels = cf.load(root / "derivatives/Params/.../..._parcellation.nii.gz")
+    """)
+    _fig, _axes = plt.subplots(1, 4, figsize=(12, 2.6), layout="constrained")
+    _plot = fc_template.fusi.plot.volume(
+        cmap="gray",
+        yincrease=True,
+        show_axes=False,
+        show_colorbar=False,
+        figure=_fig,
+        axes=_axes,
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _plot.add_contours(fc_labels, linewidths=0.6)
+    mo.vstack(
+        [
+            mo.md("# Resting-state data"),
+            mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
+            _code,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+            mo.md(
+                "<span style='font-size: 0.8em'>42 sedated mice, 4 planes registered to"
+                " the Allen atlas. Data: [Pepe, Mariani *et al.*, 2026]"
+                "(https://doi.org/10.64898/2026.02.05.704055)</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(code_block, mo):
+    _code = code_block("""
+    confounds = cf.signal.compute_compcor_confounds(
+        pwd, noise_mask=white_matter_and_csf, n_components=5
+    )
+    pwd = cf.signal.clean(
+        pwd, confounds=confounds, low_cutoff=0.01, high_cutoff=0.1
+    )
+    pwd = cf.spatial.smooth_volume(pwd, fwhm={"j": 0.3, "i": 0.3})
+    pwd = cf.multipose.correct_slice_timings(pwd)
+    """)
+    mo.vstack(
+        [
+            mo.md("# Preprocessing"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.md(
+                "<span style='font-size: 0.8em'>All 4 planes at once, for each mouse."
+                "</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    code_block,
+    fc_labels,
+    fc_maps,
+    fc_regions,
+    fc_seed,
+    fc_seed_labels,
+    fc_template,
+    fig_data_url,
+    mo,
+    np,
+    plt,
+    rest_fc,
+):
+    _n = list(rest_fc.SEEDS).index(fc_seed.value) + 1
+    _acronyms = rest_fc.SEEDS[fc_seed.value]
+    _ids = [
+        int(i)
+        for i in fc_regions.index[
+            fc_regions.acro.isin(_acronyms) & (fc_regions.side == "Right")
+        ]
+    ]
+    _plane = int(np.flatnonzero((fc_seed_labels == _n).any(("j", "i")))[0])
+    _code = code_block(f"""
+    seed = labels.isin({_ids}) & (labels.k == {_plane})  # {" + ".join(_acronyms)}
+    mapper = cf.connectivity.SeedBasedMaps(seed_masks=seed)
+    maps = [mapper.fit(pwd).maps_ for pwd in mice]
+    group = np.tanh(np.mean(np.arctanh(maps), axis=0))
+    group.fusi.plot.stat_map(bg_volume=template, threshold=0.1)
+    """)
+    _fig, _axes = plt.subplots(1, 4, figsize=(12, 2.6), layout="constrained")
+    _plot = fc_labels.copy(data=fc_maps[_n - 1]).fusi.plot.stat_map(
+        bg_volume=fc_template,
+        threshold=0.1,
+        vmax=0.4,
+        yincrease=True,
+        show_axes=False,
+        cbar_label="Pearson r",
+        figure=_fig,
+        axes=_axes,
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _plot.add_contours(
+        (fc_seed_labels == _n).astype(int), colors="#3ad9a4", linewidths=1
+    )
+    mo.vstack(
+        [
+            mo.md("# Seed-based maps"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            fc_seed,
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, code_block, fc_matrix, fc_regions, fig_data_url, mo, np, row):
+    _code = code_block("""
+    signals = [pwd.vd.extract_with_labels(labels) for pwd in mice]
+    by_network = regions.sort_values("Network")
+    signals = [s.sel(region=by_network.index) for s in signals]
+    fc = cf.connectivity.ConnectivityMatrix()
+    matrices = fc.fit_transform(signals)
+    group = np.tanh(np.mean(np.arctanh(matrices), axis=0))
+    cf.plotting.plot_matrix(
+        group, groups=by_network["Network"]
+    )
+    """)
+    _order = np.argsort(fc_regions["Network"].to_numpy(), kind="stable")
+    _fig, _ax = cf.plotting.plot_matrix(
+        fc_matrix[np.ix_(_order, _order)],
+        groups=list(fc_regions["Network"].iloc[_order]),
+        vmax=0.4,
+        cbar_label="Pearson r",
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    mo.vstack(
+        [
+            mo.md("# Correlation matrix"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            # row keeps the matrix at its own size: hstack would squash it to half the slide.
+            row(
+                [
+                    _code,
+                    mo.image(fig_data_url(_fig, dpi=280), style={"height": "60cqh"}),
+                ],
+                gap=2,
+            ),
+        ]
+    )
+    return
 
 
 @app.cell(hide_code=True)
@@ -2627,14 +3072,16 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     import xarray as xr
+    from confusius.glm import FirstLevelModel
 
-    from puw_2026_analysis_module import eiffel, figures
+    from puw_2026_analysis_module import eiffel, figures, human_glm, rest_fc
     from puw_2026_analysis_module.iq_maps import IQ_MAPS_PATH
     from puw_2026_analysis_module.presentation import (
         CARD,
         FIXED,
         MOVING,
         captioned,
+        code_block,
         data_url,
         fig_data_url,
         fig_png,
@@ -2670,11 +3117,13 @@ def _():
     return (
         CARD,
         FIXED,
+        FirstLevelModel,
         IQ_MAPS_PATH,
         MOVING,
         Path,
         captioned,
         cf,
+        code_block,
         data_url,
         eiffel,
         fig_data_url,
@@ -2682,6 +3131,7 @@ def _():
         figures,
         file_listing,
         fragment,
+        human_glm,
         intro_figure,
         intro_topic,
         io,
@@ -2689,6 +3139,7 @@ def _():
         np,
         plt,
         quote,
+        rest_fc,
         row,
         swap_stops,
         warnings,

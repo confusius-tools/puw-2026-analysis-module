@@ -13,7 +13,8 @@ Marimo slide deck for the PUW 2026 "Analysis & open-source tools" module. See
 - `layouts/slides.slides.json` — marimo slide-type/speaker-note settings, must
   stay in Git.
 - `assets/` — figures, with sources recorded in `assets/SOURCES.md`.
-- `data/` — local only, not bundled; only add data you have permission to
+- `data/` — local only, not bundled; `just prepare` precomputes what the
+  slides load from it; only add data you have permission to
   share.
 
 ## Working with the deck

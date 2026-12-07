@@ -45,8 +45,9 @@
       {
         "speakerNotes": "Here's four proposed routes to start with "
       },
+      {},
       {
-        "speakerNotes": "Once data is acquired: load it and look at it. Several open tools can do this:\n- OfUSA (Huang et al., 2025, bioRxiv preprint): open-source framework for preprocessing, statistics and visualization; OpenfUS initiative, Urban lab.\n- PyfUS (Lambert et al., 2025, Neurocomputing): Python package for registration, signal processing and visualization; also OpenfUS.\n- deConfUSIon (Soner Cagun): MATLAB GUI toolbox; no paper yet, presented at PUW.\n- ConfUSIus (Le Meur-Diebolt & Cybis Pereira, 2026, preprint): Python package with a napari GUI; used for all hands-on examples."
+        "speakerNotes": "Several software packages are available for fUSI analysis, with different scopes and purposes:\nOfUSA provides a MATLAB graphical interface for power Doppler preprocessing and functional analysis. PyfUS focuses on downstream analysis, particularly voxelwise clustering. deConfUSIon will also be presented during this workshop.\n\nConfUSIus takes a broader approach, providing a modular, scalable Python library and graphical interface covering the workflow from beamformed ultrasound signals to statistical analysis. We will use it throughout the hands-on examples."
       },
       {
         "speakerNotes": "Data: Nunez-Elizalde et al. (2022), awake mice, in fUSI-BIDS format, from the ConfUSIus dataset collection.\n- One session: subject CR022, spontaneous activity, slice 2.\n- fetch downloads the whole dataset once (~7 GB), then reuses the local copy.\n\ncf.load returns an xarray DataArray:\n- Dimensions: time and voxel indices (k, j, i).\n- Coordinates: z, y, x in mm; time in s.\n- Metadata (attributes): Verasonics Vantage 128 + AUTC, Vermon L22 probe, plane-wave angles, clutter filters.\n- The recording carries its own geometry and timing: the metadata from the previous slides."
@@ -84,6 +85,18 @@
       {
         "type": "slide"
       },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},

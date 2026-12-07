@@ -106,6 +106,18 @@ def data_url(picture, kind="png"):
     return f"data:image/{kind};base64," + base64.b64encode(picture).decode()
 
 
+def code_block(code):
+    """Show Python code as a code block sized to the slide width.
+
+    Slides use it in place of `mo.show_code`, which shows the whole cell, including
+    the code that lays out the slide. The `fit-code` class of the theme sizes the
+    code to the slide, so a line never overflows.
+    """
+    # Not an indented f-string: mo.md would dedent it unevenly around code's lines.
+    block = mo.md("```python\n" + code.strip() + "\n```")
+    return mo.Html(f'<div class="fit-code">{block.text}</div>')
+
+
 def affine_latex(affine, previous=None):
     """Write an affine as a LaTeX matrix.
 
