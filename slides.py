@@ -2026,6 +2026,221 @@ def _(mo):
 def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Task-evoked activity</div>
+    </div>
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(FirstLevelModel, human_glm, mo):
+    # Rabut et al. (2024), Fig. 4D: preprocessing takes about 15 s, so it is cached.
+    human_pwd, human_task = human_glm.load_recording()
+    human_scaled = mo.persistent_cache(human_glm.preprocess)(human_pwd, human_task)
+    human_events = human_glm.task_events(human_task)
+    human_model = FirstLevelModel(
+        hrf_model=human_glm.HUMAN_FUSI_HRF,
+        noise_model="ols",
+        drift_model="cosine",
+        low_cutoff=0.002,
+    )
+    human_model.fit(human_scaled, events=human_events)
+    human_z = human_model.compute_contrast("task")
+    human_mean_db = human_pwd.mean("time").fusi.scale.db()
+    human_top = mo.ui.slider(
+        1, 20, value=5, show_value=True, debounce=True, label="Top % of voxels"
+    )
+
+    def shade_task(ax):
+        """Shade the task blocks on a time axis."""
+        for _event in human_events.itertuples():
+            ax.axvspan(
+                _event.onset,
+                _event.onset + _event.duration,
+                color="#3ad9a4",
+                alpha=0.15,
+            )
+
+    return (
+        human_mean_db,
+        human_model,
+        human_scaled,
+        human_top,
+        human_z,
+        shade_task,
+    )
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, human_mean_db, mo):
+    _code = code_block("""
+    with h5py.File("S2R1.mat") as mat:
+        doppler, timestamps = mat["dop"][()], mat["timestamps"][0]
+        wavelength = mat["UF/Lambda"][0, 0]
+    pwd = cf.create_voxeldata(
+        doppler, dims=("time", "i", "j"), time=timestamps,
+        spacing=(1.0, wavelength, 0.3),
+    )
+    """)
+    _plot = human_mean_db.fusi.plot.volume(
+        cbar_label="Power Doppler (dB)", bg_color="none", fg_color="#c9d1d9"
+    )
+    mo.vstack(
+        [
+            mo.md("# A human task GLM"),
+            mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
+            _code,
+            # The image is wide: below the code, it can be much larger than beside it.
+            mo.image(
+                fig_data_url(_plot.figure, dpi=280), style={"height": "40cqh"}
+            ).center(),
+            mo.md(
+                "<span style='font-size: 0.8em'>Data: [Rabut *et al.*, 2024]"
+                "(https://doi.org/10.1126/scitranslmed.adj3143)</span>"
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(code_block, fig_data_url, human_scaled, mo, plt, shade_task):
+    _code = code_block("""
+    registered = pwd.fusi.register.volumewise(learning_rate=1.0)
+    smoothed = cf.spatial.smooth_volume(registered, fwhm=0.471)
+    filtered = smoothed.rolling(time=6, min_periods=1).mean()
+    scaled = 100 * filtered / filtered.where(task == 0).mean("time")
+    """)
+    _fig, _ax = plt.subplots(figsize=(10, 3.4))
+    _ax.set_facecolor("none")
+    shade_task(_ax)
+    _ax.plot(human_scaled.time, human_scaled.mean(("k", "j", "i")), color="#9fb7bc")
+    _ax.set(xlabel="Time (s)", ylabel="Whole plane (% of rest)")
+    _ax.spines[["top", "right"]].set_visible(False)
+    _fig.tight_layout()
+    mo.vstack(
+        [
+            mo.md("# Preprocessing"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            mo.image(
+                fig_data_url(_fig, dpi=280),
+                style={"max-width": "100%", "max-height": "48cqh"},
+            ).center(),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(cf, code_block, fig_data_url, human_model, mo, plt, row):
+    _code = code_block("""
+    model = FirstLevelModel(
+        hrf_model=human_fusi_hrf,
+        noise_model="ols",
+        drift_model="cosine",
+        low_cutoff=0.002,
+    )
+    model.fit(scaled, events=events)
+    """)
+    _notes = mo.md(
+        "- `human_fusi_hrf`: the single-gamma HRF of the paper.\n"
+        "- `events`: onset and duration of each task block."
+    )
+    _fig, _ax = plt.subplots(figsize=(4, 5))
+    cf.plotting.plot_design_matrix(
+        human_model.design_matrices_[0], bg_color="none", fg_color="#c9d1d9", ax=_ax
+    )
+    _fig.tight_layout()
+    mo.vstack(
+        [
+            mo.md("# Design matrix"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            # row keeps each item at its own width: in mo.hstack, the code would leave
+            # the figure a narrow column.
+            row(
+                [
+                    mo.vstack([_code, _notes]),
+                    mo.image(fig_data_url(_fig, dpi=280), style={"height": "55cqh"}),
+                ],
+                gap=2,
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    code_block,
+    fig_data_url,
+    human_mean_db,
+    human_scaled,
+    human_top,
+    human_z,
+    mo,
+    plt,
+    shade_task,
+):
+    _threshold = float(human_z.quantile(1 - human_top.value / 100))
+    _active = human_z > _threshold
+    _code = code_block(f"""
+    z_map = model.compute_contrast("task")
+    z_map.fusi.plot.stat_map(
+        bg_volume=mean_db, threshold=z_map.quantile({1 - human_top.value / 100:.2f})
+    )
+    """)
+    _map = human_z.fusi.plot.stat_map(
+        bg_volume=human_mean_db,
+        threshold=_threshold,
+        cbar_label="Task z-score",
+        bg_color="none",
+        fg_color="#c9d1d9",
+    )
+    _fig, _ax = plt.subplots(figsize=(6, 3.6))
+    _ax.set_facecolor("none")
+    shade_task(_ax)
+    _ax.plot(
+        human_scaled.time,
+        human_scaled.mean(("k", "j", "i")),
+        color="#9fb7bc",
+        label="Whole plane",
+    )
+    _ax.plot(
+        human_scaled.time,
+        human_scaled.where(_active).mean(("k", "j", "i")),
+        color="#e94b5f",
+        label="Active voxels",
+    )
+    _ax.set(xlabel="Time (s)", ylabel="% of rest")
+    _ax.spines[["top", "right"]].set_visible(False)
+    _ax.legend(frameon=False, loc="upper left")
+    _fig.tight_layout()
+    _size = {"max-height": "45cqh", "max-width": "100%"}
+    mo.vstack(
+        [
+            mo.md("# Activation map"),
+            mo.Html('<span class="acquisition-cut" hidden></span>'),
+            _code,
+            human_top,
+            mo.hstack(
+                [
+                    mo.image(fig_data_url(_map.figure, dpi=280), style=_size),
+                    mo.image(fig_data_url(_fig, dpi=280), style=_size),
+                ],
+                widths=(1, 1),
+                align="center",
+            ),
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
     </div>
@@ -2056,8 +2271,9 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     import xarray as xr
+    from confusius.glm import FirstLevelModel
 
-    from puw_2026_analysis_module import eiffel, figures
+    from puw_2026_analysis_module import eiffel, figures, human_glm
     from puw_2026_analysis_module.iq_maps import IQ_MAPS_PATH
     from puw_2026_analysis_module.presentation import (
         FIXED,
@@ -2090,6 +2306,7 @@ def _():
     xr.set_options(display_expand_data=False, display_expand_attrs=False)
     return (
         FIXED,
+        FirstLevelModel,
         IQ_MAPS_PATH,
         MOVING,
         Path,
@@ -2102,6 +2319,7 @@ def _():
         fig_png,
         figures,
         fragment,
+        human_glm,
         intro_figure,
         intro_topic,
         io,
