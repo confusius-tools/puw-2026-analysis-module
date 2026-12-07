@@ -1265,6 +1265,39 @@ def _(fig_png, mo, np, plt):
 
 
 @app.cell(hide_code=True)
+def _(cf, mo, plt):
+    with mo.persistent_cache("clutter_filters"):
+        # Same awake mouse as the Landemard et al. (2026) ref25 session, streamed from S3.
+        iq = cf.datasets.fetch_sample_beamformed_iq().sel(time=slice(1529, 1541))
+        windows = dict(clutter_window_width=300, doppler_window_width=150)
+        threshold = cf.iq.compute_svd_cumulative_energy_threshold(
+            iq, 30, window_width=300
+        ).compute()
+        pwd_by_filter = {
+            "High-pass": iq.fusi.iq.process_to_power_doppler(
+                filter_method="butterworth", low_cutoff=40, **windows
+            ),
+            "Static SVD": iq.fusi.iq.process_to_power_doppler(
+                filter_method="svd_indices", low_cutoff=30, **windows
+            ),
+            "Adaptive SVD": iq.fusi.iq.process_to_power_doppler(
+                filter_method="svd_cumulative_energy", high_cutoff=threshold, **windows
+            ),
+        }
+        pwd_by_filter = {name: pwd.compute() for name, pwd in pwd_by_filter.items()}
+
+    _fig, _ax = plt.subplots(figsize=(10, 3.4))
+    for _name, _pwd in pwd_by_filter.items():
+        _global = _pwd.mean(["k", "j", "i"])
+        (_global / _global.median()).plot(ax=_ax, label=_name, lw=2)
+    _ax.set(xlabel="Time (s)", ylabel="Global signal / median", title="")
+    _ax.legend(frameon=False)
+    _fig.tight_layout()
+    mo.show_code(_fig, position="above")
+    return
+
+
+@app.cell(hide_code=True)
 def _(fig_png, mo, np, plt):
     _rng = np.random.default_rng(7)
     _fs = 2.5
