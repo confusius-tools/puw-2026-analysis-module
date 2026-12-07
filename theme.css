@@ -230,3 +230,22 @@ body,
 .reveal .slides > section:has(.setup-table) table :is(th, td) {
   padding-inline: 1.8rem;
 }
+
+/* marimo buttons, styled like the slide cards. marimo copies this file into each UI
+   element's shadow root, so the rule reaches the button inside it. */
+[data-testid="marimo-plugin-button"] {
+  height: auto !important;
+  padding: 0.45rem 1.1rem !important;
+  border: 2px solid #e94b5f !important;
+  border-radius: 12px !important;
+  background: #111720 !important;
+  color: #f8f9fb !important;
+  box-shadow: none !important;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+}
+
+[data-testid="marimo-plugin-button"]:hover {
+  background: #e94b5f !important;
+}
