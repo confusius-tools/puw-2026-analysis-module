@@ -1660,7 +1660,6 @@ def _(
     pwd_uniform,
 ):
     _n = confound_components.value
-    _citation = ""
     match confound_method.value:
         case "None":
             _confounds, _voxels = None, None
@@ -1675,30 +1674,22 @@ def _(
             )
             _voxels = noise_mask
             _call = (
-                "# noise_mask: fiber tracts and ventricles.\n"
                 "confounds = cf.signal.compute_compcor_confounds(\n"
                 f"    pwd, noise_mask=noise_mask, n_components={_n}\n)\n"
             )
-            _citation = (
-                "[Behzadi et al., 2007](https://doi.org/10.1016/j.neuroimage.2007.04.042);"
-                " Le Meur-Diebolt, 2026"
-            )
     if _confounds is None:
         _clean = pwd_uniform
-        _call += "pwd.fusi.plot.carpet()"
+        # Nothing to regress: no code to show.
+        _code = mo.md("")
     else:
         _clean = cf.signal.regress_confounds(pwd_uniform, _confounds)
-        _call += (
-            "clean = cf.signal.regress_confounds(pwd, confounds)\n"
-            "clean.fusi.plot.carpet()"
+        _call += "clean = cf.signal.regress_confounds(pwd, confounds)"
+        _code = mo.Html(
+            '<div class="fit-code">'
+            # Not an indented f-string: mo.md would dedent it unevenly around _call.
+            + mo.md("```python\n" + _call + "\n```").text
+            + "</div>"
         )
-
-    _code = mo.Html(
-        '<div class="fit-code">'
-        # Not an indented f-string: mo.md would dedent it unevenly around _call's lines.
-        + mo.md("```python\n" + _call + "\n```").text
-        + "</div>"
-    )
 
     # Fixed axes, so the figure does not move between methods.
     _fig = plt.figure(figsize=(11, 4.4))
@@ -1770,7 +1761,6 @@ def _(
                 fig_data_url(_fig, dpi=280),
                 style={"max-width": "100%", "max-height": "55cqh"},
             ).center(),
-            mo.md(f"<small>{_citation}</small>").right(),
         ]
     )
     return
