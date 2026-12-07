@@ -28,7 +28,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 ## fUSI-BIDS QR codes
 
 - `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website, supplied for the workshop.
-- `qr-fusi-bids-discord.png`: QR code to the fUSI-BIDS channel on Discord (`https://discord.com/channels/1309093618325131274/1483031057824485406`), supplied for the workshop. It is a link to a channel, not an invitation: it opens only for members of the server.
+- `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`, supplied for the workshop.
 
 ## Orientation figure
 

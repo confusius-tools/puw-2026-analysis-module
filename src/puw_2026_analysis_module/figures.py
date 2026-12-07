@@ -530,50 +530,66 @@ def render_atlas_overlay():
 
 
 def render_space_definitions():
-    """Draw a line of ten voxels in three kinds of space (one PNG for each space).
+    """Draw three by three voxels in three kinds of space (one PNG for each space).
 
-    Each picture writes, in each voxel, its position in one space.
+    Each picture writes, in each voxel, its position in one space. The voxel in the
+    middle is red: its position changes from one space to the next.
     """
-    first = 2.0  # center of the first voxel, in voxel widths from the left
     step = 0.2  # size of a voxel, mm
 
-    def render(numbers, origin=None):
-        fig, ax = plt.subplots(figsize=(10.36, 1.75))
+    def render(position, origin=None):
+        # The origin of a space is beside the voxels: its picture is wider. All the
+        # pictures have one height and one scale, 1 inch for each voxel.
+        x, y, to_right, to_bottom = origin or (0, 0, 1, 1)
+        left, right = min(x - 0.45, -0.6), max(x + 0.45, 2.6)
+        fig, ax = plt.subplots(figsize=(right - left, 3.2))
         fig.subplots_adjust(0, 0, 1, 1)
-        for voxel, number in enumerate(numbers):
-            left = first + voxel - 0.5
-            ax.add_patch(Rectangle((left + 0.06, 0.06), 0.88, 0.88, fc=PANEL, ec="w"))
-            ax.text(first + voxel, 0.5, number, ha="center", va="center", size=17)
-        if origin:
-            # The origin of the space, with the direction of its axis.
-            x, y, direction = origin
-            ax.plot(x, y, "+", color=ACCENT, ms=20, mew=3)
-            ax.annotate(
-                "",
-                xy=(x + 0.75 * direction, y),
-                xytext=(x + 0.25 * direction, y),
-                arrowprops={"arrowstyle": "-|>", "color": ACCENT, "lw": 2},
+        for i, j in np.ndindex(3, 3):
+            middle = i == j == 1
+            ax.add_patch(
+                Rectangle(
+                    (i - 0.44, j - 0.44),
+                    0.88,
+                    0.88,
+                    fc="#d32f2f" if middle else PANEL,
+                    ec="w",
+                )
             )
-            ax.text(13.6, 0.5, "mm", ha="left", va="center", size=19)
-        # The same room above and below the voxels: an origin can go under them.
-        ax.set(xlim=(0, 14.8), ylim=(-0.75, 1.75), aspect="equal")
+            numbers = ", ".join(position(i, j)).replace("-", "\N{MINUS SIGN}")
+            weight = "bold" if middle else "normal"
+            ax.text(i, j, numbers, ha="center", va="center", size=12, weight=weight)
+        if origin:
+            # The origin of the space, with the directions of its two axes.
+            ax.plot(x, y, "+", color=ACCENT, ms=20, mew=3)
+            for along_x, along_y in [(to_right, 0), (0, to_bottom)]:
+                ax.annotate(
+                    "",
+                    xy=(x + 0.75 * along_x, y + 0.75 * along_y),
+                    xytext=(x + 0.25 * along_x, y + 0.25 * along_y),
+                    arrowprops={"arrowstyle": "-|>", "color": ACCENT, "lw": 2},
+                )
+            ax.text(x, 2.25, "mm", ha="center", va="center", size=15)
+        ax.set(xlim=(left, right), ylim=(2.6, -0.6), aspect="equal")
         ax.axis("off")
         return fig_png(fig)
 
-    def millimetres(origin, direction):
-        """The position of the center of each voxel, from an origin along an axis."""
-        return [
-            f"{direction * (first + voxel - origin) * step:.1f}" for voxel in range(10)
-        ]
+    def millimetres(x, y, to_right, to_bottom):
+        """The position of the center of each voxel, from an origin along two axes."""
+        # `+ 0.0` turns a negative zero into zero.
+        return lambda i, j: (
+            f"{to_right * (i - x) * step + 0.0:.1f}",
+            f"{to_bottom * (j - y) * step + 0.0:.1f}",
+        )
 
-    middle = first + 4.5
+    # The origin of the world is on the left of the first line of voxels.
+    world = (-1.5, 0, 1, 1)
+    # A reference space has its own origin, here on the right of the middle line, and
+    # its axes can point the other way.
+    reference = (4.0, 1, -1, -1)
     return {
-        "Voxel space": render([str(voxel) for voxel in range(10)]),
-        # The origin of the world is beside the first voxel.
-        "World space": render(millimetres(0.5, 1), origin=(0.5, 0.5, 1)),
-        # A reference space has its own origin, here in the middle of the voxels, and
-        # its axis can point the other way.
-        "Reference space": render(millimetres(middle, -1), origin=(middle, -0.4, -1)),
+        "Voxel space": render(lambda i, j: (str(i), str(j))),
+        "World space": render(millimetres(*world), origin=world),
+        "Reference space": render(millimetres(*reference), origin=reference),
     }
 
 

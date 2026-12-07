@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.1"
 app = marimo.App(
     width="full",
     app_title="PUW 2026 — fUSI analysis & open-source tools",
@@ -18,7 +18,6 @@ def _(mo):
       <div style="color:#9fb7bc; font-size:clamp(1rem, 2cqw, 1.5rem)">9 December 2026</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -39,7 +38,6 @@ def _(intro_figure, intro_topic):
             intro_figure(7, "Functional ultrasound applications including Bergel 2026"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -51,7 +49,6 @@ def _(intro_figure, intro_topic):
             intro_figure(9, "How do we image a mouse?"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -65,7 +62,6 @@ def _(mo):
     - **Data description:** Space, Time, Contrast
     - **Analysis choices:** fUSI-BIDS standardisation → registration → preprocessing → statistics
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -82,7 +78,6 @@ def _(intro_figure, intro_topic):
             intro_figure(17, "A hammer and a screw"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -98,7 +93,6 @@ def _(intro_figure, intro_topic):
             intro_figure(23, "Mouse and human brain anatomy"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -114,7 +108,6 @@ def _(intro_figure, intro_topic):
             ),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -131,7 +124,6 @@ def _(intro_figure, intro_topic):
             intro_figure(39, "Network, vasculature, and animated microscopy"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -146,7 +138,6 @@ def _(intro_figure, intro_topic):
             intro_figure(41, "Animated brain response and its time course"),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -164,7 +155,6 @@ def _(intro_figure, intro_topic):
             ),
         ],
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -174,7 +164,6 @@ def _(mo):
 
     ## Plato’s cave 2.0
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -185,7 +174,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Data acquisition</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -193,7 +181,6 @@ def _(mo):
     mo.md("""
     # What makes a fUSI system?
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -231,7 +218,6 @@ def _(Path, mo):
 
     <div style="display:flex; gap:.6rem; margin:1.5rem 0">{_cards}</div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -292,7 +278,6 @@ def _(Path, mo, swap_stops):
 
     <small>Probe photos: [Iconeus](https://iconeus.com/products/probes/).</small>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -331,7 +316,6 @@ def _(Path, mo):
 
     **Budget? · Expertise? · Probe compatibility?** · **Frequency and pulse rate?** · **Acquisition software and data export?** · **Fit and sync with other equipment?**
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -387,7 +371,6 @@ def _(mo):
       <tbody>{_workflow_rows}</tbody>
     </table>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -395,7 +378,6 @@ def _(mo):
     mo.md("""
     # Neuronavigation
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -413,7 +395,6 @@ def _(Path, mo):
 
     <small style="display:block; font-size:.65em; line-height:1.25">Template: [Brunner, Grillet et al. (2021)](https://doi.org/10.1038/s41596-021-00548-8) · [Macé &amp; Montaldo (2020)](https://doi.org/10.5281/zenodo.4905862). Atlas: [Allen CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) via BrainGlobe.</small>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -429,7 +410,6 @@ def _(Path, mo):
 
     <small style="display:block; font-size:.65em; line-height:1.25">Mouse example · [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -477,7 +457,6 @@ def _(Path, mo):
         ],
         "Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).",
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -485,7 +464,6 @@ def _(mo):
     mo.md("""
     # Multimodal recordings
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -530,7 +508,6 @@ def _(mo):
       </div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -551,7 +528,6 @@ def _(mo):
 
     <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes. &#42;EffUSIve 3D planned Jan. 2027.</small>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -597,7 +573,6 @@ def _(mo):
 
     We use **ConfUSIus** for the hands-on examples.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -618,7 +593,6 @@ def _(mo, open_viewer, pwd):
     carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
     plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
     mo.show_code(mo.vstack([plots, open_viewer]), position="above")
-    return
 
 
 @app.cell(hide_code=True)
@@ -657,7 +631,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Standardization</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -791,7 +764,6 @@ def _(CARD, Path, captioned, figures, fragment, mo, row, swap_stops):
         ],
         gap=1.5,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -930,7 +902,6 @@ def _(CARD, Path, fragment, mo, row, swap_stops):
         ],
         gap=1.5,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -979,34 +950,45 @@ def _(CARD, Path, file_listing, fragment, mo, row):
         return mo.Html(f'<div style="{style}">{name}<br>{holds}</div>')
 
 
-    # The first key press shows a dataset with these levels.
+    def _scan(code, invitation):
+        """A QR code, with what it leads to on its right."""
+        invitation = mo.md(
+            f"<div style='text-align: left; font-size: 1.1em; line-height: 1.35'>{invitation}</div>"
+        )
+        return row([mo.image(Path(code), height="20cqh", rounded=True), invitation], gap=1.2)
+
+
+    # One key press shows a dataset with these levels, and where to read and to talk about it.
     _dataset = fragment(
-        row(
-            [_tree, mo.vstack([_card(ending) for ending in _files], align="stretch", gap=0.8)],
-            gap=2.5,
-        ),
-        0,
-    )
-    # The last key press invites the room to the Discord of fUSI-BIDS.
-    _invitation = fragment(
-        row(
+        mo.vstack(
             [
-                mo.image(Path("assets/qr-fusi-bids-discord.png"), height="20cqh", rounded=True),
-                mo.md(
-                    "<div style='text-align: left; font-size: 1.15em'>"
-                    "<strong>Come talk to us</strong> on how to BIDSify your dataset.</div>"
+                row(
+                    [_tree, mo.vstack([_card(ending) for ending in _files], align="stretch", gap=0.8)],
+                    gap=2.5,
+                ),
+                row(
+                    [
+                        _scan(
+                            "assets/qr-fusi-bids-proposal.png",
+                            "<strong>Read</strong> the fUSI-BIDS<br>document.",
+                        ),
+                        _scan(
+                            "assets/qr-fusi-bids-discord.png",
+                            "<strong>Come talk to us</strong> on how<br>to BIDSify your dataset.",
+                        ),
+                    ],
+                    gap=3.5,
                 ),
             ],
             gap=1.5,
         ),
-        1,
+        0,
     )
 
     mo.vstack(
-        [mo.md("# Data standardization · fUSI in BIDS"), _levels, _dataset, _invitation],
+        [mo.md("# Data standardization · fUSI in BIDS"), _levels, _dataset],
         gap=1.5,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1038,7 +1020,6 @@ def _(figures, fragment, mo, row):
         ],
         gap=0.5,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1082,27 +1063,6 @@ def _(CARD, captioned, figures, fragment, mo, quote, row):
         ],
         gap=1.5,
     )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    # A live page: this slide needs the network.
-    mo.vstack(
-        [
-            mo.md("# ConfUSIus dataset collection"),
-            mo.Html(
-                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
-                'title="ConfUSIus dataset collection" '
-                # The height follows the width, so it follows the slide and not the
-                # window: the page never makes the slide scroll.
-                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
-                'background: white"></iframe>'
-            ),
-        ],
-        gap=1,
-    )
-    return
 
 
 @app.cell
@@ -1135,18 +1095,91 @@ def _(layout):
 
 
 @app.cell
-def _(cf, layout, mo, recording):
+def _(cf, layout, mo, plt, recording, viewer_button):
     import cv2
 
     # The same entities find the recording, and the video of the tracking in the derivatives.
-    rat_pwd = cf.load(layout.get(**recording, task="openfield", suffix="pwd", extension=".nii.gz")[0])
+    pwd_file = layout.get(**recording, task="openfield", suffix="pwd", extension=".nii.gz")[0]
     video_file = layout.get(**recording, suffix="video", extension=".mp4")[0]
+    rat_pwd = cf.load(pwd_file)
     video = cv2.VideoCapture(video_file.path)
     video.set(cv2.CAP_PROP_POS_FRAMES, 3000)  # 60 s after the start, at 50 frames per second
     # The first volume of the recording, next to one picture of the video.
-    first_volume = rat_pwd.isel(time=0).fusi.scale.db().fusi.plot.volume().figure
-    mo.hstack([first_volume, mo.image(video.read()[1][..., ::-1], height=300)], justify="center")
+    first_volume = rat_pwd.isel(time=0).fusi.scale.db().fusi.plot.volume(figure=plt.figure(figsize=(6, 3)))
+    pictures = mo.hstack([first_volume.figure, mo.image(video.read()[1][..., ::-1], height=230)], justify="center")
+    # The button runs: confusius <recording> --video <video>
+    rat_viewer = viewer_button(pwd_file.path, "--video", video_file.path)
+    mo.vstack([pictures, rat_viewer], align="center")
     return (rat_pwd,)
+
+
+@app.cell(hide_code=True)
+def _(Path, cf, mo, warnings):
+    # The `confusius` command, with one more setting: "grid" puts the layers side by side.
+    _VIEWER = """
+    import sys
+    import napari
+    from confusius._cli import build_parser, run
+
+    viewer = run(build_parser().parse_args(sys.argv[2:]))
+    for layer in viewer.layers:
+        if isinstance(layer, napari.layers.Image):
+            # A gamma under 1 shows the small vessels next to the large ones.
+            layer.gamma = 0.5
+    viewer.grid.enabled = sys.argv[1] == "grid"
+    napari.run()
+    """
+
+
+    def viewer_button(*arguments, grid=False, **volumes):
+        """A button that opens the ConfUSIus viewer, as `confusius ARGUMENTS` does.
+
+        napari needs a running Qt event loop, which the marimo kernel lacks: the viewer
+        runs in its own process. Give a volume in memory as a keyword: it is saved to a
+        temporary file, and its layer takes the name of the keyword. `grid` puts the
+        layers side by side.
+
+        Keep the button in a variable: marimo forgets a button that no variable holds,
+        and a click on it then does nothing.
+        """
+        import sys
+        import tempfile
+        from subprocess import Popen
+
+        def open_viewer(_):
+            # ponytail: the saved volumes stay in the temporary folder of the system.
+            folder = Path(tempfile.mkdtemp(prefix="confusius-")) if volumes else None
+            paths = [str(folder / f"{name}.nii.gz") for name in volumes]
+            with warnings.catch_warnings():
+                # The timing and the attributes that NIfTI cannot hold do not matter here.
+                warnings.simplefilter("ignore")
+                for path, volume in zip(paths, volumes.values()):
+                    cf.save(volume, path)
+            mode = "grid" if grid else "tabs"
+            Popen([sys.executable, "-c", _VIEWER, mode, *paths, *arguments])
+
+        return mo.ui.button(label="Open in the ConfUSIus viewer", on_click=open_viewer)
+
+    return (viewer_button,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    # A live page: this slide needs the network.
+    mo.vstack(
+        [
+            mo.md("# ConfUSIus dataset collection"),
+            mo.Html(
+                '<iframe src="https://confusius-datasets.s3.amazonaws.com/index.html" '
+                'title="ConfUSIus dataset collection" '
+                # The height follows the width, so it follows the slide and not the
+                # window: the page never makes the slide scroll.
+                'style="width: 100%; aspect-ratio: 2.7; border: 0; border-radius: 8px; '
+                'background: white"></iframe>'
+            ),
+        ],
+        gap=1,
+    )
 
 
 @app.cell(hide_code=True)
@@ -1157,39 +1190,47 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Registration</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
-def _(figures, mo):
+def _(figures, fragment, mo):
     space_definition_pngs = mo.persistent_cache(figures.render_space_definitions)()
 
-    _meanings = {
-        "Voxel space": "Index of the voxel",
-        "World space": "For a given acquisition<br>e.g. probe space",
-        "Reference space": "To be shared across acquisitions<br>e.g. templates, atlases",
-    }
+    # The height of a picture. The second limit keeps the three pictures in a narrow slide.
+    _SIZE = "min(46cqh, 21cqw)"
 
-    def _line(name, meaning):
-        """One space: its name and meaning, then ten voxels with their positions in it."""
+    def _space(name, meaning, side="center"):
+        """One space: three by three voxels with their positions in it, above its name.
+
+        A picture with an origin is wider, and its voxels are on one `side` of it ("start"
+        or "end"): the name stays under the voxels.
+        """
         meaning = f"<span style='font-size: 0.75em; opacity: 0.6'>{meaning}</span>"
-        picture = mo.image(space_definition_pngs[name], height="18cqh")
-        text = mo.md(f"- **{name}**<br>{meaning}")
-        return f"<div>{text.text}</div><div>{picture.text}</div>"
+        picture = mo.image(space_definition_pngs[name], height=_SIZE)
+        text = mo.md(f"**{name}**<br>{meaning}")
+        return mo.Html(
+            f"<div style='display: flex; flex-direction: column; align-items: {side}'>"
+            f"{picture.text}<div style='width: {_SIZE}; text-align: center'>{text.text}</div></div>"
+        )
 
-    _lines = "".join(_line(name, meaning) for name, meaning in _meanings.items())
+    _voxel = _space("Voxel space", "Index of the voxel")
+    _world = _space("World space", "For a given acquisition<br>e.g. probe space", "end")
+    _reference = _space(
+        "Reference space", "To be shared across acquisitions<br>e.g. templates, atlases", "start"
+    )
 
+    # The slide starts with the voxel space. Key press 1 shows the world space. Key press 2
+    # shows the reference space.
     mo.vstack(
         [
             mo.md("# Coordinate spaces"),
             mo.Html(
-                "<div style='display: grid; grid-template-columns: auto 1fr; "
-                f"align-items: center; gap: 0 2rem'>{_lines}</div>"
+                "<div style='display: flex; justify-content: center; align-items: start; gap: 2rem'>"
+                f"{_voxel.text}{fragment(_world, 0).text}{fragment(_reference, 1).text}</div>"
             ),
         ],
         gap=1,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1241,8 +1282,8 @@ def _(Path, cf, eiffel, mo, swap_stops):
             for index, name in enumerate(["Voxel space", "World space"])
         )
         equation = [
-            r"$$(i, j, k) = I(i, j, k)$$",
-            r"$$(x_0, y_0, z_0) = (S \circ I)(i, j, k)$$",
+            r"$$(i, j, k)$$",
+            r"$$(x_0, y_0, z_0) = S(i, j, k)$$",
         ][step]
         caption = ["Positions are voxel indices.", "Positions are in millimetres."][
             step
@@ -1393,7 +1434,6 @@ def _(eiffel, mo, tower_mips, tower_registrations):
         ],
         gap=1,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1423,22 +1463,15 @@ def _(Path, captioned, cf, eiffel, fragment, mo, row, tower_mips):
         number_of_iterations=300,
     )
 
-    _film, _in_template, _in_world, _ = tower_template_registration
+    _film, _, _in_world, _ = tower_template_registration
     # The names of the regions, from the top of the tower down, in their colors.
     _names = "<br>".join(
         f"<span style='color: {color}'>{name}</span>"
         for name, color in reversed(eiffel.TOWER_REGIONS.values())
     )
 
-    def _result(picture, caption):
-        """One result of the registration: a small picture, beside its caption."""
-        caption = (
-            f"<span style='font-size: 0.8em; white-space: nowrap'>{caption}</span>"
-        )
-        return row([mo.image(picture, height="27cqh"), mo.md(caption)], "start", gap=1)
-
     # The slide starts with the template and its atlas. Key press 1 shows the registration
-    # of a volume to the template. Key press 2 shows the two results.
+    # of a volume to the template. Key press 2 shows the atlas in the space of the volume.
     mo.vstack(
         [
             mo.md("# Templates and atlases"),
@@ -1451,16 +1484,7 @@ def _(Path, captioned, cf, eiffel, fragment, mo, row, tower_mips):
                     fragment(
                         captioned(_film, "World space → Template space", "54cqh"), 0
                     ),
-                    fragment(
-                        mo.vstack(
-                            [
-                                _result(_in_template, "World space → Template space"),
-                                _result(_in_world, "Atlas → World space"),
-                            ],
-                            gap=1,
-                        ),
-                        1,
-                    ),
+                    fragment(captioned(_in_world, "Atlas → World space", "54cqh"), 1),
                 ],
                 gap=2.5,
             ),
@@ -1553,7 +1577,6 @@ def _(
         ],
         gap=1,
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1633,43 +1656,32 @@ def _(figures, fragment, mo, row):
         ],
         gap=1.5,
     )
-    return
 
 
 @app.cell
-def _(cf, rat_pwd):
+def _(cf, mo, plt, rat_pwd, viewer_button):
     # 24 seconds where the rat moves. Each volume is registered to the first one.
     excerpt = rat_pwd.isel(time=slice(220, 280)).compute()
     corrected = cf.registration.register_volumewise(
         excerpt, transform="affine", moving_intensity_scaling="sqrt", learning_rate=1.0
     )
-    # viewer, _ = excerpt.fusi.scale.db().fusi.plot(name="Original")
-    # viewer, _ = corrected.fusi.scale.db().fusi.plot(viewer=viewer, name="Motion corrected")
+    # The coefficient of variation in time, before and after: motion shows at the edges of the vessels.
+    look = {"vmin": 0, "vmax": 0.6, "cmap": "magma"}
+    before = cf.qc.compute_cv(excerpt).fusi.plot.volume(**look, figure=plt.figure(figsize=(5.5, 2.8)))
+    after = cf.qc.compute_cv(corrected).fusi.plot.volume(**look, figure=plt.figure(figsize=(5.5, 2.8)))
+    # The button opens the two recordings side by side in the ConfUSIus viewer.
+    motion_viewer = viewer_button(original=excerpt, corrected=corrected, grid=True)
+    mo.vstack([mo.hstack([before.figure, after.figure], justify="center"), motion_viewer], align="center")
+    return (corrected,)
+
+
+@app.cell
+def _(cf, corrected, plt):
     # The motion that was found for each volume, and how well each registration ended.
     motion = corrected.attrs["motion_params"]
-    motion.head().round(3)
-    return corrected, excerpt, motion
-
-
-@app.cell
-def _(cf, motion, plt):
-    # Four panels in one figure: smaller axis labels than in the other figures of the deck.
-    with plt.rc_context({"axes.labelsize": 10}):
-        motion_figure, _ = cf.plotting.plot_motion_diagnostics(motion, figsize=(11, 6))
+    with plt.rc_context({"axes.labelsize": 10}):  # four panels: smaller axis labels
+        motion_figure, _ = cf.plotting.plot_motion_diagnostics(motion, figsize=(10, 5.5))
     motion_figure
-    return
-
-
-@app.cell
-def _(corrected, excerpt, plt):
-    # The voxel that changed the most. Next to a large vessel, motion looks like activity.
-    voxel = excerpt.std("time").argmax(dim=["k", "j", "i"])
-    _, trace = plt.subplots(figsize=(11, 5))
-    excerpt.isel(voxel).plot(ax=trace, label="Before")
-    corrected.isel(voxel).plot(ax=trace, label="After")
-    trace.legend()
-    trace
-    return
 
 
 @app.cell
@@ -1703,7 +1715,6 @@ def _(cf, day_1, day_2):
     registered, transform, diagnostics = cf.registration.register_volume(
         moving=day_2, fixed=day_1, transform_type="rigid", show_progress=True
     )
-    return
 
 
 @app.cell
@@ -1750,7 +1761,6 @@ def _(cf, mouse, np, template, template_to_mouse):
         slice_coords=slices, nrows=1, cmap="gray", show_colorbar=False
     )
     plotter.add_contours(regions.annotation, slice_coords=slices).figure
-    return
 
 
 @app.cell(hide_code=True)
@@ -1761,7 +1771,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Preprocessing</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -1797,7 +1806,6 @@ def _(mo):
     - **Context matters:** adapt to task vs. rsFC and awake vs. anaesthetised
     - **Always QC** before and after denoising
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -1849,7 +1857,6 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -1932,7 +1939,6 @@ def _(fig_data_url, iq_maps, iq_measure, mo, svd_cutoff):
             ),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -1992,7 +1998,6 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2175,7 +2180,6 @@ def _(
             _result,
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -2232,7 +2236,6 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2372,7 +2375,6 @@ def _(
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -2424,7 +2426,6 @@ def _(fig_png, mo, np, plt):
       </div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2544,7 +2545,6 @@ def _(mo, scrub_figures, scrub_threshold):
             ).center(),
         ]
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -2577,7 +2577,6 @@ def _(mo):
     )
     ```
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2593,7 +2592,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2604,7 +2602,6 @@ def _(mo):
       <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
     </div>
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -2616,7 +2613,6 @@ def _(mo):
     - **Share datasets:** make analyses reproducible and comparisons possible
     - **Join in:** report issues, improve documentation & contribute workflows
     """)
-    return
 
 
 @app.cell(hide_code=True)
