@@ -536,14 +536,16 @@ def _(mo):
     mo.md("""
     # Which setup fits your experiment?
 
-    | Route | Expertise | Coverage | Motorized 3D | Flexibility | Cost |
-    | :-- | :--: | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | 💰💰💰💰 |
-    | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | 💰💰💰 |
-    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | — | 🧩🧩🧩 | 💰💰 |
-    | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | — | 🧩🧩🧩🧩 | 💰 |
+    <span class="setup-table" hidden></span>
 
-    <small style="display:block; font-size:.7em; line-height:1.3">&#42; EffUSIve 3D planned Jan. 2027.</small>
+    | Route | Expertise | Coverage | Motorized stage | Flexibility | Cost |
+    | :-- | :--: | :--: | :--: | :--: | :--: |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400–500k |
+    | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | ~€300k |
+    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k |
+    | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60–240k |
+
+    <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes. &#42;EffUSIve 3D planned Jan. 2027.</small>
     """)
     return
 
@@ -571,7 +573,7 @@ def _(mo):
         ),
         (
             "ConfUSIus",
-            "Python package + napari GUI",
+            "Python package + naparic GUI",
             "Le Meur-Diebolt &amp; Cybis Pereira (2026)",
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
@@ -581,7 +583,7 @@ def _(mo):
         for name, what, ref, url in _tools
     )
     mo.md(f"""
-    # Hands-on: data acquisition
+    # Hands-on: looking at your recordings
 
     **Load your recording, then look at it.** Several open tools can do this:
 
@@ -601,15 +603,44 @@ def _(cf, mo):
         / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
     )
     mo.show_code(pwd, position="above")
-    return (pwd,)
+    return data_dir, pwd
 
 
 @app.cell(hide_code=True)
-def _(mo, pwd):
+def _(mo, open_viewer, pwd):
     mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
     carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
-    mo.show_code(mo.hstack([mean_image.figure, carpet], widths=(1, 1.25)), position="above")
+    plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
+    mo.show_code(mo.vstack([plots, open_viewer]), position="above")
     return
+
+
+@app.cell(hide_code=True)
+def _(data_dir, mo, pwd):
+    import subprocess
+    import sys
+
+    # napari needs a running Qt event loop, which the marimo kernel lacks: in the kernel
+    # the window stays black. Run the viewer in its own Python process instead. The
+    # ConfUSIus calls mirror what the `confusius` command does (confusius._cli.run).
+    viewer_script = f"""
+    import confusius as cf
+    import napari
+    from confusius._napari import ConfUSIusWidget
+
+    viewer, layers = cf.load({str(data_dir / "sub-CR022/ses-20201007/fusi" / (pwd.name + ".nii.gz"))!r}).compute().fusi.plot(gamma=0.4)
+    layers[0].reset_contrast_limits()
+    widget = ConfUSIusWidget(viewer)
+    viewer.window.add_dock_widget(widget, name="ConfUSIus")
+    next(button for button, icon in widget._accordion_btns if icon == "chart-line").click()
+    widget._accordion_panels["Signals"].show_plot()
+    napari.run()
+    """
+    open_viewer = mo.ui.button(
+        label="Open in the ConfUSIus viewer",
+        on_click=lambda _: subprocess.Popen([sys.executable, "-c", viewer_script]),
+    )
+    return (open_viewer,)
 
 
 @app.cell(hide_code=True)

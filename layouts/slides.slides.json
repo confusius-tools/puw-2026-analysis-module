@@ -43,16 +43,19 @@
         "speakerNotes": "Save the metadata with every recording:\n- Context: subject, session, condition.\n- Geometry: probe, pose, voxel size.\n- Signal: sequence, data format, frame times.\n- Without it, you can't compare or reuse the data later (see Standardization).\n\nAlign the clocks:\n- fUSI frames, stimulus and behaviour come from different devices, each with its own clock.\n- Send shared timing pulses to all devices and log them.\n- Use the pulses to measure clock offset and drift."
       },
       {
-        "speakerNotes": ""
+        "speakerNotes": "Here's four proposed routes to start with "
       },
       {
         "speakerNotes": "Once data is acquired: load it and look at it. Several open tools can do this:\n- OfUSA (Huang et al., 2025, bioRxiv preprint): open-source framework for preprocessing, statistics and visualization; OpenfUS initiative, Urban lab.\n- PyfUS (Lambert et al., 2025, Neurocomputing): Python package for registration, signal processing and visualization; also OpenfUS.\n- deConfUSIon (Soner Cagun): MATLAB GUI toolbox; no paper yet, presented at PUW.\n- ConfUSIus (Le Meur-Diebolt & Cybis Pereira, 2026, preprint): Python package with a napari GUI; used for all hands-on examples."
       },
       {
-        "speakerNotes": "Data: Nunez-Elizalde et al. (2022), awake mice, in fUSI-BIDS format, from the ConfUSIus dataset collection.\n- One session: subject CR022, spontaneous activity, slice 2.\n- fetch downloads it once (~26 MB), then reuses the local copy.\n\ncf.load returns an xarray DataArray:\n- Dimensions: time and voxel indices (k, j, i).\n- Coordinates: z, y, x in mm; time in s.\n- Metadata (attributes): Verasonics Vantage 128 + AUTC, Vermon L22 probe, plane-wave angles, clutter filters.\n- The recording carries its own geometry and timing: the metadata from the previous slides."
+        "speakerNotes": "Data: Nunez-Elizalde et al. (2022), awake mice, in fUSI-BIDS format, from the ConfUSIus dataset collection.\n- One session: subject CR022, spontaneous activity, slice 2.\n- fetch downloads the whole dataset once (~7 GB), then reuses the local copy.\n\ncf.load returns an xarray DataArray:\n- Dimensions: time and voxel indices (k, j, i).\n- Coordinates: z, y, x in mm; time in s.\n- Metadata (attributes): Verasonics Vantage 128 + AUTC, Vermon L22 probe, plane-wave angles, clutter filters.\n- The recording carries its own geometry and timing: the metadata from the previous slides."
       },
       {
         "speakerNotes": "- Mean power Doppler image: the vascular anatomy of the slice; first check of probe placement and image quality.\n- Carpet plot: every voxel's standardized signal (rows) over time (columns).\n- Vertical bands = fluctuations shared by all voxels \u2192 why we need denoising (later section)."
+      },
+      {
+        "type": "slide"
       },
       {},
       {},
@@ -68,6 +71,7 @@
       {
         "type": "slide"
       },
+      {},
       {},
       {},
       {},

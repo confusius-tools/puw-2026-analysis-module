@@ -224,3 +224,9 @@ body,
 .reveal table td {
   border-color: #1a2030 !important;
 }
+
+/* "Which setup fits your experiment?": more space between columns. */
+.markdown:has(.setup-table) table :is(th, td),
+.reveal .slides > section:has(.setup-table) table :is(th, td) {
+  padding-inline: 1.8rem;
+}
