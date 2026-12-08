@@ -30,6 +30,11 @@ build-backend = "uv_build"
 [tool.marimo.display]
 theme = "dark"
 
+# The static export embeds the pictures of a slide in its output: the slides with the
+# preamble animations need more than marimo's default.
+[tool.marimo.runtime]
+output_max_bytes = 12_000_000
+
 # marimo's builds of its main branch, for its fix of labels in slides (marimo #12316).
 # Explicit: only marimo comes from TestPyPI.
 [[tool.uv.index]]
