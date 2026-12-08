@@ -3180,13 +3180,14 @@ def _(code_block, fc_labels, fc_template, fig_data_url, mo, plt):
 def _(code_block, mo):
     _code = code_block("""
     confounds = cf.signal.compute_compcor_confounds(
-        pwd, noise_mask=white_matter_and_csf, n_components=5
+        pwd, noise_mask=white_matter_and_csf, n_components=5, detrend=True
     )
     pwd = cf.signal.clean(
         pwd, confounds=confounds, low_cutoff=0.01, high_cutoff=0.1
     )
     pwd = cf.spatial.smooth_volume(pwd, fwhm={"j": 0.3, "i": 0.3})
-    pwd = cf.multipose.correct_slice_timings(pwd)
+    pwd = cf.multipose.correct_slice_timings(pwd, method="cubic")
+    pwd = pwd.isel(time=slice(125, -50))  # drop the first 5 and last 2 min
     """)
     mo.vstack(
         [
@@ -3442,17 +3443,21 @@ def _(
     session = root / "sub-rat75/ses-20220523"
     pwd = cf.load(session / "fusi/..._task-openfield_acq-slice32_pwd.nii.gz")
     body = pd.read_csv(session / "motion/..._acq-slice32_motion.tsv", sep="\\t")
-    speed = 50 * np.hypot(body.body_x.diff(), body.body_y.diff())  # cm/s
-    speed = speed.rolling(50, center=True).mean()  # over 1 s
+    speed = 50 * np.hypot(body.body_x.diff(), body.body_y.diff())  # cm/s, at 50 Hz
+    speed = speed.rolling(50, center=True).mean().to_xarray().interp(index=pwd.time * 50)
     """)
     _fig, (_plane, _trace) = plt.subplots(
         1, 2, figsize=(12, 3.3), width_ratios=(1, 2.2), layout="constrained"
     )
     pca_outline(
-        pca_template.fusi.scale.db().fusi.plot.volume(axes=_plane, cmap="gray", **pca_view)
+        pca_template.fusi.scale.db().fusi.plot.volume(
+            axes=_plane, cmap="gray", **pca_view
+        )
     )
     _trace.set_facecolor("none")
-    _trace.plot(pca_speed.time, pca_speed.sel(session="20220523"), color="#9fb7bc", lw=1)
+    _trace.plot(
+        pca_speed.time, pca_speed.sel(session="20220523"), color="#9fb7bc", lw=1
+    )
     _trace.set(xlabel="Time (s)", ylabel="Speed (cm/s)")
     _trace.spines[["top", "right"]].set_visible(False)
     mo.vstack(
@@ -3460,7 +3465,7 @@ def _(
             mo.md("# A freely moving rat"),
             mo.Html('<span class="acquisition-cut topic-start" hidden></span>'),
             _code,
-            mo.image(fig_data_url(_fig, dpi=280), style={"height": "30cqh"}).center(),
+            mo.image(fig_data_url(_fig, dpi=280), style={"height": "26cqh"}).center(),
             mo.md(
                 f"<span style='font-size: 0.8em'>{pca_legend}<br>1 rat in an open field, "
                 "4 sessions of 12 min, one sagittal plane. Data: [Cybis Pereira *et al.*, "
@@ -3473,7 +3478,9 @@ def _(
 @app.cell(hide_code=True)
 def _(code_block, mo):
     _code = code_block("""
-    pwd = cf.registration.register_volumewise(pwd, moving_intensity_scaling="db")
+    pwd = cf.registration.register_volumewise(
+        pwd, moving_intensity_scaling="db", learning_rate=1.0
+    )
     pwd = cf.registration.resample_like(pwd, template, session_to_template)
     confounds = cf.signal.compute_compcor_confounds(
         pwd, noise_mask=white_matter_and_csf, n_components=12, detrend=True
@@ -3488,10 +3495,6 @@ def _(code_block, mo):
             mo.md("# Preprocessing"),
             mo.Html('<span class="acquisition-cut" hidden></span>'),
             _code,
-            mo.md(
-                "<span style='font-size: 0.8em'>Each session alone, on one template. "
-                "Then the 4 sessions, one after the other.</span>"
-            ).center(),
         ]
     )
 
@@ -3525,7 +3528,10 @@ def _(code_block, fig_data_url, mo, pca_legend, pca_map, pca_maps, plt):
 def _(code_block, fig_data_url, mo, pca_component, pca_map, pca_speed_r, plt):
     _code = code_block("""
     lags = range(-40, 41)  # in volumes of 0.5 s: from -20 s to 20 s
-    r = [xr.corr(time_courses.shift(time=-lag), speed, dim="time") for lag in lags]
+    r = [  # in each session, then averaged
+        xr.corr(time_courses.shift(time=-lag), speed, dim="time").mean("session")
+        for lag in lags
+    ]
     """)
     _fig, (_map, _curve) = plt.subplots(
         1, 2, figsize=(11, 3.8), width_ratios=(1, 1.5), layout="constrained"
@@ -3535,7 +3541,10 @@ def _(code_block, fig_data_url, mo, pca_component, pca_map, pca_speed_r, plt):
     _curve.axhline(0, color="#6e7681", lw=0.8)
     _curve.axvline(0, color="#6e7681", lw=0.8, ls=":")
     _curve.plot(
-        pca_speed_r.lag, pca_speed_r.sel(component=pca_component.value), color="#e94b5f", lw=2.5
+        pca_speed_r.lag,
+        pca_speed_r.sel(component=pca_component.value),
+        color="#e94b5f",
+        lw=2.5,
     )
     _curve.set(xlabel="Lag (s)", ylabel="Pearson r", xlim=(-20, 20), ylim=(-0.3, 0.3))
     _curve.spines[["top", "right"]].set_visible(False)
