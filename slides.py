@@ -11,8 +11,8 @@ app = marimo.App(
 
 @app.cell(hide_code=True)
 def _(Path, mo):
-    # The QR code leads to the repository of these slides.
-    _repository = mo.image(Path("assets/qr-repository.png"), height="18cqh").text
+    # The QR code leads to these slides online.
+    _repository = mo.image(Path("assets/qr-slides.png"), height="18cqh").text
     mo.md(f"""
     <div style="position:relative; display:grid; align-content:center; gap:3cqh; height:90cqh; text-align:center">
       <div style="position:absolute; top:-10cqh; right:-1cqw">{_repository}</div>
@@ -3954,13 +3954,56 @@ def _(Path, captioned, mo, row):
             for name, caption in [
                 ("community-discord", "Community Discord"),
                 ("confusius-website", "confusius.tools"),
-                ("repository", "Slides & code"),
+                ("slides", "Slides"),
                 ("fusimaging", "fusimaging.org"),
             ]
         ],
         gap=7,
     )
     mo.vstack([mo.md("# Tools, datasets & community"), _points, _codes], gap=2)
+
+
+@app.cell(hide_code=True)
+def _(CARD, mo):
+    # Other open fUSI tools, and the open tools ours are built with, by community.
+    _groups = {
+        "fUSI": ["OfUSA", "PyfUS", "MiniScan", "deConfUSIon"],
+        "Neuroimaging": [
+            "Nilearn",
+            "ITK & SimpleITK",
+            "BrainGlobe",
+            "BIDS & PyBIDS",
+            "NiBabel",
+            "napari",
+            "3D Slicer & PLUS",
+        ],
+        "Scientific Python": [
+            "NumPy",
+            "SciPy",
+            "xarray",
+            "Dask",
+            "Zarr",
+            "scikit-learn",
+            "Matplotlib",
+            "marimo",
+        ],
+    }
+    # A line breaks between tools only, after a dot.
+    _cards = "".join(
+        f"<div style='flex:1; padding:1rem 1.2rem; {CARD}'>"
+        f"<strong style='color:var(--primary)'>{group}</strong>"
+        f"<div style='margin-top:.5rem; font-size:.8em; line-height:1.6'>{'&nbsp;· '.join(tool.replace(' ', '&nbsp;') for tool in tools)}</div></div>"
+        for group, tools in _groups.items()
+    )
+    mo.md(f"""
+    # A community effort
+
+    <div style="display:flex; gap:1.5rem; margin:1.2rem 0">{_cards}</div>
+
+    <p style="text-align:center; font-size:1.1em; margin-top:1.5rem">
+    Thank you to everyone who builds and maintains them!
+    </p>
+    """)
 
 
 @app.cell(hide_code=True)

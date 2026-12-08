@@ -28,7 +28,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 - `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website.
 - `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`.
-- `qr-repository.png`: QR code to the [repository of these slides](https://github.com/confusius-tools/puw-2026-analysis-module).
+- `qr-slides.png`: QR code to [these slides on GitHub Pages](https://confusius-tools.github.io/puw-2026-analysis-module/).
 - `qr-dataset-collection.png`: QR code to the [page of the ConfUSIus dataset collection](https://confusius-datasets.s3.amazonaws.com/index.html).
 - `qr-community-discord.png`: QR code to the [community Discord](https://discord.gg/mZd87tgmy2), the invitation on the ConfUSIus website.
 - `qr-confusius-website.png`: QR code to the [ConfUSIus website](https://confusius.tools).
