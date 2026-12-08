@@ -98,41 +98,8 @@ body,
   --acquisition-left-time: 0s;
 }
 
-.intro-figure {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--marimo-heading-font);
-}
-
-.intro-figure a {
-  display: block;
-}
-
-.intro-figure img {
-  max-width: 100%;
-  padding: 0;
-}
-
-.intro-frames:has(> .intro-overlay) {
-  position: relative;
-  width: min(100%, 145cqh);
-  margin: 0 auto;
-}
-
-.intro-overlay {
-  position: absolute;
-  z-index: 1;
-}
-
-.intro-overlay img {
-  display: block;
-  width: 100%;
-  margin: 0;
-  border: 1px solid var(--border);
-}
-
-.intro-frames:not(.reveal *) > .intro-overlay,
-.intro-frames:not(.reveal *) .slide-stops > .fragment ~ .fragment,
+/* Outside the slides, a sequence of stops shows its first stop only. */
+.slide-stops:not(.reveal *) > .fragment ~ .fragment,
 .probe-views:not(.reveal *) .fragment ~ .fragment {
   display: none;
 }
@@ -367,56 +334,6 @@ body,
 
 .summary-levels span:last-child {
   grid-column: 3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal .slides .fragment.intro-label-reveal {
-    transition: none;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .reveal .slides section.present .intro-frames {
-    animation: intro-fade-in 240ms ease-out;
-  }
-}
-
-@keyframes intro-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.intro-figure-label {
-  text-align: center;
-  pointer-events: none;
-}
-
-.intro-figure-label.credit,
-.intro-figure-label.credit-right {
-  color: var(--muted-foreground);
-}
-
-.intro-figure-label.question {
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.intro-figure-label.events {
-  color: var(--primary);
-}
-
-.intro-figure-label.response {
-  color: #68bded;
-}
-
-.intro-figure-label.prediction {
-  color: #ce9af5;
-}
-
-.intro-figure-label.operator,
-.intro-figure-label.plot-axis {
-  color: var(--muted-foreground);
 }
 
 /* Slide numbers, as "current / total". marimo does not turn on the slide numbers of

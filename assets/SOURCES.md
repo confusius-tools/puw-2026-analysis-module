@@ -36,17 +36,26 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 - `orientation-qform-sform.png`: screenshot of Figure 3 of the fUSI-BIDS BIDS Extension Proposal (BEP) document, S. Le Meur-Diebolt, J.-C. Mariani, and T. Deffieux (2026), [v0.0.13](https://zenodo.org/records/22087776), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Workshop introduction
+## Preamble
 
-- `jc-introduction/slide-02.webp` through `slide-46.webp`: rendered from the supplied `PUW_JC_slides.pptx` (2026-11-17), using its original PowerPoint slide numbers. `jc-introduction/layout.json` preserves the original metadata, labels, and credits. The notebook groups the illustrations into native topic slides with its own headings; it skips the source dividers and unfinished placeholders. Assets 20, 21, 39, and 41 contain the original embedded animations.
-- `jc-introduction/slide-23.webp`: eight-second registration morph of four brain slices from the supplied `PUW_JC_slides_warping.pptx`, in their original left-to-right order.
-- `jc-introduction/slide-40.webp`: redraw of the events, hemodynamic response, and predicted BOLD signal illustration from the supplied deck. The illustrative signal uses event times convolved with a double-gamma response.
-- `jc-introduction/slide-41.webp`: original brain animation with a dark grey silhouette outline, its white background removed, and its response curve redrawn from the source frames. The original timing and moving cursor are retained.
-- `jc-introduction/slide-45.webp`: functional-connectivity animation from the supplied `FC_GIF.zip`. Every third frame is retained at the original frame delay, with the silhouette composited on black and the animation encoded as a looping WebP.
-- `jc-introduction/opioids.gif`: supplied fUSI opioids animation used in the opening collage and the mouse experiment reveal.
-- `jc-introduction/task-rest-carpet.webp`: carpet plot from the supplied `PUW_JC_slides_1p5.pptx`. The CBV and resting-state traces are illustrative and are generated in `figures.py`.
-- `jc-introduction/summary-contrast.webp`, `summary-activation.webp`, and `summary-correlation.webp`: grayscale contrast ramp, single-subject activation map, and cropped population correlation map from the supplied `collection_intro.pptx`. The same PowerPoint contains the coronal slice and carpet plot reused on the summary slide.
-- `jc-introduction/slide-08.webp`, `slide-09.webp`, `task-rest-brain.webp`, and `task-rest-seed-map.webp`: animal photos, coronal mouse slice, and seed-based maps from the supplied `PUW_JC_slide1p5.pptx`. The colour-coded cortical and thalamic markers are illustrative.
+Pictures of the Preamble section, supplied by J.-C. Mariani in `PUW_JC_slides.pptx` (received 2026-12-08), unless noted. They are the pictures of the PowerPoint, cropped and mirrored as on its slides, without its text or layout, converted to WebP; the slides rebuild the text and layout. For the dark deck, white backgrounds are made transparent (the animals cut out with OpenCV GrabCut), and dark line drawings on white become light lines on a transparent background, with their colours kept.
+
+- `preamble/mace-2011.webp`, `norman-2021.webp`, `bergel-2026.webp`, `demene-2018.webp`: figures of the cited fUSI studies, as credited on the slide.
+- `preamble/opioids.gif`: fUSI maps of the response to opioids (Mariani et al., 2026), supplied separately.
+- `preamble/lizard.webp`, `infant.webp`, `chimpanzee.webp`, `rat.webp`, `mouse.webp`: animal photos.
+- `preamble/lizard-photo.webp`, `lizard-drawing.webp`, `escher-reptiles.webp` (M. C. Escher, *Reptiles*, 1943), `hammer.webp`, `screw.webp`: illustrations of imaging.
+- `preamble/brain-anatomy.webp`: rotating brain animation. `preamble/the-brains.webp`: *The Brains*, by J. Arthur Thompson.
+- `preamble/neuroanatomy.svg`: coronal slices of a mouse and a human brain with matching regions, redrawn from the slide's pictures and outlines.
+- `preamble/fusi-slice.webp`, `fusi-slice-mask.webp`, `carpet-rest.webp`, `carpet-epilepsy.webp`, `carpet-pharmacology.webp`, `carpet-task.webp`: a fUSI slice and carpet plots of several experiments.
+- `preamble/neuron.webp`, `network.webp`, `microscopy.webp`, and `tissue-a.webp` to `tissue-c.webp`: the first three panels of a figure of brain tissue and its vessels, as cropped on the original slides.
+- `preamble/task-carpet.svg`, `task-mean-time.svg`, `task-mean-voxels.svg`: the task carpet plot, averaged over time into a map and over voxels into a response, redrawn from the slides' pictures, boxes and connectors, with the mean image and mean response embedded.
+- `preamble/registration-morph.webp`: registration morph of four brain slices from the supplied `PUW_JC_slides_warping.pptx`, cropped to the slices.
+- `preamble/events.webp`, `hrf.webp`, `prediction.webp`: the three panels of a redraw of the events, hemodynamic response, and predicted BOLD signal illustration. The illustrative signal uses event times convolved with a double-gamma response.
+- `preamble/brain-response.webp`: brain animation with its time course, every other frame, its white background removed; the axis, trace and time window of the time course are recoloured for the dark deck.
+- `preamble/fc-brain.webp`: functional-connectivity animation from the supplied `FC_GIF.zip`, every third frame at the original frame delay, cropped to the brain.
+- `preamble/task-rest-carpet.webp`: carpet plot from the supplied `PUW_JC_slides_1p5.pptx`. The CBV and resting-state traces are illustrative and are generated in `figures.py`.
+- `preamble/summary-contrast.webp`, `summary-activation.webp`, and `summary-correlation.webp`: grayscale contrast ramp, single-subject activation map, and cropped population correlation map from the supplied `collection_intro.pptx`.
+- `preamble/task-rest-brain.webp` and `task-rest-seed-map.webp`: coronal mouse slice and seed-based maps from the supplied `PUW_JC_slide1p5.pptx`. The colour-coded cortical and thalamic markers are illustrative.
 
 ## Probe fields of view
 

@@ -3325,7 +3325,7 @@ dev = [
 requires-dist = [
     { name = "brainglobe-atlasapi" },
     { name = "confusius", git = "https://github.com/confusius-tools/confusius?branch=feat%2Fvoxeldata-integration" },
-    { name = "marimo", specifier = ">=0.25.2" },
+    { name = "marimo", specifier = ">=0.26.1" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "opencv-python-headless" },
