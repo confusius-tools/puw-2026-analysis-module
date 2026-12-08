@@ -269,7 +269,9 @@ def captioned(picture, caption, height="50cqh"):
     """A picture or a film, above a short caption."""
     return mo.vstack(
         [
-            mo.image(picture, height=height),
+            # In a row, the picture can get narrower than its height asks: keep its
+            # proportions.
+            mo.image(picture, height=height, style={"object-fit": "contain"}),
             mo.md(f"<span style='font-size: 0.8em'>{caption}</span>"),
         ],
         align="center",

@@ -748,12 +748,12 @@ def _(mo):
 
     | Route | Expertise | Coverage | Motorized stage | Flexibility | Cost |
     | :-- | :--: | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400k–500k |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400k–800k |
     | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | ~€300k |
     | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k |
     | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60k–240k |
 
-    <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes. &#42;EffUSIve 3D planned Jan. 2027.</small>
+    <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes and clients reports. &#42;EffUSIve 3D planned Jan. 2027.</small>
     """)
 
 
@@ -1901,7 +1901,7 @@ def _(figures, fragment, mo, row):
                 mo.md(
                     '<div style="color: #9fb7bc; font-size: 0.86em">'
                     '<strong style="color: #f5c2ca">Tools:</strong> ConfUSIus · SimpleITK '
-                    "· ITK · ANTs · IcoStudio (except motion correction and local "
+                    "· ITK · ANTs · IcoStudio (no motion correction or local "
                     "deformation)</div>"
                 ),
                 0,
@@ -1921,6 +1921,16 @@ def _(figures, fragment, mo, row):
         ],
         gap=1.5,
     )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Motion correction</div>
+    </div>
+    """)
 
 
 @app.cell
@@ -1947,6 +1957,16 @@ def _(cf, corrected, plt):
     with plt.rc_context({"axes.labelsize": 10}):  # four panels: smaller axis labels
         motion_figure, _ = cf.plotting.plot_motion_diagnostics(motion, figsize=(10, 5.5))
     motion_figure
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Session to session</div>
+    </div>
+    """)
 
 
 @app.cell
@@ -1980,6 +2000,16 @@ def _(cf, day_1, day_2):
     registered, transform, diagnostics = cf.registration.register_volume(
         moving=day_2, fixed=day_1, transform_type="rigid", show_progress=True
     )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Template registration</div>
+    </div>
+    """)
 
 
 @app.cell
@@ -3360,7 +3390,9 @@ def _(mo, np):
             slice_coords=[float(pca_maps.x.mean())],
             colors={
                 n: color
-                for n, (_, color) in enumerate(freely_moving_pca.REGIONS.values(), start=1)
+                for n, (_, color) in enumerate(
+                    freely_moving_pca.REGIONS.values(), start=1
+                )
             },
             linewidths=1.6,
         )
@@ -3370,7 +3402,7 @@ def _(mo, np):
         one = pca_maps.sel(component=component)
         pca_outline(
             one.where(one != 0).fusi.plot.stat_map(
-                axes=ax, cmap="RdBu_r", vmin=-40, vmax=40, **pca_view
+                axes=ax, cmap="berlin", vmin=-40, vmax=40, **pca_view
             )
         )
         ax.set_title(f"PC {component}")
@@ -3469,7 +3501,7 @@ def _(code_block, fig_data_url, mo, pca_legend, pca_map, pca_maps, plt):
     _code = code_block("""
     pca = cf.decomposition.PCA(n_components=6, mode="spatial", mask=brain)
     time_courses = pca.fit_transform(z)
-    pca.maps_.sel(component=0).fusi.plot.stat_map(cmap="RdBu_r")
+    pca.maps_.sel(component=0).fusi.plot.stat_map(cmap="berlin")
     """)
     _fig, _axes = plt.subplots(1, 6, figsize=(16, 2.9), layout="constrained")
     for _ax, _component in zip(_axes, pca_maps.component.values):
@@ -3481,7 +3513,8 @@ def _(code_block, fig_data_url, mo, pca_legend, pca_map, pca_maps, plt):
             _code,
             # Six maps in one line: the width of the slide limits their size.
             mo.image(
-                fig_data_url(_fig, dpi=200), style={"max-width": "100%", "max-height": "40cqh"}
+                fig_data_url(_fig, dpi=200),
+                style={"max-width": "100%", "max-height": "40cqh"},
             ).center(),
             mo.md(f"<span style='font-size: 0.8em'>{pca_legend}</span>").center(),
         ]
@@ -3529,7 +3562,7 @@ def _(talk_outline):
 @app.cell(hide_code=True)
 def _(Path, captioned, mo, row):
     _points = mo.md("""
-    - **Connect the tools:** Echoframe, EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, Pepe fMRI, fUSI-RABIES & NIPY
+    - **Connect the tools:** EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, deConfUSIon
     - **Share datasets:** make analyses reproducible and comparisons possible
     - **Join in:** report issues, improve documentation & contribute workflows
     """)
