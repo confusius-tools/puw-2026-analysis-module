@@ -19,7 +19,6 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 ## Standards in history
 
 - `foot-table-1848.jpg`: page 131 of F. Močnik, *Lehrbuch des gesammten Rechnens für die vierte Classe der Hauptschulen in den k.k. Staaten* (Vienna, 1848), scan from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fußmaße1.jpg), public domain. The slide shows the top of the table, with boxes drawn by `puw_2026_analysis_module.figures.render_foot_table`.
-- `metre-rue-de-vaugirard.jpg`: the public metre at 36 rue de Vaugirard, Paris, photo by The wub (2025), 1280 px preview from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standard_metre,_rue_de_Vaugirard,_Paris_2025-09-05.jpg), unchanged, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Standards comic
 
@@ -30,6 +29,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 - `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website.
 - `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`.
 - `qr-repository.png`: QR code to the [repository of these slides](https://github.com/confusius-tools/puw-2026-analysis-module).
+- `qr-dataset-collection.png`: QR code to the [page of the ConfUSIus dataset collection](https://confusius-datasets.s3.amazonaws.com/index.html).
 - The three QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
 
 ## Orientation figure

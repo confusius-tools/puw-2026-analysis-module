@@ -524,3 +524,27 @@ body,
 .fit-code :is(pre, code, span) {
   font-size: inherit !important;
 }
+
+/* A slide that shows its code editor, with an output that starts with a title (a cell
+   that calls `mo.output.append(mo.md("# ..."))` first): the title goes above the
+   editor. The wrappers of the output dissolve, so that the title and the rest of the
+   output are items of the same column as the editor. */
+.mo-slide-content:has(> .marimo-cell) > .contents > .output:has(> div > .markdown > h1:first-child),
+.mo-slide-content:has(> .marimo-cell) > .contents > .output > div:has(> .markdown > h1:first-child) {
+  /* marimo sets the display of this wrapper in its style attribute. */
+  display: contents !important;
+}
+
+.mo-slide-content:has(> .marimo-cell) > .contents > .output > div > .markdown > h1:first-child {
+  order: -1;
+}
+
+/* A point of a recap slide: dimmed at first, in full colour from its key press. */
+.reveal .slides section .fragment.recap-point {
+  opacity: 0.3;
+  visibility: inherit;
+}
+
+.reveal .slides section .fragment.recap-point.visible {
+  opacity: 1;
+}

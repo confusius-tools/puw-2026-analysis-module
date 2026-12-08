@@ -328,7 +328,20 @@ def show_progress_in_marimo():
     from confusius.registration.progress import MatplotlibRegistrationProgressPlotter
 
     def render(plotter):
-        mo.output.replace(plotter.figure)
+        buffer = io.BytesIO()
+        plotter.figure.savefig(buffer, format="png", dpi=110)
+        # A data URL, like `fig_data_url`: no blank between two states of the figure.
+        picture = mo.image(
+            data_url(buffer.getvalue()),
+            style={"max-width": "100%", "max-height": "46cqh"},
+        ).center()
+        # The figure goes under what the cell showed before the registration, such as
+        # a title: it is added once, then replaced in place.
+        if getattr(plotter, "_in_cell", False):
+            mo.output.replace_at_index(picture, -1)
+        else:
+            mo.output.append(picture)
+            plotter._in_cell = True
 
     def close(plotter):
         render(plotter)

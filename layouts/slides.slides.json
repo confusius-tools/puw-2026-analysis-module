@@ -62,6 +62,9 @@
         "type": "slide"
       },
       {},
+      {
+        "speakerNotes": "We start with this document from a city in the late 18 hundreds in what is today Germany and the document has a list of different cities and the usual length measurement used in that city, if it is either foot or meter. We can see that cities using meters is easy because one meter is one meter, but for cities that use foot, there are different feet metrics across the cities, which is not ideal for trading... Different principles gover "
+      },
       {},
       {},
       {},
@@ -70,12 +73,7 @@
       {
         "showCode": true
       },
-      {
-        "showCode": true
-      },
-      {
-        "showCode": true
-      },
+      {},
       {},
       {},
       {},
@@ -94,8 +92,13 @@
       {},
       {},
       {},
+      {
+        "showCode": true
+      },
       {},
-      {},
+      {
+        "showCode": true
+      },
       {},
       {},
       {},
@@ -137,6 +140,8 @@
       {},
       {}
     ],
-    "deck": {}
+    "deck": {
+      "transition": "slide"
+    }
   }
 }
