@@ -24,13 +24,16 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 - `xkcd-standards.png`: "Standards", [xkcd 927](https://xkcd.com/927/) by Randall Munroe, the [double-size picture](https://imgs.xkcd.com/comics/standards_2x.png) unchanged, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). Non-commercial use only.
 
-## fUSI-BIDS QR codes
+## QR codes
 
 - `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website.
 - `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`.
 - `qr-repository.png`: QR code to the [repository of these slides](https://github.com/confusius-tools/puw-2026-analysis-module).
 - `qr-dataset-collection.png`: QR code to the [page of the ConfUSIus dataset collection](https://confusius-datasets.s3.amazonaws.com/index.html).
-- The three QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
+- `qr-community-discord.png`: QR code to the [community Discord](https://discord.gg/mZd87tgmy2), the invitation on the ConfUSIus website.
+- `qr-confusius-website.png`: QR code to the [ConfUSIus website](https://confusius.tools).
+- `qr-fusimaging.png`: QR code to [fusimaging.org](https://fusimaging.org).
+- The QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
 
 ## Orientation figure
 

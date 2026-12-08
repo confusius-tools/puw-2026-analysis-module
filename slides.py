@@ -3962,12 +3962,20 @@ def _(Path, captioned, mo, row):
     - **Share datasets:** make analyses reproducible and comparisons possible
     - **Join in:** report issues, improve documentation & contribute workflows
     """)
-    # The QR code leads to the repository of these slides.
-    _repository = captioned(Path("assets/qr-repository.png"), "Slides and code", "28cqh")
-    mo.vstack(
-        [mo.md("# Tools, datasets & community"), row([_points, _repository], gap=3)],
-        gap=1,
+    # Where to talk with us, the tools, these slides, and the fUSI community.
+    _codes = row(
+        [
+            captioned(Path(f"assets/qr-{name}.png"), caption, "30cqh")
+            for name, caption in [
+                ("community-discord", "Community Discord"),
+                ("confusius-website", "confusius.tools"),
+                ("repository", "Slides & code"),
+                ("fusimaging", "fusimaging.org"),
+            ]
+        ],
+        gap=7,
     )
+    mo.vstack([mo.md("# Tools, datasets & community"), _points, _codes], gap=2)
 
 
 @app.cell(hide_code=True)
