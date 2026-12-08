@@ -115,7 +115,7 @@ body,
 
 .intro-frames:has(> .intro-overlay) {
   position: relative;
-  width: min(100%, 128cqh, 128vh);
+  width: min(100%, 145cqh);
   margin: 0 auto;
 }
 
@@ -142,7 +142,7 @@ body,
   width: min(83%, 135cqh);
   margin: 8cqh auto 0;
   color: var(--muted-foreground);
-  font-size: clamp(.85rem, 1.8cqw, 1.4rem);
+  font-size: 2.2cqw;
 }
 
 .task-rest-carpet img {
@@ -181,7 +181,7 @@ body,
   margin: 5cqh auto 0;
   color: var(--muted-foreground);
   font-family: var(--marimo-heading-font);
-  font-size: clamp(.85rem, 2cqw, 1.3rem);
+  font-size: 2.2cqw;
   line-height: 1.25;
 }
 
@@ -256,7 +256,7 @@ body,
 .task-rest-seed-credit {
   margin-top: .65em;
   color: var(--muted-foreground);
-  font-size: clamp(.85rem, 1.8cqw, 1.4rem);
+  font-size: 2cqw;
   text-align: center;
 }
 
@@ -267,7 +267,7 @@ body,
   margin: 3cqh auto 0;
   text-align: center;
   color: var(--muted-foreground);
-  font-size: clamp(.85rem, 1.8cqw, 1.35rem);
+  font-size: 2.1cqw;
 }
 
 .summary-dimensions,

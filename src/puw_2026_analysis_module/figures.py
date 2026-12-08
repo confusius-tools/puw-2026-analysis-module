@@ -75,7 +75,13 @@ def render_task_rest_traces():
         ax.axhline(0, color="#364257", linewidth=0.8)
         if trace is None:
             ax.vlines(onsets, 0, 0.91, color=color, linewidth=1.8)
-            ax.plot(onsets, np.full_like(onsets, 0.91, dtype=float), "^", color=color, markersize=4)
+            ax.plot(
+                onsets,
+                np.full_like(onsets, 0.91, dtype=float),
+                "^",
+                color=color,
+                markersize=4,
+            )
         else:
             ax.plot(time, trace, color=color, linewidth=1.8)
         ax.set(xlim=(0, 40), ylim=limits, yticks=[], xticks=np.arange(0, 41, 10))
@@ -519,9 +525,7 @@ def register_to_allen():
     )
 
     # The template carries its own transform to Allen space: chain the two.
-    recording_to_atlas = template.vd.affines["world_to_sform"] @ np.linalg.inv(
-        affine
-    )
+    recording_to_atlas = template.vd.affines["world_to_sform"] @ np.linalg.inv(affine)
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um", check_latest=False)
     labels = atlas.atlas.resample_like(recording, recording_to_atlas).annotation
     return recording, labels
@@ -596,44 +600,46 @@ def render_atlas_overlay():
 def render_space_definitions():
     """Draw three by three voxels in three kinds of space (one PNG for each space).
 
-    Each picture writes, in each voxel, its position in one space. The voxel in the
-    middle is red: its position changes from one space to the next.
+    Each picture writes, in each voxel, its position in one space. One voxel is red:
+    its position changes from one space to the next.
     """
     step = 0.2  # size of a voxel, mm
+    # Off the middle: with origins at opposite corners, the middle voxel would have the
+    # same position in both metric spaces.
+    highlight = (2, 0)
 
     def render(position, origin=None):
-        # The origin of a space is beside the voxels: its picture is wider. All the
-        # pictures have one height and one scale, 1 inch for each voxel.
-        x, y, to_right, to_bottom = origin or (0, 0, 1, 1)
-        left, right = min(x - 0.45, -0.6), max(x + 0.45, 2.6)
-        fig, ax = plt.subplots(figsize=(right - left, 3.2))
+        # All the pictures have one size and one scale, 1 inch for each voxel.
+        fig, ax = plt.subplots(figsize=(3.8, 3.8))
         fig.subplots_adjust(0, 0, 1, 1)
         for i, j in np.ndindex(3, 3):
-            middle = i == j == 1
+            red = (i, j) == highlight
             ax.add_patch(
                 Rectangle(
                     (i - 0.44, j - 0.44),
                     0.88,
                     0.88,
-                    fc="#d32f2f" if middle else PANEL,
+                    fc="#d32f2f" if red else PANEL,
                     ec="w",
                 )
             )
             numbers = ", ".join(position(i, j)).replace("-", "\N{MINUS SIGN}")
-            weight = "bold" if middle else "normal"
+            weight = "bold" if red else "normal"
             ax.text(i, j, numbers, ha="center", va="center", size=12, weight=weight)
         if origin:
-            # The origin of the space, with the directions of its two axes.
+            # The origin, at a corner of the grid, with its two axes along the edges.
+            # The axes are drawn just outside the grid, the origin where they meet.
+            x, y, to_right, to_bottom = origin
+            x, y = x - 0.15 * to_right, y - 0.15 * to_bottom
             ax.plot(x, y, "+", color=ACCENT, ms=20, mew=3)
             for along_x, along_y in [(to_right, 0), (0, to_bottom)]:
                 ax.annotate(
                     "",
-                    xy=(x + 0.75 * along_x, y + 0.75 * along_y),
+                    xy=(x + 0.9 * along_x, y + 0.9 * along_y),
                     xytext=(x + 0.25 * along_x, y + 0.25 * along_y),
                     arrowprops={"arrowstyle": "-|>", "color": ACCENT, "lw": 2},
                 )
-            ax.text(x, 2.25, "mm", ha="center", va="center", size=15)
-        ax.set(xlim=(left, right), ylim=(2.6, -0.6), aspect="equal")
+        ax.set(xlim=(-0.9, 2.9), ylim=(2.9, -0.9), aspect="equal")
         ax.axis("off")
         return fig_png(fig)
 
@@ -645,11 +651,11 @@ def render_space_definitions():
             f"{to_bottom * (j - y) * step + 0.0:.1f}",
         )
 
-    # The origin of the world is on the left of the first line of voxels.
-    world = (-1.5, 0, 1, 1)
-    # A reference space has its own origin, here on the right of the middle line, and
-    # its axes can point the other way.
-    reference = (4.0, 1, -1, -1)
+    # The world origin is the top left corner of the grid.
+    world = (-0.5, -0.5, 1, 1)
+    # A reference space has its own origin, here the bottom right corner, and its axes
+    # can point the other way.
+    reference = (2.5, 2.5, -1, -1)
     return {
         "Voxel space": render(lambda i, j: (str(i), str(j))),
         "World space": render(millimetres(*world), origin=world),

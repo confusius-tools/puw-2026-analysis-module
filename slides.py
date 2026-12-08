@@ -12,39 +12,32 @@ app = marimo.App(
 @app.cell(hide_code=True)
 def _(Path, mo):
     # The QR code leads to the repository of these slides.
-    _repository = mo.image(Path("assets/qr-repository.png"), height="12cqh").text
+    _repository = mo.image(Path("assets/qr-repository.png"), height="18cqh").text
     mo.md(f"""
-    <div style="display:grid; align-content:center; gap:1rem; padding:3cqh 1rem; text-align:center">
-      <div style="color:#9fb7bc; font-size:clamp(.9rem, 2cqw, 1.4rem); font-weight:700; letter-spacing:.12em; text-transform:uppercase">Paris Ultrasound Workshop</div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">fUSI analysis &amp;<br><span style="color:#e94b5f">open-source tools</span></div>
-      <div style="font-size:clamp(1rem, 2.1cqw, 1.6rem)">Felipe Cybis Pereira<sup>1</sup> · Samuel Le Meur-Diebolt<sup>2</sup> · Jean-Charles Mariani<sup>3</sup></div>
-      <div style="color:#9fb7bc; font-size:clamp(1rem, 2cqw, 1.5rem)">9 December 2026</div>
-      <div style="display:flex; justify-content:center; align-items:center; gap:1rem; text-align:left; font-size:clamp(.8rem, 1.5cqw, 1.1rem); line-height:1.5">
-        {_repository}
-        <div>Slides and code<br><span style="color:#9fb7bc">github.com/confusius-tools/puw-2026-analysis-module</span></div>
-      </div>
-      <div style="margin-top:1cqh; color:#9fb7bc; font-size:clamp(.7rem, 1.2cqw, .95rem); line-height:1.6">
-        <sup>1</sup> Paris Brain Institute, Paris, France<br>
+    <div style="position:relative; display:grid; align-content:center; gap:3cqh; height:90cqh; text-align:center">
+      <div style="position:absolute; top:-10cqh; right:-1cqw">{_repository}</div>
+      <div style="color:#9fb7bc; font-size:2.6cqw; font-weight:700; letter-spacing:.12em; text-transform:uppercase">Paris Ultrasound Workshop</div>
+      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:9.2cqw; line-height:1.05; font-weight:700">fUSI analysis &amp;<br><span style="color:#e94b5f">open-source tools</span></div>
+      <div style="font-size:2.9cqw">Jean-Charles Mariani<sup>1</sup> · Samuel Le Meur-Diebolt<sup>2</sup> · Felipe Cybis Pereira<sup>3</sup></div>
+      <div style="color:#9fb7bc; font-size:2.5cqw">9 December 2026</div>
+      <div style="margin-top:2cqh; color:#9fb7bc; font-size:1.5cqw; line-height:1.6">
+        <sup>1</sup> Functional Neuroimaging Laboratory, Istituto Italiano di Tecnologia, Center for Neuroscience and Cognitive Systems @UniTn, Rovereto, Italy<br>
         <sup>2</sup> UCL Institute of Ophthalmology, University College London, London, UK<br>
-        <sup>3</sup> Functional Neuroimaging Laboratory, Istituto Italiano di Tecnologia, Center for Neuroscience and Cognitive Systems @UniTn, Rovereto, Italy
+        <sup>3</sup> Paris Brain Institute, Paris, France
       </div>
     </div>
     """)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    <div style="display:grid; align-content:center; gap:1.2rem; padding:8cqh 1rem; text-align:center">
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 7cqw, 6.5rem); line-height:1.05; font-weight:700; text-align:center">0.0<br><span style="color:#e94b5f">Preamble</span></div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Preamble")
 
 
 @app.cell(hide_code=True)
 def _(intro_figure, intro_opioids, intro_topic):
     intro_topic(
-        "0.0 What you see",
+        "What you see",
         [
             intro_figure(3, "Functional ultrasound time series, Macé 2011"),
             intro_figure(
@@ -65,7 +58,7 @@ def _(intro_figure, intro_opioids, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_opioids, intro_topic):
     intro_topic(
-        "0.0 What we image",
+        "What we image",
         [
             intro_figure(8, "A lizard, human infant, chimpanzee, rat, and mouse"),
             intro_figure(9, "Circled mouse with an arrow pointing to the fUSI map"),
@@ -77,20 +70,20 @@ def _(intro_figure, intro_opioids, intro_topic):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # 1 · Principles of Neuroimaging
+    # Principles of neuroimaging
 
-    ## What are brain images and how to analyse them
+    ## What brain images are and how to analyze them
 
-    - **Concepts:** Neuroimaging, fUSI data, Task-based, resting state
-    - **Data description:** Space, Time, Contrast
-    - **Analysis choices:** fUSI-BIDS standardisation → registration → preprocessing → statistics
+    - **Concepts:** neuroimaging, fUSI data, task and rest
+    - **Data:** space, time, contrast
+    - **Analysis:** standardization → registration → preprocessing → statistics
     """)
 
 
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.1 What is Neuroimaging ?",
+        "What is neuroimaging?",
         [
             intro_figure(11, "Introduction to imaging"),
             intro_figure(13, "Object and image: a lizard and its illustration"),
@@ -105,7 +98,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.2 About brain space",
+        "Brain space",
         [
             intro_figure(18, "Introduction to neuroimaging"),
             intro_figure(21, "Animated brain anatomy", labels_at=1),
@@ -119,7 +112,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.3 About brain clock",
+        "Brain time",
         [
             intro_figure(28, "A functional ultrasound slice"),
             intro_figure(29, "A functional ultrasound slice with a brain mask"),
@@ -134,7 +127,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.4 From neurons to voxels",
+        "From neurons to voxels",
         [
             intro_figure(33, "A single neuron"),
             intro_figure(34, "Multiple neurons"),
@@ -150,7 +143,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.5 Task",
+        "Task",
         [
             intro_figure(
                 40,
@@ -164,7 +157,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(intro_figure, intro_topic):
     intro_topic(
-        "1.5 Task vs. rest",
+        "Task vs. rest",
         [
             intro_figure(42, "Task versus rest: task carpet plot"),
             intro_figure(43, "Task windows and a mean image"),
@@ -181,7 +174,7 @@ def _(intro_figure, intro_topic):
 @app.cell(hide_code=True)
 def _(Path, intro_topic, mo):
     intro_topic(
-        "1.5 Task vs. rest",
+        "Task vs. rest",
         [
             mo.Html(
                 '<div class="task-rest-carpet">'
@@ -236,8 +229,8 @@ def _(Path, figures, fragment, intro_topic, mo):
     )
     _task_heading = fragment(mo.Html("<h2>Task</h2>"), 0)
     _task = (
-        f'<div>{_task_heading.text}{_task_chart.text}{_event_chart.text}'
-        f'{_task_caption.text}</div>'
+        f"<div>{_task_heading.text}{_task_chart.text}{_event_chart.text}"
+        f"{_task_caption.text}</div>"
     )
 
     _blue, _green, _amber = figures.REST_TRACE_COLORS
@@ -248,20 +241,25 @@ def _(Path, figures, fragment, intro_topic, mo):
     )
     _brain = (
         f'<div class="task-rest-brain-panel"><div class="task-rest-brain">{_brain_image.text}'
-        f'{_dot(0, 15, 39, figures.TASK_RESPONSE_COLOR)}'
-        f'{_dot(2, 24.9, 20.4, _blue)}'
-        f'{_dot(3, 75.1, 20.4, _green, "current-visible")}'
-        f'{_dot(4, 40, 54, _amber)}</div></div>'
+        f"{_dot(0, 15, 39, figures.TASK_RESPONSE_COLOR)}"
+        f"{_dot(2, 24.9, 20.4, _blue)}"
+        f"{_dot(3, 75.1, 20.4, _green, 'current-visible')}"
+        f"{_dot(4, 40, 54, _amber)}</div></div>"
     )
 
     _rest_heading = fragment(mo.Html("<h2>Rest</h2>"), 2)
     _rest_first = fragment(
-        _chart(_rest_a, "Region A · left S1", "Simulated trace from left somatosensory cortex"),
+        _chart(
+            _rest_a,
+            "Region A · left S1",
+            "Simulated trace from left somatosensory cortex",
+        ),
         2,
     )
     _rest_second = fragment(
         _chart(
-            _rest_b, "Region B · right S1 · high correlation",
+            _rest_b,
+            "Region B · right S1 · high correlation",
             "Simulated right somatosensory trace with high correlation to region A",
         ),
         3,
@@ -269,7 +267,8 @@ def _(Path, figures, fragment, intro_topic, mo):
     )
     _rest_third = fragment(
         _chart(
-            _rest_c, "Region C · thalamus · low correlation",
+            _rest_c,
+            "Region C · thalamus · low correlation",
             "Simulated thalamic trace with low correlation to region A",
         ),
         4,
@@ -282,9 +281,9 @@ def _(Path, figures, fragment, intro_topic, mo):
         3,
     )
     _rest = (
-        f'<div>{_rest_heading.text}{_rest_first.text}'
+        f"<div>{_rest_heading.text}{_rest_first.text}"
         f'<div class="task-rest-replacement">{_rest_second.text}{_rest_third.text}</div>'
-        f'{_rest_caption.text}</div>'
+        f"{_rest_caption.text}</div>"
     )
     _comparison = fragment(
         mo.Html(f'<div class="task-rest-grid">{_task}{_brain}{_rest}</div>'),
@@ -306,8 +305,12 @@ def _(Path, figures, fragment, intro_topic, mo):
     )
 
     intro_topic(
-        "1.5 Task vs. rest",
-        [mo.Html(f'<div class="task-rest-stage">{_comparison.text}{_seed_map.text}</div>')],
+        "Task vs. rest",
+        [
+            mo.Html(
+                f'<div class="task-rest-stage">{_comparison.text}{_seed_map.text}</div>'
+            )
+        ],
     )
 
 
@@ -339,7 +342,8 @@ def _(Path, fragment, intro_topic, mo):
         2,
     )
     _activation = _illustration(
-        "summary-activation.webp", "Single-subject activation map with highlighted responses"
+        "summary-activation.webp",
+        "Single-subject activation map with highlighted responses",
     )
     _correlation = _illustration(
         "summary-correlation.webp", "Population correlation map with the seed outlined"
@@ -349,7 +353,7 @@ def _(Path, fragment, intro_topic, mo):
             '<div class="summary-result activation">'
             '<span class="summary-result-arrow" aria-hidden="true">↙</span>'
             '<div class="summary-result-caption">'
-            '<h2>First-order statistics</h2>Activation maps</div>'
+            "<h2>First-order statistics</h2>Activation maps</div>"
             f'<div class="summary-map">{_activation}</div></div>'
         ),
         3,
@@ -361,38 +365,33 @@ def _(Path, fragment, intro_topic, mo):
             f'<div class="summary-map">{_correlation}'
             '<div class="summary-credit">Pepe et al. 2026 <em>in press</em></div></div>'
             '<div class="summary-result-caption">'
-            '<h2>Second-order statistics</h2>Correlation maps</div></div>'
+            "<h2>Second-order statistics</h2>Correlation maps</div></div>"
         ),
         4,
     ).text
     _levels = fragment(
         mo.Html(
             '<div class="summary-levels"><span>Single subject</span>'
-            '<span>Population</span></div>'
+            "<span>Population</span></div>"
         ),
         5,
     ).text
     intro_topic(
-        "Summary",
+        "Preamble · Recap",
         [
             mo.Html(
                 '<div class="summary-overview">'
                 f'<div class="summary-dimensions">{_space}{_time}{_contrast}</div>'
                 f'<div class="summary-statistics">{_first_order}{_second_order}</div>'
-                f'{_levels}</div>'
+                f"{_levels}</div>"
             )
         ],
     )
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Data acquisition</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Data acquisition")
 
 
 @app.cell(hide_code=True)
@@ -759,13 +758,8 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Open-source fUSI analysis software</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Open-source software")
 
 
 @app.cell(hide_code=True)
@@ -899,13 +893,8 @@ def _(data_dir, mo, pwd):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Standardization</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Standardization")
 
 
 @app.cell(hide_code=True)
@@ -1470,13 +1459,8 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Registration</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Registration")
 
 
 @app.cell(hide_code=True)
@@ -1486,25 +1470,19 @@ def _(figures, fragment, mo):
     # The height of a picture. The second limit keeps the three pictures in a narrow slide.
     _SIZE = "min(46cqh, 21cqw)"
 
-    def _space(name, meaning, side="center"):
-        """One space: three by three voxels with their positions in it, above its name.
-
-        A picture with an origin is wider, and its voxels are on one `side` of it ("start"
-        or "end"): the name stays under the voxels.
-        """
+    def _space(name, meaning):
+        """One space: three by three voxels with their positions in it, above its name."""
         meaning = f"<span style='font-size: 0.75em; opacity: 0.6'>{meaning}</span>"
         picture = mo.image(space_definition_pngs[name], height=_SIZE)
         text = mo.md(f"**{name}**<br>{meaning}")
         return mo.Html(
-            f"<div style='display: flex; flex-direction: column; align-items: {side}'>"
+            f"<div style='display: flex; flex-direction: column; align-items: center'>"
             f"{picture.text}<div style='width: {_SIZE}; text-align: center'>{text.text}</div></div>"
         )
 
-    _voxel = _space("Voxel space", "Index of the voxel")
-    _world = _space("World space", "For a given acquisition<br>e.g. probe space", "end")
-    _reference = _space(
-        "Reference space", "To be shared across acquisitions<br>e.g. templates, atlases", "start"
-    )
+    _voxel = _space("Voxel space", "Array indices")
+    _world = _space("World space", "One acquisition (metric)<br>e.g. probe")
+    _reference = _space("Reference space", "Shared (metric)<br>e.g. templates, atlases")
 
     # The slide starts with the voxel space. Key press 1 shows the world space. Key press 2
     # shows the reference space.
@@ -2005,20 +1983,26 @@ def _(cf, day_1, day_2):
 
 
 @app.cell
-def _(cf, np):
+def _(cf):
     # One mouse of the dataset that made the template, imaged in 3D (Pepe, Mariani et al., 2026).
     mouse_root = cf.datasets.fetch_pepe_mariani_2026(
         datasets="rawdata", subjects="cp230509b", acqs="3dscan", datatypes="susi"
     )
     mouse = cf.load(
-        mouse_root / "sub-cp230509b/ses-1HALOses7/susi"
+        mouse_root
+        / "sub-cp230509b/ses-1HALOses7/susi"
         / "sub-cp230509b_ses-1HALOses7_acq-3dscan_probe-linear_pwd.nii.gz"
     ).compute()
-    # The y and z axes of this volume point the other way: turn it half a turn around x.
-    mouse = mouse.vd.apply(np.diag([-1.0, -1.0, 1.0, 1.0]))
+    # The y and z axes of this volume point the other way.
+    mouse = mouse.vd.flip("zy", center=(0, 0, 0))
     # A power Doppler template of the mouse brain: the fixed volume of the registration.
-    template = cf.datasets.fetch_template_pepe_mariani_2026().compute()
-    mouse.fusi.scale.db().fusi.plot.volume(slice_coords=[2.0, 3.5, 5.0, 6.5], nrows=1).figure
+    # Its last slices hold artifacts: they are left out.
+    template = (
+        cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
+    )
+    mouse.fusi.scale.db().fusi.plot.volume(
+        slice_coords=[2.0, 3.5, 5.0, 6.5], nrows=1
+    ).figure
     return mouse, template
 
 
@@ -2031,11 +2015,16 @@ def _(cf, mouse, template):
         transform_type="affine",
         moving_intensity_scaling="sqrt",
         fixed_intensity_scaling="sqrt",
+        learning_rate="auto",
         show_progress=True,
     )
     # Red is the template and cyan the mouse. Where they agree, the picture is white.
     cf.plotting.plot_composite(
-        template, in_template, slice_coords=[4.0, 5.5, 7.0, 8.5], nrows=1, normalize_strategy="per_slice"
+        template,
+        in_template,
+        slice_coords=[4.0, 5.5, 7.0, 8.5],
+        nrows=1,
+        normalize_strategy="per_slice",
     ).figure
     return (template_to_mouse,)
 
@@ -2067,13 +2056,8 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Preprocessing</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Preprocessing")
 
 
 @app.cell(hide_code=True)
@@ -2871,13 +2855,8 @@ def _():
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Statistical analysis</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Statistical analysis")
 
 
 @app.cell(hide_code=True)
@@ -3543,13 +3522,8 @@ def _(code_block, fig_data_url, mo, pca_component, pca_map, pca_speed_r, plt):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
-      <div style="width:4.5rem; height:5px; border-radius:2px; background:var(--primary); margin:0 auto 1rem"></div>
-      <div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font); font-size:clamp(2.75rem, 8cqw, 7rem); font-weight:700; line-height:1.1; text-align:center">Go open</div>
-    </div>
-    """)
+def _(talk_outline):
+    talk_outline("Go open")
 
 
 @app.cell(hide_code=True)
@@ -3604,6 +3578,7 @@ def _():
         row,
         show_progress_in_marimo,
         swap_stops,
+        talk_outline,
     )
 
     # The deck theme is dark (pyproject: tool.marimo.display.theme), so figures are
@@ -3657,6 +3632,7 @@ def _():
         rest_fc,
         row,
         swap_stops,
+        talk_outline,
         warnings,
     )
 

@@ -84,7 +84,7 @@ def intro_figure(
         ).text
     return mo.Html(
         '<div class="intro-figure" style="position:relative;overflow:hidden;'
-        'width:min(100%, 128cqh, 128vh);aspect-ratio:16/9;margin:0 auto;line-height:1.15">'
+        'width:min(100%, 145cqh);aspect-ratio:16/9;margin:0 auto;line-height:1.15">'
         '<div style="position:absolute;inset:0;container-type:inline-size">'
         f"{image}{labels}</div></div>"
     )
@@ -214,6 +214,55 @@ def row(items, justify="center", gap=3):
     items = "".join(f"<div>{item.text}</div>" for item in items)
     style = f"display: flex; justify-content: {justify}; align-items: center"
     return mo.Html(f'<div style="{style}; gap: {gap}rem">{items}</div>')
+
+
+PARTS = (
+    "Preamble",
+    "Data acquisition",
+    "Open-source software",
+    "Standardization",
+    "Registration",
+    "Preprocessing",
+    "Statistical analysis",
+    "Go open",
+)
+
+
+def talk_outline(current):
+    """The parts of the talk, with `current` highlighted: the slide that opens it.
+
+    Parts before `current` are dimmed, so the audience sees how far the talk has got.
+
+    Parameters
+    ----------
+    current : str
+        One of `PARTS`.
+
+    Returns
+    -------
+    marimo.Html
+        The slide.
+    """
+    if current not in PARTS:
+        raise ValueError(f"{current!r} is not a part of the talk: {PARTS}.")
+    position = PARTS.index(current)
+    items = []
+    for index, part in enumerate(PARTS):
+        if index == position:
+            # The current part is the heading of the slide.
+            items.append(
+                '<div role="heading" aria-level="1" style="color:#e94b5f;'
+                " font-size:1.45em; font-weight:700; border-left:5px solid #e94b5f;"
+                f' padding-left:.7rem; margin-left:calc(-.7rem - 5px)">{part}</div>'
+            )
+        else:
+            color = "#4a5668" if index < position else "#9fb7bc"
+            items.append(f'<div style="color:{color}">{part}</div>')
+    return mo.Html(
+        '<div style="display:grid; justify-content:center; align-content:center;'
+        " gap:1.2cqh; min-height:80cqh; font-family:var(--marimo-heading-font);"
+        f' font-size:min(4.2cqw, 7cqh); line-height:1.2">{"".join(items)}</div>'
+    )
 
 
 def captioned(picture, caption, height="50cqh"):
