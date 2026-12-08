@@ -36,10 +36,7 @@
         "speakerNotes": "- Whole-brain rodent volumes: maybe no plane targeting\n- Still register to compare animals"
       },
       {
-        "speakerNotes": "- 3D volume \u2192 Allen atlas \u2192 pick a plane \u2192 motorized stage moves the probe"
-      },
-      {
-        "speakerNotes": "- Large brains: much neuronavigation work, fUSI still new \u2192 expect to build it yourself\n- Soloukey et al.: custom helmet + tracking\n- Open stack: PLUS, OpenIGTLink, 3D Slicer/SlicerIGT\n- Macaques: motorized stage + MRI (https://pmc.ncbi.nlm.nih.gov/articles/PMC12305011/)\n- Neonates: MRI atlas registration (https://doi.org/10.1038/s41467-021-21387-x)"
+        "speakerNotes": "- Mice & rats, Iconeus BPS: 3D volume \u2192 Allen atlas \u2192 pick a plane \u2192 motorized stage moves the probe\n- Large brains: much neuronavigation work, fUSI still new \u2192 expect to build it yourself\n- Soloukey et al.: custom helmet + tracking\n- Open stack: PLUS, OpenIGTLink, 3D Slicer/SlicerIGT\n- Macaques: motorized stage + MRI (https://pmc.ncbi.nlm.nih.gov/articles/PMC12305011/)\n- Neonates: MRI atlas registration (https://doi.org/10.1038/s41467-021-21387-x)"
       },
       {},
       {

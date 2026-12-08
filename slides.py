@@ -902,7 +902,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(Path, mo):
     mo.md(f"""
-    # Neuronavigation?
+    # Manual neuronavigation
 
     <span class="acquisition-cut" hidden></span>
 
@@ -918,64 +918,40 @@ def _(Path, mo):
 
 @app.cell(hide_code=True)
 def _(Path, mo):
+    def _picture(path, alt):
+        # Both figures are as high: each column is as wide as its figure. No margin: the
+        # markdown would add one.
+        return mo.image(
+            Path(path),
+            alt=alt,
+            height="50cqh",
+            style={"display": "block", "margin": "0"},
+        ).text
+
+    _bps = _picture(
+        "assets/navigation-rodent-bps.webp",
+        "Mouse example: align a 3D vessel map to the Allen atlas and move the motorized probe to the target plane",
+    )
+    _tracking = _picture(
+        "assets/navigation-human-tracking.webp",
+        "Ultrasound probe path reconstructed from optical tracking of the probe and personalized helmet",
+    )
+    # A heading wraps to the width of its figure, instead of widening its column.
+    _heading = "color:var(--primary); width:0; min-width:100%"
     mo.md(f"""
-    # Iconeus BPS for mice and rats
+    # Neuronavigation software
 
     <span class="acquisition-cut" hidden></span>
 
-    <div style="width:min(100%, 87cqh); margin:.25rem auto">
-      {mo.image(Path("assets/navigation-rodent-bps.webp"), alt="Mouse example: align a 3D vessel map to the Allen atlas and move the motorized probe to the target plane", width="100%", style={"display": "block", "margin": "0"}).text}
+    <div style="display:grid; grid-template-columns:auto auto; justify-content:center; gap:.6rem 2.5rem; align-items:end; margin:.6rem 0">
+      <strong style="{_heading}">Mice & rats · Iconeus BPS</strong>
+      <strong style="{_heading}">Larger brains · PLUS + OpenIGTLink + SlicerIGT</strong>
+      {_bps}
+      {_tracking}
     </div>
 
-    <small style="display:block; font-size:.65em; line-height:1.25">Mouse example · [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
+    <small style="display:block; font-size:.65em; line-height:1.25">Mouse: [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0. Human: Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).</small>
     """)
-
-
-@app.cell(hide_code=True)
-def _(Path, mo):
-    def _navigation_view(title, intro, photo, alt, cards, credits):
-        _image = mo.image(
-            Path("assets") / photo,
-            alt=alt,
-            width="100%",
-            style={"margin": "0", "display": "block"},
-        ).text
-        _cards = "".join(
-            f'<div style="padding:.5rem .65rem; line-height:1.25; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{label}</strong><br>{text}</div>'
-            for label, text in cards
-        )
-        return mo.md(f"""
-        # {title}
-
-        <span class="acquisition-cut" hidden></span>
-
-        {intro}
-
-        <div style="display:flex; align-items:center; gap:.8rem; margin:.4rem 0">
-          <div style="flex:1.5; min-width:0"><div style="width:min(100%, 88cqh); margin:auto">{_image}</div></div>
-          <div style="flex:1; min-width:0; display:grid; gap:.4rem; font-size:.82em">{_cards}</div>
-        </div>
-
-        <small style="display:block; font-size:.65em; line-height:1.25">{credits}</small>
-        """)
-
-    _navigation_view(
-        "Navigating larger brains",
-        "**No ready-made vascular navigation workflow.**",
-        "navigation-human-tracking.webp",
-        "Ultrasound probe path reconstructed from optical tracking of the probe and personalized helmet",
-        [
-            (
-                "Human example",
-                "Optical tracking → MRI",
-            ),
-            (
-                "Open toolbox",
-                "PLUS · OpenIGTLink · SlicerIGT",
-            ),
-        ],
-        "Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).",
-    )
 
 
 @app.cell(hide_code=True)
@@ -983,7 +959,7 @@ def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Data acquisition</div>
-      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Multimodal recordings</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Metadata & synchronization</div>
     </div>
     """)
 
@@ -997,7 +973,7 @@ def _(mo):
 
     <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.8rem; margin:1rem 0">
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
-        <div style="color:#68bded; font-weight:700">01 · Save the metadata</div>
+        <div style="color:#68bded; font-weight:700">Save the metadata</div>
         <div style="display:grid; gap:.45rem; margin-top:.55rem; font-size:.82em; line-height:1.25">
           <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Context</strong><br>Subject · session · condition</div>
           <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Geometry</strong><br>Probe · pose · voxel size</div>
@@ -1005,7 +981,7 @@ def _(mo):
         </div>
       </div>
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
-        <div style="color:#f5c2ca; font-weight:700">02 · Align the clocks</div>
+        <div style="color:#f5c2ca; font-weight:700">Align the clocks</div>
         <svg viewBox="0 0 560 240" role="img" aria-label="Three shared timing pulses align the clocks of a Doppler volume stream, an on-off stimulus, and a fluctuating behaviour trace." style="display:block; width:100%; margin:.35rem 0">
           <g fill="#1a2030">
             <rect x="118" y="36" width="420" height="55" rx="8"/>
@@ -1043,7 +1019,7 @@ def _(mo):
 
     | Route | Expertise | Coverage | Motorized stage | Flexibility | Cost |
     | :-- | :--: | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400k–800k |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €250k–800k |
     | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | ~€300k |
     | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k |
     | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60k–240k |
@@ -1068,14 +1044,14 @@ def _(mo):
         ),
         (
             "PyfUS",
-            "Python package for task-based analysis and voxelwise clustering.",
+            "Python package for voxelwise clustering analysis.",
             "Lambert et al. (2025)",
             "https://doi.org/10.1016/j.neucom.2025.130899",
         ),
         (
             "deConfUSIon",
             "MATLAB GUI for power Doppler processing and analysis.",
-            "GitHub · Talk at PUW",
+            "Cagun et al. (2026)",
             "https://github.com/SonerCgu/deConfUSIon",
         ),
         (
@@ -3245,7 +3221,8 @@ def _(code_block, mo):
         "    pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep\n"
         ")"
     )
-    mo.md(f"""
+    # The code block is not in the markdown: mo.md would join its lines.
+    _cards = mo.md(f"""
     # Preprocessing in ConfUSIus
 
     <span class="acquisition-cut topic-start" hidden></span>
@@ -3261,9 +3238,8 @@ def _(code_block, mo):
         <code>cf.signal.clean</code><span style="color:#9fb7bc">All steps, in order</span>
       </div>
     </div>
-
-    {_clean}
     """)
+    mo.vstack([_cards, _clean])
 
 
 @app.cell(hide_code=True)
