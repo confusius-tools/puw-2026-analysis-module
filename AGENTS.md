@@ -36,7 +36,8 @@ The user often has the deck open in a running marimo server (typically
 session over guessing from `slides.py` alone.
 
 - Use the `marimo-pair` skill; run code with
-  `execute-code.sh --url http://localhost:2718/ --token <TOKEN>`.
+  `uv run marimo pair execute --url http://localhost:2718/ --file -`, with the
+  token in the `MARIMO_TOKEN` environment variable.
 - The token changes on every server start. **Ask the user for the token (and
   URL if different) before connecting**; never hardcode or commit it, and don't
   write it into any file.
