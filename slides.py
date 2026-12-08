@@ -3222,10 +3222,10 @@ def _(
     ]
     _plane = int(np.flatnonzero((fc_seed_labels == _n).any(("j", "i")))[0])
     _code = code_block(f"""
-    seed = labels.isin({_ids}) & (labels.k == {_plane})  # {" + ".join(_acronyms)}
+    seed = (labels.isin({_ids}) & (labels.k == {_plane})).astype(int)  # {" + ".join(_acronyms)}
     mapper = cf.connectivity.SeedBasedMaps(seed_masks=seed)
-    maps = [mapper.fit(pwd).maps_ for pwd in mice]
-    group = np.tanh(np.mean(np.arctanh(maps), axis=0))
+    maps = xr.concat([mapper.fit(pwd).maps_ for pwd in mice], dim="mouse")
+    group = np.tanh(np.arctanh(maps).mean("mouse"))  # through Fisher z
     group.fusi.plot.stat_map(bg_volume=template, threshold=0.1)
     """)
     _fig, _axes = plt.subplots(1, 4, figsize=(12, 2.6), layout="constrained")
