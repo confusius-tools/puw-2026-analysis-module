@@ -57,7 +57,7 @@ def _(Path, captioned, fragment, mo, row):
             ),
             row(
                 [
-                    _study("opioids.gif", "Mariani et al., 2026", "26cqh", 1),
+                    _study("opioids.webp", "Mariani et al., 2026", "26cqh", 1),
                     _study("demene-2018.webp", "Demené et al., 2018", "26cqh", 2),
                 ],
                 gap=2,
@@ -78,7 +78,7 @@ def _(Path, mo, row, swap_stops):
         "<span style='color: var(--primary); font-size: 4em; font-weight: 700'>? →</span>"
     )
     _maps = mo.image(
-        _assets / "opioids.gif",
+        _assets / "opioids.webp",
         alt="fUSI maps of the response to opioids",
         height="30cqh",
     )
@@ -2343,14 +2343,22 @@ def _(cf, code_block, fig_data_url, mo, np):
         / "sub-cp230509b/ses-1HALOses7/susi"
         / "sub-cp230509b_ses-1HALOses7_acq-3dscan_probe-linear_pwd.nii.gz"
     ).compute()
+    # Its y (depth) and z axes point the other way from the template's: flip them.
+    mouse = mouse.vd.flip("zy", center=(0, 0, 0))
     _code = code_block("""
     root = cf.datasets.fetch_pepe_mariani_2026(subjects="cp230509b", acqs="3dscan")
     mouse = cf.load(root / "sub-cp230509b/.../..._acq-3dscan_probe-linear_pwd.nii.gz")
+    mouse = mouse.vd.flip("zy", center=(0, 0, 0))  # Depth pointed up.
     mouse.fusi.scale.db().fusi.plot.volume(nrows=3)
     """)
     # Nine slices, from one end of the volume to the other.
     _plot = mouse.fusi.scale.db().fusi.plot.volume(
-        slice_coords=list(np.round(np.linspace(float(mouse.z.min()) + 0.4, float(mouse.z.max()) - 0.4, 9), 1)),
+        slice_coords=list(
+            np.round(
+                np.linspace(float(mouse.z.min()) + 0.4, float(mouse.z.max()) - 0.4, 9),
+                1,
+            )
+        ),
         nrows=3,
         # No axes: the nine slices take all the room of the figure.
         show_axes=False,
@@ -2363,7 +2371,8 @@ def _(cf, code_block, fig_data_url, mo, np):
             mo.md("# A 3D recording of one mouse"),
             _code,
             mo.image(
-                fig_data_url(_plot.figure, dpi=200), style={"max-width": "100%", "max-height": "55cqh"}
+                fig_data_url(_plot.figure, dpi=200),
+                style={"max-width": "100%", "max-height": "55cqh"},
             ).center(),
         ],
         gap=0.3,
@@ -2374,16 +2383,21 @@ def _(cf, code_block, fig_data_url, mo, np):
 @app.cell(hide_code=True)
 def _(cf, mo, mouse):
     mo.output.append(mo.md("# Registration to a template"))
-    # The y and z axes of the mouse point the other way: flip them, as in the template.
-    mouse_flipped = mouse.vd.flip("zy", center=(0, 0, 0))
     # A power Doppler template of the mouse brain. Its last slices hold artifacts: they are left out.
-    template = cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
+    template = (
+        cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
+    )
     # An affine transform can also scale. The square root makes the large vessels count less.
     _, template_to_mouse, _ = cf.registration.register_volume(
-        moving=mouse_flipped, fixed=template, transform_type="affine", learning_rate="auto",
-        moving_intensity_scaling="sqrt", fixed_intensity_scaling="sqrt", show_progress=True,
+        moving=mouse,
+        fixed=template,
+        transform_type="affine",
+        learning_rate="auto",
+        moving_intensity_scaling="sqrt",
+        fixed_intensity_scaling="sqrt",
+        show_progress=True,
     )
-    return mouse_flipped, template, template_to_mouse
+    return template, template_to_mouse
 
 
 @app.cell(hide_code=True)
@@ -2392,16 +2406,18 @@ def _(
     code_block,
     fig_data_url,
     mo,
-    mouse_flipped,
+    mouse,
     np,
     template,
     template_to_mouse,
 ):
     # The template knows its transform to the Allen space: chain it with ours.
-    allen_to_mouse = template_to_mouse @ np.linalg.inv(template.vd.affines["world_to_sform"])
+    allen_to_mouse = template_to_mouse @ np.linalg.inv(
+        template.vd.affines["world_to_sform"]
+    )
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
     # The mouse on the grid of the atlas, with the regions of the atlas outlined.
-    in_allen = cf.registration.resample_like(mouse_flipped, atlas.annotation, allen_to_mouse)
+    in_allen = cf.registration.resample_like(mouse, atlas.annotation, allen_to_mouse)
     _code = code_block("""
     allen_to_mouse = template_to_mouse @ np.linalg.inv(template.vd.affines["world_to_sform"])
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
@@ -2427,7 +2443,8 @@ def _(
             mo.md("# Atlas regions on the recording"),
             _code,
             mo.image(
-                fig_data_url(_plot.figure, dpi=200), style={"max-width": "100%", "max-height": "51cqh"}
+                fig_data_url(_plot.figure, dpi=200),
+                style={"max-width": "100%", "max-height": "51cqh"},
             ).center(),
         ],
         gap=0.3,
@@ -3211,35 +3228,27 @@ def _(code_block, mo, scrub_figures, scrub_threshold):
 
 @app.cell(hide_code=True)
 def _(code_block, mo):
-    _card = (
-        "flex:1; min-width:0; display:grid; gap:.3rem; padding:.8rem;"
-        " border:2px solid {border}; border-radius:12px; background:#111720;"
-        " text-align:center"
-    )
     _clean = code_block(
         "clean = cf.signal.clean(\n"
         "    pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep\n"
         ")"
     )
     # The code block is not in the markdown: mo.md would join its lines.
-    _cards = mo.md(f"""
-    # Preprocessing in ConfUSIus
+    _recap = mo.md("""
+    # Preprocessing · Recap
 
-    <span class="acquisition-cut topic-start" hidden></span>
-
-    <div style="display:flex; gap:1rem; margin:1.2rem 0">
-      <div style="{_card.format(border="#2b3548")}">
-        <code>cf.iq</code><span style="color:#9fb7bc">IQ → power Doppler</span>
-      </div>
-      <div style="{_card.format(border="#2b3548")}">
-        <code>cf.signal</code><span style="color:#9fb7bc">One step at a time</span>
-      </div>
-      <div style="{_card.format(border="#e94b5f")}">
-        <code>cf.signal.clean</code><span style="color:#9fb7bc">All steps, in order</span>
-      </div>
-    </div>
+    <ul>
+      <li class="fragment recap-point" data-fragment-index="0"><strong>Clutter filter:</strong> keep blood, remove tissue echoes (<code>cf.iq</code>)</li>
+      <li class="fragment recap-point" data-fragment-index="1"><strong>Frequency filter:</strong> remove drifts and physiology</li>
+      <li class="fragment recap-point" data-fragment-index="2"><strong>Confound regression:</strong> remove motion and shared noise</li>
+      <li class="fragment recap-point" data-fragment-index="3"><strong>Scrubbing:</strong> drop the frames still corrupted</li>
+      <li class="fragment recap-point" data-fragment-index="4"><strong>In ConfUSIus:</strong> one step at a time in <code>cf.signal</code>, or all in order:</li>
+    </ul>
     """)
-    mo.vstack([_cards, _clean])
+    _code = mo.Html(
+        f'<div class="fragment recap-point" data-fragment-index="4">{_clean.text}</div>'
+    )
+    mo.vstack([_recap, _code])
 
 
 @app.cell(hide_code=True)
