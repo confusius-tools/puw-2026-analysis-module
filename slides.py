@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.26.2.dev30"
 app = marimo.App(
     width="full",
     app_title="PUW 2026 — fUSI analysis & open-source tools",
@@ -2173,8 +2173,7 @@ def _(figures, fragment, mo, row):
                 mo.md(
                     '<div style="color: #9fb7bc; font-size: 0.86em">'
                     '<strong style="color: #f5c2ca">Tools:</strong> ConfUSIus · SimpleITK '
-                    "· ITK · ANTs · IcoStudio (no motion correction or local "
-                    "deformation)</div>"
+                    "· ITK · ANTs · IcoStudio (no local deformation)</div>"
                 ),
                 0,
             ),
