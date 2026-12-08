@@ -35,35 +35,84 @@ def _(talk_outline):
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_opioids, intro_topic):
-    intro_topic(
-        "What you see",
+def _(Path, captioned, fragment, mo, row):
+    _assets = Path("assets/preamble")
+
+    def _study(filename, reference, height, step=None):
+        """A published fUSI figure above its reference, shown at key press `step`."""
+        study = captioned(_assets / filename, reference, height)
+        return study if step is None else fragment(study, step)
+
+    # Five fUSI studies, added one by one.
+    mo.vstack(
         [
-            intro_figure(3, "Functional ultrasound time series, Macé 2011"),
-            intro_figure(
-                4,
-                "Functional ultrasound time series and cortical map, Macé 2011 and Norman 2021",
+            mo.md("# What you see"),
+            row(
+                [
+                    _study("mace-2011.webp", "Macé et al., 2011", "32cqh"),
+                    _study("norman-2021.webp", "Norman et al., 2021", "32cqh", 0),
+                    _study("bergel-2026.webp", "Bergel et al., 2026", "32cqh", 3),
+                ],
+                gap=2,
             ),
-            intro_figure(
-                5,
-                "Functional ultrasound research examples, Macé 2011, Norman 2021, and Mariani 2026",
+            row(
+                [
+                    _study("opioids.gif", "Mariani et al., 2026", "26cqh", 1),
+                    _study("demene-2018.webp", "Demené et al., 2018", "26cqh", 2),
+                ],
+                gap=2,
             ),
-            intro_figure(6, "Functional ultrasound applications including Demené 2018"),
-            intro_figure(7, "Functional ultrasound applications including Bergel 2026"),
         ],
-        overlay=intro_opioids(1, left=6.9, top=17.9, width=26.0),
+        gap=1.5,
     )
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_opioids, intro_topic):
-    intro_topic(
-        "What we image",
+def _(Path, mo, row, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _animal(name, alt, height="33cqh"):
+        return mo.image(_assets / f"{name}.webp", alt=alt, height=height)
+
+    _question = mo.Html(
+        "<span style='color: var(--primary); font-size: 4em; font-weight: 700'>? →</span>"
+    )
+    _maps = mo.image(
+        _assets / "opioids.gif",
+        alt="fUSI maps of the response to opioids",
+        height="30cqh",
+    )
+    # Key press 1 swaps the animals for the question: from a mouse to its brain maps.
+    mo.vstack(
         [
-            intro_figure(8, "A lizard, human infant, chimpanzee, rat, and mouse"),
-            intro_figure(9, "Circled mouse with an arrow pointing to the fUSI map"),
+            mo.md("# What we image"),
+            swap_stops(
+                [
+                    mo.vstack(
+                        [
+                            row(
+                                [
+                                    _animal("lizard", "A lizard"),
+                                    _animal("infant", "A human infant"),
+                                    _animal("chimpanzee", "A chimpanzee"),
+                                ],
+                                gap=1.5,
+                            ),
+                            row(
+                                [_animal("rat", "A rat"), _animal("mouse", "A mouse")],
+                                gap=1.5,
+                            ),
+                        ],
+                        gap=1.5,
+                    ),
+                    row(
+                        [_animal("mouse", "A mouse", "30cqh"), _question, _maps], gap=2
+                    ),
+                ],
+                height="75cqh",
+            ),
         ],
-        overlay=intro_opioids(0, left=58.5, top=28.9, width=33),
+        gap=1.5,
     )
 
 
@@ -81,118 +130,364 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "What is neuroimaging?",
+def _(Path, labelled, mo, row, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _picture(name, alt, height):
+        return mo.image(_assets / f"{name}.webp", alt=alt, height=height)
+
+    _escher = _picture("escher-reptiles", "Reptiles, by M. C. Escher", "68cqh")
+    _points = [
+        "Transform from one space to the other",
+        "Select the features of the image that best characterize the object",
+    ]
+
+    def _imaging(shown):
+        """Escher's Reptiles, beside the first `shown` points about imaging.
+
+        The hidden points keep their place, so the picture does not move.
+        """
+        items = "".join(
+            f"<li style='visibility: {'visible' if n < shown else 'hidden'}'>{point}</li>"
+            for n, point in enumerate(_points)
+        )
+        text = mo.Html(
+            f"<div style='width: 40cqw; visibility: {'visible' if shown else 'hidden'}'>"
+            f"<strong>Imaging:</strong><ul>{items}</ul></div>"
+        )
+        return row([text, _escher], gap=3)
+
+    # Each key press shows the next stop: an object and its image, then what imaging
+    # does, then a hammer and a screw.
+    mo.vstack(
         [
-            intro_figure(11, "Introduction to imaging"),
-            intro_figure(13, "Object and image: a lizard and its illustration"),
-            intro_figure(14, "Imaging illustrated by Escher’s Reptiles"),
-            intro_figure(15, "Imaging as a transform between spaces"),
-            intro_figure(16, "Choosing image features that characterize the object"),
-            intro_figure(17, "A hammer and a screw"),
-        ],
-    )
-
-
-@app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "Brain space",
-        [
-            intro_figure(18, "Introduction to neuroimaging"),
-            intro_figure(21, "Animated brain anatomy", labels_at=1),
-            intro_figure(22, "The Brains, illustrated by J. Arthur Thompson"),
-            intro_figure(23, "Four brain slices morphing in sequence", labels_at=4),
-        ],
-        hold_at=1,
-    )
-
-
-@app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "Brain time",
-        [
-            intro_figure(28, "A functional ultrasound slice"),
-            intro_figure(29, "A functional ultrasound slice with a brain mask"),
-            intro_figure(30, "An ultrasound image becomes a voxel-by-time carpet plot"),
-            intro_figure(
-                31, "Carpet plots for resting, epilepsy, pharmacology, and task"
+            mo.md("# What is <s>neuro</s>imaging?"),
+            swap_stops(
+                [
+                    row(
+                        [
+                            labelled(
+                                _picture("lizard-photo", "A lizard", "55cqh"), "Object"
+                            ),
+                            labelled(
+                                _picture(
+                                    "lizard-drawing", "A drawing of a lizard", "55cqh"
+                                ),
+                                "Image",
+                            ),
+                        ],
+                        gap=5,
+                    ),
+                    _imaging(0),
+                    _imaging(1),
+                    _imaging(2),
+                    row(
+                        [
+                            _picture("hammer", "A hammer", "55cqh"),
+                            _picture("screw", "A screw", "55cqh"),
+                        ],
+                        gap=5,
+                    ),
+                ],
+                height="75cqh",
             ),
         ],
+        gap=1.5,
     )
 
 
 @app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "From neurons to voxels",
-        [
-            intro_figure(33, "A single neuron"),
-            intro_figure(34, "Multiple neurons"),
-            intro_figure(35, "A brain-shaped network"),
-            intro_figure(36, "A network and brain tissue"),
-            intro_figure(37, "Network and microscopic vasculature"),
-            intro_figure(38, "Network and magnified vasculature"),
-            intro_figure(39, "Network, vasculature, and animated microscopy"),
-        ],
+def _(Path, inline_svg, labelled, mo, swap_stops):
+    _assets = Path("assets/preamble")
+    _brain = mo.image(
+        _assets / "brain-anatomy.webp", alt="A rotating human brain", height="65cqh"
     )
-
-
-@app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "Task",
+    _brains = mo.vstack(
         [
-            intro_figure(
-                40,
-                "Events convolved with a hemodynamic response yield a predicted signal",
+            mo.image(
+                _assets / "the-brains.webp",
+                alt="The brains of animals, from fish to man",
+                height="68cqh",
             ),
-            intro_figure(41, "Animated brain response and its time course"),
-        ],
-    )
-
-
-@app.cell(hide_code=True)
-def _(intro_figure, intro_topic):
-    intro_topic(
-        "Task vs. rest",
-        [
-            intro_figure(42, "Task versus rest: task carpet plot"),
-            intro_figure(43, "Task windows and a mean image"),
-            intro_figure(44, "Task windows and mean time courses"),
-            intro_figure(
-                45,
-                "Animated brain functional connectivity map on a black background",
-                href="https://drive.google.com/file/d/1TlHIxHK-qwPQzwrbFOkOZDGkB_fP5Adz/view?usp=sharing",
+            mo.md(
+                "<span style='font-size: 0.6em; opacity: 0.6'>J. Arthur Thompson</span>"
             ),
         ],
+        align="center",
+        gap=0.3,
+    )
+    _anatomy = inline_svg(
+        _assets / "neuroanatomy.svg",
+        "Four coronal slices of a mouse brain and four of a human brain, with the same"
+        " regions colored in both",
+        "70cqh",
+    )
+    _morph = mo.image(
+        _assets / "registration-morph.webp",
+        alt="Four brain slices morphing into one another",
+        height="65cqh",
+    )
+    # Each key press shows the next stop.
+    mo.vstack(
+        [
+            mo.md("# Brain space"),
+            swap_stops(
+                [
+                    labelled(_brain, "&nbsp;"),
+                    labelled(_brain, "The brain"),
+                    labelled(_brains, "The brains"),
+                    _anatomy,
+                    labelled(_morph, "Registration"),
+                ],
+                height="75cqh",
+            ),
+        ],
+        gap=1.5,
     )
 
 
 @app.cell(hide_code=True)
-def _(Path, intro_topic, mo):
-    intro_topic(
-        "Task vs. rest",
+def _(Path, labelled, mo, row, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _slice(name, alt, height="65cqh"):
+        return mo.image(_assets / f"{name}.webp", alt=alt, height=height).center()
+
+    def _carpet(name, height):
+        return mo.image(
+            _assets / f"carpet-{name}.webp",
+            alt=f"Carpet plot of {name} activity",
+            height=height,
+        )
+
+    # The carpet plot: one row for each voxel, one column for each time.
+    _carpet_axes = mo.Html(
+        "<div style='display: grid; grid-template-columns: auto auto; align-items: center;"
+        " gap: 0.4em'><span style='writing-mode: vertical-rl; transform: rotate(180deg)'>"
+        f"Space</span>{_carpet('rest', '32cqh').text}<span></span>"
+        "<span style='text-align: center'>Time →</span></div>"
+    )
+    _carpets = mo.Html(
+        "<div style='display: grid; grid-template-columns: repeat(2, auto); gap: 2cqh 3cqw;"
+        " justify-content: center'>"
+        + "".join(
+            labelled(_carpet(name, "26cqh"), label).text
+            for name, label in [
+                ("rest", "Resting"),
+                ("epilepsy", "Epilepsy"),
+                ("pharmacology", "Pharmacology"),
+                ("task", "Task"),
+            ]
+        )
+        + "</div>"
+    )
+    # Each key press shows the next stop: a fUSI image, its brain, then the brain as voxels
+    # over time.
+    mo.vstack(
         [
+            mo.md("# Brain time"),
+            swap_stops(
+                [
+                    _slice("fusi-slice", "A fUSI image of a coronal slice"),
+                    _slice(
+                        "fusi-slice-mask",
+                        "The same fUSI image, with the brain highlighted",
+                    ),
+                    row(
+                        [
+                            _slice(
+                                "fusi-slice-mask",
+                                "The same fUSI image, with the brain highlighted",
+                                "52cqh",
+                            ),
+                            _carpet_axes,
+                        ],
+                        gap=3,
+                    ),
+                    _carpets,
+                ],
+                height="75cqh",
+            ),
+        ],
+        gap=1.5,
+    )
+
+
+@app.cell(hide_code=True)
+def _(Path, mo, row, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _picture(name, alt, height):
+        return mo.image(_assets / f"{name}.webp", alt=alt, height=height)
+
+    # Neurons of several sizes, placed as in the original slide: left, top and width, in
+    # percent of their box.
+    _NEURONS = [
+        (0.0, 14.2, 29.8),
+        (23.6, 37.9, 41.0),
+        (54.6, 24.9, 23.3),
+        (61.1, 66.0, 38.9),
+        (31.3, 69.9, 29.8),
+        (0.0, 61.7, 20.9),
+        (23.6, 56.8, 12.1),
+        (32.7, 29.7, 12.1),
+        (54.6, 43.4, 12.1),
+        (64.6, 59.3, 12.1),
+        (82.3, 47.6, 8.8),
+        (14.7, 47.6, 8.8),
+        (49.0, 61.7, 8.8),
+        (5.9, 90.3, 8.8),
+        (37.5, 0.0, 32.2),
+    ]
+    _neuron = mo.image(_assets / "neuron.webp", alt="", width="100%").text
+    _neurons = mo.Html(
+        "<div role='img' aria-label='Many neurons' style='position: relative;"
+        " height: 70cqh; aspect-ratio: 0.825; margin: 0 auto'>"
+        + "".join(
+            f"<div style='position: absolute; left: {left}%; top: {top}%; width: {width}%'>"
+            f"{_neuron}</div>"
+            for left, top, width in _NEURONS
+        )
+        + "</div>"
+    )
+    _network = _picture("network", "A brain-shaped network", "50cqh")
+    _tissue = {
+        panel: _picture(f"tissue-{panel}", alt, "36cqh")
+        for panel, alt in [
+            ("a", "A brain section"),
+            ("b", "The vessels of the brain"),
+            ("c", "The vessels of the brain, magnified"),
+        ]
+    }
+    _microscopy = _picture(
+        "microscopy", "Neurons and a blood vessel under a microscope", "50cqh"
+    )
+    # Each key press shows the next stop: from one neuron to the vessels that fUSI sees.
+    mo.vstack(
+        [
+            mo.md("# From neurons to voxels"),
+            swap_stops(
+                [
+                    _picture("neuron", "A neuron", "60cqh").center(),
+                    _neurons,
+                    _picture("network", "A brain-shaped network", "60cqh").center(),
+                    row([_network, _tissue["a"]], gap=3),
+                    row([_network, _tissue["b"]], gap=3),
+                    row([_network, _tissue["c"]], gap=3),
+                    row([_network, _tissue["c"], _microscopy], gap=3),
+                ],
+                height="75cqh",
+            ),
+        ],
+        gap=1.5,
+    )
+
+
+@app.cell(hide_code=True)
+def _(Path, labelled, mo, row, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _panel(name, label, color):
+        return labelled(
+            mo.image(_assets / f"{name}.webp", alt=label, height="30cqh"), label, color
+        )
+
+    def _operator(symbol):
+        return mo.Html(f"<span style='font-size: 2.5em; opacity: 0.6'>{symbol}</span>")
+
+    # Key press 1 swaps the model of the response for a brain that responds.
+    mo.vstack(
+        [
+            mo.md("# Task"),
+            swap_stops(
+                [
+                    row(
+                        [
+                            _panel("events", "Events / stimuli", "#e94b5f"),
+                            _operator("∗"),
+                            _panel("hrf", "Hemodynamic response function", "#68bded"),
+                            _operator("="),
+                            _panel("prediction", "Predicted BOLD signal", "#ce9af5"),
+                        ],
+                        gap=1.5,
+                    ),
+                    mo.image(
+                        _assets / "brain-response.webp",
+                        alt="A brain responding to a task, with its time course",
+                        height="68cqh",
+                    ).center(),
+                ],
+                height="75cqh",
+            ),
+        ],
+        gap=1.5,
+    )
+
+
+@app.cell(hide_code=True)
+def _(Path, inline_svg, mo, swap_stops):
+    _assets = Path("assets/preamble")
+
+    def _diagram(name, alt):
+        return inline_svg(_assets / f"{name}.svg", alt, "72cqh")
+
+    _fc = mo.image(
+        _assets / "fc-brain.webp",
+        alt="Functional connectivity of a brain at rest",
+        height="68cqh",
+    )
+    # Each key press shows the next stop: a task recording, its mean over time, its mean
+    # over voxels, then a resting brain.
+    mo.vstack(
+        [
+            mo.md("# Task vs. rest"),
+            swap_stops(
+                [
+                    _diagram("task-carpet", "Carpet plot of a task recording"),
+                    _diagram(
+                        "task-mean-time",
+                        "The carpet plot at each stimulus, averaged over time into a map"
+                        " of the brain response",
+                    ),
+                    _diagram(
+                        "task-mean-voxels",
+                        "The carpet plot around each stimulus, averaged over voxels into"
+                        " the time course of the response",
+                    ),
+                    mo.Html(
+                        "<a href='https://drive.google.com/file/d/1TlHIxHK-qwPQzwrbFOkOZDGkB_fP5Adz/view?usp=sharing'"
+                        f" target='_blank' rel='noopener'>{_fc.text}</a>"
+                    ).center(),
+                ],
+                height="75cqh",
+            ),
+        ],
+        gap=1.5,
+    )
+
+
+@app.cell(hide_code=True)
+def _(Path, mo):
+    mo.vstack(
+        [
+            mo.md("# Task vs. rest"),
             mo.Html(
                 '<div class="task-rest-carpet">'
                 + mo.image(
-                    Path("assets/jc-introduction/task-rest-carpet.webp"),
+                    Path("assets/preamble/task-rest-carpet.webp"),
                     alt="Carpet plot showing fUSI signals across voxels and time",
                     width="100%",
                 ).text
                 + '<div class="task-rest-carpet-time">Time →</div>'
                 + '<div class="task-rest-carpet-voxels">Voxels</div></div>'
-            )
+            ),
         ],
     )
 
 
 @app.cell(hide_code=True)
-def _(Path, figures, fragment, intro_topic, mo):
-    _assets = Path("assets/jc-introduction")
+def _(Path, figures, fragment, mo):
+    _assets = Path("assets/preamble")
     _events, _measured, _rest_a, _rest_b, _rest_c = figures.render_task_rest_traces()
 
     def _chart(picture, label, alt):
@@ -304,19 +599,19 @@ def _(Path, figures, fragment, intro_topic, mo):
         "task-rest-seed-map",
     )
 
-    intro_topic(
-        "Task vs. rest",
+    mo.vstack(
         [
+            mo.md("# Task vs. rest"),
             mo.Html(
                 f'<div class="task-rest-stage">{_comparison.text}{_seed_map.text}</div>'
-            )
+            ),
         ],
     )
 
 
 @app.cell(hide_code=True)
-def _(Path, fragment, intro_topic, mo):
-    _assets = Path("assets/jc-introduction")
+def _(Path, fragment, mo):
+    _assets = Path("assets/preamble")
 
     def _illustration(filename, alt):
         return mo.image(_assets / filename, alt=alt, width="100%").text
@@ -376,15 +671,15 @@ def _(Path, fragment, intro_topic, mo):
         ),
         5,
     ).text
-    intro_topic(
-        "Preamble · Recap",
+    mo.vstack(
         [
+            mo.md("# Preamble · Recap"),
             mo.Html(
                 '<div class="summary-overview">'
                 f'<div class="summary-dimensions">{_space}{_time}{_contrast}</div>'
                 f'<div class="summary-statistics">{_first_order}{_second_order}</div>'
                 f"{_levels}</div>"
-            )
+            ),
         ],
     )
 
@@ -3613,10 +3908,9 @@ def _():
         fig_png,
         file_listing,
         fragment,
-        intro_figure,
-        intro_opioids,
-        intro_topic,
+        inline_svg,
         keep_napari_live,
+        labelled,
         row,
         show_progress_in_marimo,
         swap_stops,
@@ -3663,10 +3957,9 @@ def _():
         file_listing,
         fragment,
         human_glm,
-        intro_figure,
-        intro_opioids,
-        intro_topic,
+        inline_svg,
         io,
+        labelled,
         mo,
         np,
         plt,

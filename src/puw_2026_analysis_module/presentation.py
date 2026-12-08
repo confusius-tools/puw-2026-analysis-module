@@ -5,9 +5,8 @@ import base64
 import io
 import os
 import threading
-from functools import cache, wraps
+from functools import wraps
 from html import escape
-from json import loads
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,70 +23,6 @@ FIXED = "#ff4d4d"
 MOVING = "#00e5ff"
 # The look of a card of the deck, as CSS.
 CARD = "border: 1px solid #2b3548; border-radius: 12px; background: #111720"
-
-INTRODUCTION_ASSETS = Path("assets/jc-introduction")
-
-
-@cache
-def _introduction_layout():
-    return loads((INTRODUCTION_ASSETS / "layout.json").read_text(encoding="utf-8"))
-
-
-def _slide_text(runs):
-    """Keep the original emphasis in the imported slide text."""
-    tags = {True: "strong", "strike": "s", "subtitle": "small"}
-    parts = []
-    for text, emphasis in runs:
-        tag = tags.get(emphasis)
-        safe_text = escape(text)
-        parts.append(f"<{tag}>{safe_text}</{tag}>" if tag else safe_text)
-    return "".join(parts)
-
-
-def intro_figure(
-    number: int,
-    alt: str,
-    *,
-    href: str | None = None,
-    labels_at: int | None = None,
-):
-    """Display workshop intro artwork with its original labels and credits."""
-    layout = _introduction_layout()[str(number)]
-    path = INTRODUCTION_ASSETS / f"slide-{number:02d}.webp"
-    image = mo.image(
-        path,
-        alt=alt,
-        width="100%",
-        style={"display": "block", "height": "auto", "margin": "0"},
-    ).text
-    if href is not None:
-        image = f'<a href="{escape(href, quote=True)}" target="_blank" rel="noopener">{image}</a>'
-    anchors = {
-        "vertical": "translate(-50%, -50%) rotate(-90deg)",
-        "credit": "translateY(-100%)",
-        "credit-right": "translate(-100%, -100%)",
-    }
-    labels = "".join(
-        f'<span class="intro-figure-label {label.get("kind", "")}" '
-        f'style="position:absolute;left:{label["left"]}%;top:{label["top"]}%;'
-        f'transform:{anchors.get(label.get("kind"), "translate(-50%, -50%)")};'
-        f'font-size:{label["size"] * (1 if label.get("kind") in {"credit", "credit-right", "question", "operator"} else 1.18):g}cqw;'
-        f'white-space:pre">{_slide_text(label["runs"])}</span>'
-        for label in layout["labels"]
-    )
-    if labels_at is not None:
-        labels = fragment(
-            mo.Html(labels),
-            labels_at,
-            "fade-up intro-label-reveal",
-            "position:absolute;inset:0;pointer-events:none",
-        ).text
-    return mo.Html(
-        '<div class="intro-figure" style="position:relative;overflow:hidden;'
-        'width:min(100%, 145cqh);aspect-ratio:16/9;margin:0 auto;line-height:1.15">'
-        '<div style="position:absolute;inset:0;container-type:inline-size">'
-        f"{image}{labels}</div></div>"
-    )
 
 
 def fig_png(fig, dpi=140):
@@ -157,12 +92,13 @@ def fragment(content, index, kind="", style=""):
     )
 
 
-def swap_stops(stops, start=0, *, hold_at=None):
+def swap_stops(stops, start=0, *, hold_at=None, height=None):
     """Show stops one at a time, in one place on the slide.
 
     Each key press swaps to the next stop, with no slide transition. The first swap is
     at key press `start` (from 0). An intermediate stop at `hold_at` stays
-    visible for one extra key press so a fragment can appear over it.
+    visible for one extra key press so a fragment can appear over it. With a CSS
+    `height`, the stops are centered vertically in that height.
     """
     last = len(stops) - 1
     layers = []
@@ -178,32 +114,10 @@ def swap_stops(stops, start=0, *, hold_at=None):
         layers.append(
             fragment(stop, index, kind, "grid-area: 1 / 1; transition: none").text
         )
-    return mo.Html(f'<div class="slide-stops" style="display: grid">{"".join(layers)}</div>')
-
-
-def intro_opioids(index, *, left, top, width):
-    """Keep the GIF in one fragment while the collage frames swap underneath."""
-    image = mo.image(
-        INTRODUCTION_ASSETS / "opioids.gif",
-        alt="Functional ultrasound map of the response to opioids",
-        width="100%",
-    )
-    return fragment(
-        image, index, "intro-overlay", f"left:{left}%;top:{top}%;width:{width}%"
-    )
-
-
-def intro_topic(title, frames, *, overlay=None, hold_at=None):
-    """Present an intro topic with a fixed title and successive illustrations."""
-    content = frames[0] if len(frames) == 1 else swap_stops(frames, hold_at=hold_at)
-    overlay_html = "" if overlay is None else overlay.text
-    return mo.Html(
-        '<div role="heading" aria-level="1" style="font-family:var(--marimo-heading-font);'
-        'font-size:clamp(1.8rem, 4.5cqw, 3.8rem);font-weight:700;'
-        'line-height:1.12;margin:0 0 .35rem;text-align:left">'
-        f'{escape(title)}</div><div class="intro-frames">'
-        f"{content.text}{overlay_html}</div>"
-    )
+    style = "display: grid"
+    if height is not None:
+        style += f"; min-height: {height}; align-items: center"
+    return mo.Html(f'<div class="slide-stops" style="{style}">{"".join(layers)}</div>')
 
 
 def row(items, justify="center", gap=3):
@@ -277,6 +191,53 @@ def captioned(picture, caption, height="50cqh"):
         align="center",
         gap=0.5,
     )
+
+
+def labelled(content, label, color=None):
+    """A picture, or any other content, below a short label.
+
+    Parameters
+    ----------
+    content : marimo.Html
+        What the label names.
+    label : str
+        The label, as HTML.
+    color : str, optional
+        CSS color of the label.
+
+    Returns
+    -------
+    marimo.Html
+        The label above the content, centered.
+    """
+    style = f" style='color: {color}'" if color else ""
+    return mo.vstack(
+        [mo.md(f"<strong{style}>{label}</strong>"), content], align="center", gap=0.4
+    )
+
+
+def inline_svg(path, alt, height):
+    """Show an SVG file inline, so its text uses the fonts of the deck.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        The SVG file.
+    alt : str
+        What the picture shows, for screen readers.
+    height : str
+        CSS height of the picture.
+
+    Returns
+    -------
+    marimo.Html
+        The picture, centered.
+    """
+    style = f"height: {height}; width: auto; max-width: 100%; display: block; margin: 0 auto"
+    svg = path.read_text().replace(
+        "<svg ", f'<svg role="img" aria-label="{escape(alt)}" style="{style}" ', 1
+    )
+    return mo.Html(svg)
 
 
 def file_listing(lines, size=0.8):
