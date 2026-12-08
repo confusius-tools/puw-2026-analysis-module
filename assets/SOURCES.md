@@ -48,8 +48,7 @@ Pictures of the Preamble section, supplied by J.-C. Mariani in `PUW_JC_slides.pp
 - `preamble/neuroanatomy.svg`: coronal slices of a mouse and a human brain with matching regions, redrawn from the slide's pictures and outlines.
 - `preamble/fusi-slice.webp`, `fusi-slice-mask.webp`, `carpet-rest.webp`, `carpet-epilepsy.webp`, `carpet-pharmacology.webp`, `carpet-task.webp`: a fUSI slice and carpet plots of several experiments.
 - `preamble/neuron.webp`, `network.webp`, `microscopy.webp`, and `tissue-a.webp` to `tissue-c.webp`: the first three panels of a figure of brain tissue and its vessels, as cropped on the original slides.
-- `preamble/mean-image.webp`, `mean-response.webp`: mean image and mean response of a task recording.
-- `preamble/task-carpet.svg`, `task-mean-time.svg`, `task-mean-voxels.svg`: the task carpet plot, averaged over time into a map and over voxels into a response, redrawn from the slides' pictures, boxes and connectors.
+- `preamble/task-carpet.svg`, `task-mean-time.svg`, `task-mean-voxels.svg`: the task carpet plot, averaged over time into a map and over voxels into a response, redrawn from the slides' pictures, boxes and connectors, with the mean image and mean response embedded.
 - `preamble/registration-morph.webp`: registration morph of four brain slices from the supplied `PUW_JC_slides_warping.pptx`, cropped to the slices.
 - `preamble/events.webp`, `hrf.webp`, `prediction.webp`: the three panels of a redraw of the events, hemodynamic response, and predicted BOLD signal illustration. The illustrative signal uses event times convolved with a double-gamma response.
 - `preamble/brain-response.webp`: brain animation with its time course, every other frame, its white background removed; the axis, trace and time window of the time course are recoloured for the dark deck.
