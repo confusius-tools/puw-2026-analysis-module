@@ -1530,14 +1530,14 @@ def _(figures, fragment, mo, row):
         return fragment(mo.md(share + what), step)
 
 
-    mo.vstack(
+    # The slide opens on its title alone. The first key press shows the survey.
+    _survey = mo.vstack(
         [
-            mo.md("# Code standardization · Why?"),
             row(
                 [
                     mo.image(figures.render_reproducibility_survey(), height="60cqh"),
                     mo.vstack(
-                        [_share(0, 70, "another scientist's"), _share(1, 50, "their own")],
+                        [_share(1, 70, "another scientist's"), _share(2, 50, "their own")],
                         gap=2,
                     ),
                 ],
@@ -1550,6 +1550,7 @@ def _(figures, fragment, mo, row):
         ],
         gap=0.5,
     )
+    mo.vstack([mo.md("# Code standardization · Why?"), fragment(_survey, 0)], gap=0.5)
 
 
 @app.cell(hide_code=True)
@@ -1577,7 +1578,7 @@ def _(CARD, captioned, figures, fragment, mo, quote, row):
                     mo.vstack(
                         [
                             _card(0, "Share data", "fUSI-BIDS"),
-                            _card(1, "Share code", "ConfUSIus"),
+                            _card(1, "Share code", "ConfUSIus · PyfUS · OfUSA · deConfUSIon"),
                             _card(2, "Share methods", "Workshops like this one"),
                         ],
                         align="stretch",
@@ -1866,8 +1867,9 @@ def _(Path, cf, eiffel, mo, swap_stops):
             align="center",
         )
 
+    # The slide opens on its title alone: the first stop is empty.
     mo.vstack(
-        [mo.md("# Voxel to world space"), swap_stops([_stop(0), _stop(1)])],
+        [mo.md("# Voxel to world space"), swap_stops([mo.Html(""), _stop(0), _stop(1)])],
         gap=1,
     )
     return (tower_mips,)

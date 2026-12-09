@@ -63,10 +63,14 @@
       },
       {},
       {
-        "speakerNotes": "We start with this document from a city in the late 18 hundreds in what is today Germany and the document has a list of different cities and the usual length measurement used in that city, if it is either foot or meter. We can see that cities using meters is easy because one meter is one meter, but for cities that use foot, there are different feet metrics across the cities, which is not ideal for trading... Different principles gover "
+        "speakerNotes": "We start with this document from a city in the late 18 hundreds in what is today Germany and the document has a list of different cities and the usual length measurement used in that city, if it is either foot or meter. We can see that cities using meters is easy because one meter is one meter, but for cities that use foot, there are different feet metrics across the cities, which is not ideal for trading... Over time, the metric system ended up as the standard measurement. Different principles govern this type of standardization, but I will look into it from a  research perspective with the FAIR data principles and the idea that we want data that is findable, accessible, interoperable and reusable.\nThis only works though in the light of a community moving forward this principle. Otherwise it makes no sense because there is no one to find, access or reuse.  To have FAIR data we need to have a standard "
       },
-      {},
-      {},
+      {
+        "speakerNotes": "and sometimes people tell this running joke that there are several standards and if we want to unify all standards we will have just one more standard. That is not the case here because luckily there is only one data standard being proposed. The fUSI-BIDS proposal that Thomas talked a bit about yesterday. As Thomas described BIDS is a consortium for data and metadata structure for better data modularization, better data and metadata handling, having more interoperable formats and it exists for several different modalities a the proposal is to add the fUSI modality."
+      },
+      {
+        "speakerNotes": "A BIDS dataset is just folders, from the outside in: project, subject, session, datatype, and then the data.\n[key press] This is what it looks like for fUSI. One acquisition is two files with the same name. The NIfTI holds the power Doppler volumes and where they are in space. The JSON next to it holds the metadata: probe, sequence, clutter filter, timing. And the name alone tells you the subject, the session and the task.\nThe proposal is still a draft, so read it, and come talk to us on Discord if you want to convert your own data."
+      },
       {},
       {},
       {},
