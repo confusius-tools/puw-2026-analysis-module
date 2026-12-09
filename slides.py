@@ -1587,6 +1587,17 @@ def _(CARD, captioned, figures, fragment, mo, quote, row):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
+    # Standardization · Code in the agentic era
+
+    - Human-verified code has never been more necessary
+    - Prefer reliable code libraries
+    - It also saves tokens :P
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
       <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Standardization</div>
@@ -2219,7 +2230,7 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(cf, code_block, fig_data_url, mo, plt, rat_pwd, viewer_button):
+def _(cf, code_block, fig_data_url, fragment, mo, plt, rat_pwd, viewer_button):
     # 24 seconds where the rat moves. Each volume is registered to the first one.
     excerpt = rat_pwd.isel(time=slice(220, 280)).compute()
     corrected = cf.registration.register_volumewise(
@@ -2231,31 +2242,40 @@ def _(cf, code_block, fig_data_url, mo, plt, rat_pwd, viewer_button):
     _after = cf.qc.compute_cv(corrected).fusi.plot.volume(**_look, figure=plt.figure(figsize=(5.5, 2.8)))
     # The button opens the two recordings side by side in the ConfUSIus viewer.
     motion_viewer = viewer_button(original=excerpt, corrected=corrected, grid=True)
-    _code = code_block("""
+    # The slide opens on the correction alone.
+    _correction = code_block("""
     excerpt = pwd.isel(time=slice(220, 280))
     corrected = cf.registration.register_volumewise(excerpt, transform="affine")
+    """)
+    _check = code_block("""
     cf.qc.compute_cv(excerpt).fusi.plot.volume()  # variation in time, before
     cf.qc.compute_cv(corrected).fusi.plot.volume()  # and after
     """)
-    mo.vstack(
-        [
-            mo.md("# Motion correction for temporal variability"),
-            _code,
-            mo.vstack(
-                [
-                    mo.hstack(
-                        [
-                            mo.image(fig_data_url(plot.figure, dpi=200), style={"height": "32cqh"})
-                            for plot in (_before, _after)
-                        ],
-                        justify="center",
-                    ),
-                    motion_viewer,
-                ],
-                align="center",
-            ),
-        ]
+    # One key press adds the check: its code, its two pictures and the button.
+    _check = fragment(
+        mo.vstack(
+            [
+                _check,
+                mo.vstack(
+                    [
+                        mo.hstack(
+                            [
+                                mo.image(fig_data_url(plot.figure, dpi=200), style={"height": "32cqh"})
+                                for plot in (_before, _after)
+                            ],
+                            justify="center",
+                        ),
+                        motion_viewer,
+                    ],
+                    align="center",
+                ),
+            ]
+        ),
+        0,
+        # Two code blocks in a row: without this, the room between them is twice their margin.
+        style="margin-top: -7cqh",
     )
+    mo.vstack([mo.md("# Motion correction for temporal variability"), _correction, _check])
     return (corrected,)
 
 
