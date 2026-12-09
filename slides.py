@@ -1100,82 +1100,6 @@ def _(Path, mo):
 
 
 @app.cell(hide_code=True)
-def _(cf, code_block, mo):
-    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
-        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
-    )
-    pwd = cf.load(
-        data_dir
-        / "sub-CR022/ses-20201007/fusi"
-        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
-    )
-    mo.vstack(
-        [
-            mo.md("# Exploring your recordings"),
-            code_block("""
-    import confusius as cf
-
-    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
-        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
-    )
-    pwd = cf.load(
-        data_dir
-        / "sub-CR022/ses-20201007/fusi"
-        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
-    )
-    """),
-            pwd,
-        ]
-    )
-    return data_dir, pwd
-
-
-@app.cell(hide_code=True)
-def _(code_block, mo, open_gui, pwd):
-    mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
-    carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
-    plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
-    mo.vstack(
-        [
-            code_block(
-                'mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()\n'
-                "carpet, _ = pwd.fusi.plot.carpet()"
-            ),
-            plots,
-            open_gui,
-        ]
-    )
-
-
-@app.cell(hide_code=True)
-def _(data_dir, mo, pwd):
-    import subprocess
-    import sys
-
-    # napari needs a running Qt event loop, which the marimo kernel lacks: in the kernel
-    # the window stays black. Run the viewer in its own Python process instead. The
-    # ConfUSIus calls mirror what the `confusius` command does (confusius._cli.run).
-    viewer_script = f"""
-    import confusius as cf
-    import napari
-    from confusius._napari import ConfUSIusWidget
-
-    viewer, layers = cf.load({str(data_dir / "sub-CR022/ses-20201007/fusi" / (pwd.name + ".nii.gz"))!r}).compute().fusi.plot(gamma=0.4)
-    layers[0].reset_contrast_limits()
-    widget = ConfUSIusWidget(viewer)
-    viewer.window.add_dock_widget(widget, name="ConfUSIus")
-    next(button for button, icon in widget._accordion_btns if icon == "chart-line").click()
-    widget._accordion_panels["Signals"].show_plot()
-    napari.run()
-    """
-    open_gui = mo.ui.button(
-        label="Open in the ConfUSIus GUI",
-        on_click=lambda _: subprocess.Popen([sys.executable, "-c", viewer_script]),
-    )
-    return (open_gui,)
-
-
-@app.cell(hide_code=True)
 def _(talk_outline):
     talk_outline("Standardization")
 
@@ -3292,7 +3216,93 @@ def _():
 
 @app.cell(hide_code=True)
 def _(talk_outline):
-    talk_outline("Statistical analysis")
+    talk_outline("Analysis in practice")
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
+      <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Hands-on</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Data exploration</div>
+    </div>
+    """)
+
+
+@app.cell(hide_code=True)
+def _(cf, code_block, mo):
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
+    pwd = cf.load(
+        data_dir
+        / "sub-CR022/ses-20201007/fusi"
+        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
+    )
+    mo.vstack(
+        [
+            mo.md("# Exploring your recordings"),
+            code_block("""
+    import confusius as cf
+
+    data_dir = cf.datasets.fetch_nunez_elizalde_2022(
+        subjects="CR022", sessions="20201007", tasks="spontaneous", acqs="slice02"
+    )
+    pwd = cf.load(
+        data_dir
+        / "sub-CR022/ses-20201007/fusi"
+        / "sub-CR022_ses-20201007_task-spontaneous_acq-slice02_pwd.nii.gz"
+    )
+    """),
+            pwd,
+        ]
+    )
+    return data_dir, pwd
+
+
+@app.cell(hide_code=True)
+def _(code_block, mo, open_gui, pwd):
+    mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()
+    carpet, _ = pwd.fusi.plot.carpet(bg_color="none")
+    plots = mo.hstack([mean_image.figure, carpet], widths=(1, 1.25))
+    mo.vstack(
+        [
+            code_block(
+                'mean_image = pwd.mean("time").fusi.scale.db().fusi.plot.volume()\n'
+                "carpet, _ = pwd.fusi.plot.carpet()"
+            ),
+            plots,
+            open_gui,
+        ]
+    )
+
+
+@app.cell(hide_code=True)
+def _(data_dir, mo, pwd):
+    import subprocess
+    import sys
+
+    # napari needs a running Qt event loop, which the marimo kernel lacks: in the kernel
+    # the window stays black. Run the viewer in its own Python process instead. The
+    # ConfUSIus calls mirror what the `confusius` command does (confusius._cli.run).
+    viewer_script = f"""
+    import confusius as cf
+    import napari
+    from confusius._napari import ConfUSIusWidget
+
+    viewer, layers = cf.load({str(data_dir / "sub-CR022/ses-20201007/fusi" / (pwd.name + ".nii.gz"))!r}).compute().fusi.plot(gamma=0.4)
+    layers[0].reset_contrast_limits()
+    widget = ConfUSIusWidget(viewer)
+    viewer.window.add_dock_widget(widget, name="ConfUSIus")
+    next(button for button, icon in widget._accordion_btns if icon == "chart-line").click()
+    widget._accordion_panels["Signals"].show_plot()
+    napari.run()
+    """
+    open_gui = mo.ui.button(
+        label="Open in the ConfUSIus GUI",
+        on_click=lambda _: subprocess.Popen([sys.executable, "-c", viewer_script]),
+    )
+    return (open_gui,)
 
 
 @app.cell(hide_code=True)

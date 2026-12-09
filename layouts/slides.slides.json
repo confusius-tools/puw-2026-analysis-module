@@ -49,15 +49,6 @@
       {
         "speakerNotes": "- OfUSA: MATLAB GUI, preprocessing + functional analysis\n- PyfUS: downstream, voxelwise clustering\n- deConfUSIon: presented later in the workshop\n- ConfUSIus: Python library + GUI, beamformed signals \u2192 statistics; used in the hands-on"
       },
-      {
-        "speakerNotes": "- Nunez-Elizalde et al. 2022: awake mice, fUSI-BIDS, our collection\n- CR022, spontaneous, slice 2; fetch: ~7 GB, once\n- cf.load \u2192 DataArray: time, k, j, i; z, y, x in mm; time in s\n- Attributes: Vantage 128 + AUTC, L22, angles, clutter filters\n- The data carries its own geometry & timing"
-      },
-      {
-        "speakerNotes": "- Mean image: vascular anatomy; check placement & quality\n- Carpet: standardized voxels \u00d7 time\n- Vertical bands = shared fluctuations \u2192 denoising, later"
-      },
-      {
-        "type": "slide"
-      },
       {},
       {
         "speakerNotes": "We start with this document from a city in the late 18 hundreds in what is today Germany and the document has a list of different cities and the usual length measurement used in that city, if it is either foot or meter. We can see that cities using meters is easy because one meter is one meter, but for cities that use foot, there are different feet metrics across the cities, which is not ideal for trading... Over time, the metric system ended up as the standard measurement. Different principles govern this type of standardization, but I will look into it from a  research perspective with the FAIR data principles and the idea that we want data that is findable, accessible, interoperable and reusable.\nThis only works though in the light of a community moving forward this principle. Otherwise it makes no sense because there is no one to find, access or reuse.  To have FAIR data we need to have a standard "
@@ -122,6 +113,16 @@
       {},
       {},
       {},
+      {},
+      {
+        "speakerNotes": "- Nunez-Elizalde et al. 2022: awake mice, fUSI-BIDS, our collection\n- CR022, spontaneous, slice 2; fetch: ~7 GB, once\n- cf.load \u2192 DataArray: time, k, j, i; z, y, x in mm; time in s\n- Attributes: Vantage 128 + AUTC, L22, angles, clutter filters\n- The data carries its own geometry & timing"
+      },
+      {
+        "speakerNotes": "- Mean image: vascular anatomy; check placement & quality\n- Carpet: standardized voxels \u00d7 time\n- Vertical bands = shared fluctuations \u2192 denoising, later"
+      },
+      {
+        "type": "slide"
+      },
       {},
       {},
       {},

@@ -137,7 +137,7 @@ PARTS = (
     "Standardization",
     "Registration",
     "Preprocessing",
-    "Statistical analysis",
+    "Analysis in practice",
     "Go open",
 )
 
