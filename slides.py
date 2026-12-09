@@ -1035,7 +1035,7 @@ def _(talk_outline):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _(Path, mo):
     _tools = [
         (
             "OfUSA",
@@ -1062,16 +1062,27 @@ def _(mo):
             "https://doi.org/10.64898/2026.10.27.762250",
         ),
     ]
+    # No margin: the markdown would add one.
+    _logo = mo.image(
+        Path("assets/confusius-logo.svg"),
+        alt="ConfUSIus logo",
+        height="11cqh",
+        style={"display": "block", "margin": "0"},
+    ).text
     # Every card starts grey. ConfUSIus's red border is an overlay shown at the first
-    # key press, with the sentence below, so the grid does not move when it appears.
+    # key press, with its logo at the right and the sentence below, so the grid does
+    # not move when they appear. The card leaves room for the logo.
     _highlight = (
         '<div class="fragment" data-fragment-index="0" style="position:absolute;'
         " inset:-1px; border:2px solid #e94b5f; border-radius:12px;"
-        ' pointer-events:none"></div>'
+        ' pointer-events:none">'
+        f'<div style="position:absolute; right:.85rem; top:50%; transform:translateY(-50%)">'
+        f"{_logo}</div></div>"
     )
     _cards = "".join(
         '<div style="position:relative; padding:.6rem .85rem; line-height:1.35;'
-        ' border-radius:12px; background:#111720; border:1px solid #2b3548">'
+        " border-radius:12px; background:#111720; border:1px solid #2b3548;"
+        f'{" padding-right:calc(11cqh + 1.7rem)" if name == "ConfUSIus" else ""}">'
         f"<strong>{name}</strong><br>{what}<br>"
         f'<a href="{url}" style="color:#e94b5f; font-size:.8em">{ref}</a>'
         f"{_highlight if name == 'ConfUSIus' else ''}</div>"
@@ -3936,36 +3947,25 @@ def _(talk_outline):
 
 
 @app.cell(hide_code=True)
-def _(Path, captioned, mo, row):
+def _(CARD, Path, captioned, mo):
     _points = mo.md("""
-    - **Connect the tools:** EffUSIve, fUSI-BIDS, ConfUSIus, OfUSA, PyfUS, deConfUSIon
-    - **Share datasets:** make analyses reproducible and comparisons possible
-    - **Join in:** report issues, improve documentation & contribute workflows
+    **Share datasets & methods** for reproducible analyses · **Join in:** Discord, community website, tools development
     """)
-    # Where to talk with us, the tools, these slides, and the fUSI community.
-    _codes = row(
-        [
-            captioned(Path(f"assets/qr-{name}.png"), caption, "30cqh")
-            for name, caption in [
-                ("community-discord", "Community Discord"),
-                ("confusius-website", "confusius.tools"),
-                ("slides", "Slides"),
-                ("fusimaging", "fusimaging.org"),
-            ]
-        ],
-        gap=7,
-    )
-    mo.vstack([mo.md("# Tools, datasets & community"), _points, _codes], gap=2)
-
-
-@app.cell(hide_code=True)
-def _(CARD, mo):
-    # Other open fUSI tools, and the open tools ours are built with, by community.
+    # Open tools, by community: ours and the other fUSI tools, and the ones ours are built with.
     _groups = {
-        "fUSI": ["OfUSA", "PyfUS", "MiniScan", "deConfUSIon"],
+        "fUSI": [
+            "EffUSIve",
+            "EchoFrame",
+            "fUSI-BIDS",
+            "ConfUSIus",
+            "OfUSA",
+            "PyfUS",
+            "MiniScan",
+            "deConfUSIon",
+        ],
         "Neuroimaging": [
             "Nilearn",
-            "ITK & SimpleITK",
+            "SimpleITK",
             "BrainGlobe",
             "BIDS & PyBIDS",
             "NiBabel",
@@ -3984,21 +3984,44 @@ def _(CARD, mo):
         ],
     }
     # A line breaks between tools only, after a dot.
-    _cards = "".join(
-        f"<div style='flex:1; padding:1rem 1.2rem; {CARD}'>"
-        f"<strong style='color:var(--primary)'>{group}</strong>"
-        f"<div style='margin-top:.5rem; font-size:.8em; line-height:1.6'>{'&nbsp;· '.join(tool.replace(' ', '&nbsp;') for tool in tools)}</div></div>"
-        for group, tools in _groups.items()
+    _cards = mo.Html(
+        "<div style='display:flex; flex-direction:column; gap:.8rem; font-size:1.35em'>"
+        + "".join(
+            f"<div style='padding:.6rem 1rem; line-height:1.45; {CARD}'>"
+            f"<strong style='color:var(--primary)'>{group}</strong>&emsp;"
+            # Non-breaking hyphens too: scikit-learn stays whole.
+            f"{'&nbsp;· '.join(tool.replace(' ', '&nbsp;').replace('-', '&#8209;') for tool in tools)}</div>"
+            for group, tools in _groups.items()
+        )
+        + "</div>"
     )
-    mo.md(f"""
-    # A community effort
-
-    <div style="display:flex; gap:1.5rem; margin:1.2rem 0">{_cards}</div>
-
-    <p style="text-align:center; font-size:1.1em; margin-top:1.5rem">
-    Thank you to everyone who builds and maintains them!
-    </p>
-    """)
+    # Where to talk with us, the tools, these slides, and the fUSI community.
+    _codes = [
+        captioned(Path(f"assets/qr-{name}.png"), caption, "17cqh").text
+        for name, caption in [
+            ("community-discord", "Community Discord"),
+            ("confusius-website", "confusius.tools"),
+            ("slides", "Slides"),
+            ("fusimaging", "fusimaging.org"),
+        ]
+    ]
+    _qr = mo.Html(
+        "<div style='display:grid; grid-template-columns:auto auto; gap:.8rem 2.5rem;"
+        " justify-content:center; justify-items:center'>" + "".join(_codes) + "</div>"
+    )
+    _thanks = mo.md(
+        "<p style='text-align:center; margin:0'>Thank you to all who build open tools,"
+        " and to you for listening!</p>"
+    )
+    mo.vstack(
+        [
+            mo.md("# Tools, datasets & community"),
+            _points,
+            mo.hstack([_cards, _qr], widths=[1.3, 1], align="center", gap=2),
+            _thanks,
+        ],
+        gap=0.8,
+    )
 
 
 @app.cell(hide_code=True)
