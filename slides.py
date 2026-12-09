@@ -2374,7 +2374,7 @@ def _(cf, code_block, fig_data_url, mo, np):
             _code,
             mo.image(
                 fig_data_url(_plot.figure, dpi=200),
-                style={"max-width": "100%", "max-height": "55cqh"},
+                style={"max-width": "100%", "max-height": "51cqh"},
             ).center(),
         ],
         gap=0.3,
@@ -2386,18 +2386,11 @@ def _(cf, code_block, fig_data_url, mo, np):
 def _(cf, mo, mouse):
     mo.output.append(mo.md("# Registration to a template"))
     # A power Doppler template of the mouse brain. Its last slices hold artifacts: they are left out.
-    template = (
-        cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
-    )
+    template = cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
     # An affine transform can also scale. The square root makes the large vessels count less.
     _, template_to_mouse, _ = cf.registration.register_volume(
-        moving=mouse,
-        fixed=template,
-        transform_type="affine",
-        learning_rate="auto",
-        moving_intensity_scaling="sqrt",
-        fixed_intensity_scaling="sqrt",
-        show_progress=True,
+        moving=mouse, fixed=template, transform_type="affine", learning_rate="auto",
+        moving_intensity_scaling="sqrt", fixed_intensity_scaling="sqrt", show_progress=True,
     )
     return template, template_to_mouse
 
