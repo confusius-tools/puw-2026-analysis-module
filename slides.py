@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.26.2.dev30"
 app = marimo.App(
     width="full",
     app_title="PUW 2026 — fUSI analysis & open-source tools",
@@ -11,8 +11,8 @@ app = marimo.App(
 
 @app.cell(hide_code=True)
 def _(Path, mo):
-    # The QR code leads to the repository of these slides.
-    _repository = mo.image(Path("assets/qr-repository.png"), height="18cqh").text
+    # The QR code leads to these slides online.
+    _repository = mo.image(Path("assets/qr-slides.png"), height="18cqh").text
     mo.md(f"""
     <div style="position:relative; display:grid; align-content:center; gap:3cqh; height:90cqh; text-align:center">
       <div style="position:absolute; top:-10cqh; right:-1cqw">{_repository}</div>
@@ -57,7 +57,7 @@ def _(Path, captioned, fragment, mo, row):
             ),
             row(
                 [
-                    _study("opioids.gif", "Mariani et al., 2026", "26cqh", 1),
+                    _study("opioids.webp", "Mariani et al., 2026", "26cqh", 1),
                     _study("demene-2018.webp", "Demené et al., 2018", "26cqh", 2),
                 ],
                 gap=2,
@@ -78,7 +78,7 @@ def _(Path, mo, row, swap_stops):
         "<span style='color: var(--primary); font-size: 4em; font-weight: 700'>? →</span>"
     )
     _maps = mo.image(
-        _assets / "opioids.gif",
+        _assets / "opioids.webp",
         alt="fUSI maps of the response to opioids",
         height="30cqh",
     )
@@ -902,7 +902,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(Path, mo):
     mo.md(f"""
-    # Neuronavigation?
+    # Manual neuronavigation
 
     <span class="acquisition-cut" hidden></span>
 
@@ -918,64 +918,40 @@ def _(Path, mo):
 
 @app.cell(hide_code=True)
 def _(Path, mo):
+    def _picture(path, alt):
+        # Both figures are as high: each column is as wide as its figure. No margin: the
+        # markdown would add one.
+        return mo.image(
+            Path(path),
+            alt=alt,
+            height="50cqh",
+            style={"display": "block", "margin": "0"},
+        ).text
+
+    _bps = _picture(
+        "assets/navigation-rodent-bps.webp",
+        "Mouse example: align a 3D vessel map to the Allen atlas and move the motorized probe to the target plane",
+    )
+    _tracking = _picture(
+        "assets/navigation-human-tracking.webp",
+        "Ultrasound probe path reconstructed from optical tracking of the probe and personalized helmet",
+    )
+    # A heading wraps to the width of its figure, instead of widening its column.
+    _heading = "color:var(--primary); width:0; min-width:100%"
     mo.md(f"""
-    # Iconeus BPS for mice and rats
+    # Neuronavigation software
 
     <span class="acquisition-cut" hidden></span>
 
-    <div style="width:min(100%, 87cqh); margin:.25rem auto">
-      {mo.image(Path("assets/navigation-rodent-bps.webp"), alt="Mouse example: align a 3D vessel map to the Allen atlas and move the motorized probe to the target plane", width="100%", style={"display": "block", "margin": "0"}).text}
+    <div style="display:grid; grid-template-columns:auto auto; justify-content:center; gap:.6rem 2.5rem; align-items:end; margin:.6rem 0">
+      <strong style="{_heading}">Mice & rats · Iconeus BPS</strong>
+      <strong style="{_heading}">Larger brains · PLUS + OpenIGTLink + SlicerIGT</strong>
+      {_bps}
+      {_tracking}
     </div>
 
-    <small style="display:block; font-size:.65em; line-height:1.25">Mouse example · [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0.</small>
+    <small style="display:block; font-size:.65em; line-height:1.25">Mouse: [Iconeus BPS](https://iconeus.com/products/software-suite/) · Nouhoum et al. (2021), [Fig. 1](https://doi.org/10.1038/s41598-021-94764-7) · CC BY 4.0. Human: Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).</small>
     """)
-
-
-@app.cell(hide_code=True)
-def _(Path, mo):
-    def _navigation_view(title, intro, photo, alt, cards, credits):
-        _image = mo.image(
-            Path("assets") / photo,
-            alt=alt,
-            width="100%",
-            style={"margin": "0", "display": "block"},
-        ).text
-        _cards = "".join(
-            f'<div style="padding:.5rem .65rem; line-height:1.25; border:2px solid #e94b5f; border-radius:12px; background:#111720"><strong>{label}</strong><br>{text}</div>'
-            for label, text in cards
-        )
-        return mo.md(f"""
-        # {title}
-
-        <span class="acquisition-cut" hidden></span>
-
-        {intro}
-
-        <div style="display:flex; align-items:center; gap:.8rem; margin:.4rem 0">
-          <div style="flex:1.5; min-width:0"><div style="width:min(100%, 88cqh); margin:auto">{_image}</div></div>
-          <div style="flex:1; min-width:0; display:grid; gap:.4rem; font-size:.82em">{_cards}</div>
-        </div>
-
-        <small style="display:block; font-size:.65em; line-height:1.25">{credits}</small>
-        """)
-
-    _navigation_view(
-        "Navigating larger brains",
-        "**No ready-made vascular navigation workflow.**",
-        "navigation-human-tracking.webp",
-        "Ultrasound probe path reconstructed from optical tracking of the probe and personalized helmet",
-        [
-            (
-                "Human example",
-                "Optical tracking → MRI",
-            ),
-            (
-                "Open toolbox",
-                "PLUS · OpenIGTLink · SlicerIGT",
-            ),
-        ],
-        "Soloukey et al. (2025), [Fig. 1B](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175903/) · CC BY 4.0. Open tools: [PLUS](https://plustoolkit.github.io/) · [OpenIGTLink](https://openigtlink.org/) · [SlicerIGT](https://www.slicerigt.org/).",
-    )
 
 
 @app.cell(hide_code=True)
@@ -983,7 +959,7 @@ def _(mo):
     mo.md("""
     <div style="text-align:center; padding:clamp(2rem, 14cqh, 7rem) 1rem">
       <div style="font-family:var(--marimo-heading-font); font-size:clamp(1.2rem, 2.5cqw, 2.2rem); font-weight:600; color:var(--primary); margin-bottom:.6rem">Data acquisition</div>
-      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Multimodal recordings</div>
+      <div role="heading" aria-level="2" style="font-family:var(--marimo-heading-font); font-size:clamp(2.2rem, 6cqw, 5.5rem); font-weight:700; line-height:1.1; text-align:center">Metadata & synchronization</div>
     </div>
     """)
 
@@ -997,7 +973,7 @@ def _(mo):
 
     <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.8rem; margin:1rem 0">
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
-        <div style="color:#68bded; font-weight:700">01 · Save the metadata</div>
+        <div style="color:#68bded; font-weight:700">Save the metadata</div>
         <div style="display:grid; gap:.45rem; margin-top:.55rem; font-size:.82em; line-height:1.25">
           <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Context</strong><br>Subject · session · condition</div>
           <div style="padding:.45rem .65rem; border-radius:8px; background:#1a2030"><strong>Geometry</strong><br>Probe · pose · voxel size</div>
@@ -1005,7 +981,7 @@ def _(mo):
         </div>
       </div>
       <div style="min-width:0; padding:.8rem 1rem; border:2px solid #e94b5f; border-radius:12px; background:#111720; text-align:left">
-        <div style="color:#f5c2ca; font-weight:700">02 · Align the clocks</div>
+        <div style="color:#f5c2ca; font-weight:700">Align the clocks</div>
         <svg viewBox="0 0 560 240" role="img" aria-label="Three shared timing pulses align the clocks of a Doppler volume stream, an on-off stimulus, and a fluctuating behaviour trace." style="display:block; width:100%; margin:.35rem 0">
           <g fill="#1a2030">
             <rect x="118" y="36" width="420" height="55" rx="8"/>
@@ -1043,10 +1019,11 @@ def _(mo):
 
     | Route | Expertise | Coverage | Motorized stage | Flexibility | Cost |
     | :-- | :--: | :--: | :--: | :--: | :--: |
-    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €400k–800k |
+    | **Iconeus One** | 🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩 | €250k–700k |
     | **Vevo F2xc + VADA** | 🔧🔧 | 2D | — | 🧩🧩 | ~€300k |
-    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k |
+    | **Verasonics + AUTC** | 🔧🔧🔧 | 2D · 3D | <span style="color:#75efbd" aria-label="Supported">✓</span> | 🧩🧩🧩 | ~€300k–400k |
     | **Verasonics + EffUSIve** | 🔧🔧🔧🔧 | 2D · 3D<sup>&#42;</sup> | <span style="color:#ffd43b" aria-label="Partly supported">~</span> | 🧩🧩🧩🧩 | €60k–240k |
+    | **Verasonics + Custom** | 💀 | 2D · 3D | — | 🧩🧩🧩🧩🧩 | €60k–240k |
 
     <small style="display:block; font-size:.7em; line-height:1.3">Costs: approximate, from public quotes and clients reports. &#42;EffUSIve 3D planned Jan. 2027.</small>
     """)
@@ -1068,14 +1045,14 @@ def _(mo):
         ),
         (
             "PyfUS",
-            "Python package for task-based analysis and voxelwise clustering.",
+            "Python package for voxelwise clustering analysis.",
             "Lambert et al. (2025)",
             "https://doi.org/10.1016/j.neucom.2025.130899",
         ),
         (
             "deConfUSIon",
             "MATLAB GUI for power Doppler processing and analysis.",
-            "GitHub · Talk at PUW",
+            "Cagun et al. (2026)",
             "https://github.com/SonerCgu/deConfUSIon",
         ),
         (
@@ -2199,8 +2176,7 @@ def _(figures, fragment, mo, row):
                 mo.md(
                     '<div style="color: #9fb7bc; font-size: 0.86em">'
                     '<strong style="color: #f5c2ca">Tools:</strong> ConfUSIus · SimpleITK '
-                    "· ITK · ANTs · IcoStudio (no motion correction or local "
-                    "deformation)</div>"
+                    "· ITK · ANTs · IcoStudio (no local deformation)</div>"
                 ),
                 0,
             ),
@@ -2369,14 +2345,22 @@ def _(cf, code_block, fig_data_url, mo, np):
         / "sub-cp230509b/ses-1HALOses7/susi"
         / "sub-cp230509b_ses-1HALOses7_acq-3dscan_probe-linear_pwd.nii.gz"
     ).compute()
+    # Its y (depth) and z axes point the other way from the template's: flip them.
+    mouse = mouse.vd.flip("zy", center=(0, 0, 0))
     _code = code_block("""
     root = cf.datasets.fetch_pepe_mariani_2026(subjects="cp230509b", acqs="3dscan")
     mouse = cf.load(root / "sub-cp230509b/.../..._acq-3dscan_probe-linear_pwd.nii.gz")
+    mouse = mouse.vd.flip("zy", center=(0, 0, 0))  # Depth pointed up.
     mouse.fusi.scale.db().fusi.plot.volume(nrows=3)
     """)
     # Nine slices, from one end of the volume to the other.
     _plot = mouse.fusi.scale.db().fusi.plot.volume(
-        slice_coords=list(np.round(np.linspace(float(mouse.z.min()) + 0.4, float(mouse.z.max()) - 0.4, 9), 1)),
+        slice_coords=list(
+            np.round(
+                np.linspace(float(mouse.z.min()) + 0.4, float(mouse.z.max()) - 0.4, 9),
+                1,
+            )
+        ),
         nrows=3,
         # No axes: the nine slices take all the room of the figure.
         show_axes=False,
@@ -2389,7 +2373,8 @@ def _(cf, code_block, fig_data_url, mo, np):
             mo.md("# A 3D recording of one mouse"),
             _code,
             mo.image(
-                fig_data_url(_plot.figure, dpi=200), style={"max-width": "100%", "max-height": "55cqh"}
+                fig_data_url(_plot.figure, dpi=200),
+                style={"max-width": "100%", "max-height": "55cqh"},
             ).center(),
         ],
         gap=0.3,
@@ -2400,16 +2385,21 @@ def _(cf, code_block, fig_data_url, mo, np):
 @app.cell(hide_code=True)
 def _(cf, mo, mouse):
     mo.output.append(mo.md("# Registration to a template"))
-    # The y and z axes of the mouse point the other way: flip them, as in the template.
-    mouse_flipped = mouse.vd.flip("zy", center=(0, 0, 0))
     # A power Doppler template of the mouse brain. Its last slices hold artifacts: they are left out.
-    template = cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
+    template = (
+        cf.datasets.fetch_template_pepe_mariani_2026().isel(k=slice(None, -5)).compute()
+    )
     # An affine transform can also scale. The square root makes the large vessels count less.
     _, template_to_mouse, _ = cf.registration.register_volume(
-        moving=mouse_flipped, fixed=template, transform_type="affine", learning_rate="auto",
-        moving_intensity_scaling="sqrt", fixed_intensity_scaling="sqrt", show_progress=True,
+        moving=mouse,
+        fixed=template,
+        transform_type="affine",
+        learning_rate="auto",
+        moving_intensity_scaling="sqrt",
+        fixed_intensity_scaling="sqrt",
+        show_progress=True,
     )
-    return mouse_flipped, template, template_to_mouse
+    return template, template_to_mouse
 
 
 @app.cell(hide_code=True)
@@ -2418,16 +2408,18 @@ def _(
     code_block,
     fig_data_url,
     mo,
-    mouse_flipped,
+    mouse,
     np,
     template,
     template_to_mouse,
 ):
     # The template knows its transform to the Allen space: chain it with ours.
-    allen_to_mouse = template_to_mouse @ np.linalg.inv(template.vd.affines["world_to_sform"])
+    allen_to_mouse = template_to_mouse @ np.linalg.inv(
+        template.vd.affines["world_to_sform"]
+    )
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
     # The mouse on the grid of the atlas, with the regions of the atlas outlined.
-    in_allen = cf.registration.resample_like(mouse_flipped, atlas.annotation, allen_to_mouse)
+    in_allen = cf.registration.resample_like(mouse, atlas.annotation, allen_to_mouse)
     _code = code_block("""
     allen_to_mouse = template_to_mouse @ np.linalg.inv(template.vd.affines["world_to_sform"])
     atlas = cf.datasets.fetch_brainglobe_atlas("allen_mouse_100um")
@@ -2453,7 +2445,8 @@ def _(
             mo.md("# Atlas regions on the recording"),
             _code,
             mo.image(
-                fig_data_url(_plot.figure, dpi=200), style={"max-width": "100%", "max-height": "51cqh"}
+                fig_data_url(_plot.figure, dpi=200),
+                style={"max-width": "100%", "max-height": "51cqh"},
             ).center(),
         ],
         gap=0.3,
@@ -3237,35 +3230,27 @@ def _(code_block, mo, scrub_figures, scrub_threshold):
 
 @app.cell(hide_code=True)
 def _(code_block, mo):
-    _card = (
-        "flex:1; min-width:0; display:grid; gap:.3rem; padding:.8rem;"
-        " border:2px solid {border}; border-radius:12px; background:#111720;"
-        " text-align:center"
-    )
     _clean = code_block(
         "clean = cf.signal.clean(\n"
         "    pwd, low_cutoff=0.01, confounds=confounds, sample_mask=keep\n"
         ")"
     )
-    mo.md(f"""
-    # Preprocessing in ConfUSIus
+    # The code block is not in the markdown: mo.md would join its lines.
+    _recap = mo.md("""
+    # Preprocessing · Recap
 
-    <span class="acquisition-cut topic-start" hidden></span>
-
-    <div style="display:flex; gap:1rem; margin:1.2rem 0">
-      <div style="{_card.format(border="#2b3548")}">
-        <code>cf.iq</code><span style="color:#9fb7bc">IQ → power Doppler</span>
-      </div>
-      <div style="{_card.format(border="#2b3548")}">
-        <code>cf.signal</code><span style="color:#9fb7bc">One step at a time</span>
-      </div>
-      <div style="{_card.format(border="#e94b5f")}">
-        <code>cf.signal.clean</code><span style="color:#9fb7bc">All steps, in order</span>
-      </div>
-    </div>
-
-    {_clean}
+    <ul>
+      <li class="fragment recap-point" data-fragment-index="0"><strong>Clutter filter:</strong> keep blood, remove tissue echoes (<code>cf.iq</code>)</li>
+      <li class="fragment recap-point" data-fragment-index="1"><strong>Frequency filter:</strong> remove drifts and physiology</li>
+      <li class="fragment recap-point" data-fragment-index="2"><strong>Confound regression:</strong> remove motion and shared noise</li>
+      <li class="fragment recap-point" data-fragment-index="3"><strong>Scrubbing:</strong> drop the frames still corrupted</li>
+      <li class="fragment recap-point" data-fragment-index="4"><strong>In ConfUSIus:</strong> one step at a time in <code>cf.signal</code>, or all in order:</li>
+    </ul>
     """)
+    _code = mo.Html(
+        f'<div class="fragment recap-point" data-fragment-index="4">{_clean.text}</div>'
+    )
+    mo.vstack([_recap, _code])
 
 
 @app.cell(hide_code=True)
@@ -3964,12 +3949,63 @@ def _(Path, captioned, mo, row):
     - **Share datasets:** make analyses reproducible and comparisons possible
     - **Join in:** report issues, improve documentation & contribute workflows
     """)
-    # The QR code leads to the repository of these slides.
-    _repository = captioned(Path("assets/qr-repository.png"), "Slides and code", "28cqh")
-    mo.vstack(
-        [mo.md("# Tools, datasets & community"), row([_points, _repository], gap=3)],
-        gap=1,
+    # Where to talk with us, the tools, these slides, and the fUSI community.
+    _codes = row(
+        [
+            captioned(Path(f"assets/qr-{name}.png"), caption, "30cqh")
+            for name, caption in [
+                ("community-discord", "Community Discord"),
+                ("confusius-website", "confusius.tools"),
+                ("slides", "Slides"),
+                ("fusimaging", "fusimaging.org"),
+            ]
+        ],
+        gap=7,
     )
+    mo.vstack([mo.md("# Tools, datasets & community"), _points, _codes], gap=2)
+
+
+@app.cell(hide_code=True)
+def _(CARD, mo):
+    # Other open fUSI tools, and the open tools ours are built with, by community.
+    _groups = {
+        "fUSI": ["OfUSA", "PyfUS", "MiniScan", "deConfUSIon"],
+        "Neuroimaging": [
+            "Nilearn",
+            "ITK & SimpleITK",
+            "BrainGlobe",
+            "BIDS & PyBIDS",
+            "NiBabel",
+            "napari",
+            "3D Slicer & PLUS",
+        ],
+        "Scientific Python": [
+            "NumPy",
+            "SciPy",
+            "xarray",
+            "Dask",
+            "Zarr",
+            "scikit-learn",
+            "Matplotlib",
+            "marimo",
+        ],
+    }
+    # A line breaks between tools only, after a dot.
+    _cards = "".join(
+        f"<div style='flex:1; padding:1rem 1.2rem; {CARD}'>"
+        f"<strong style='color:var(--primary)'>{group}</strong>"
+        f"<div style='margin-top:.5rem; font-size:.8em; line-height:1.6'>{'&nbsp;· '.join(tool.replace(' ', '&nbsp;') for tool in tools)}</div></div>"
+        for group, tools in _groups.items()
+    )
+    mo.md(f"""
+    # A community effort
+
+    <div style="display:flex; gap:1.5rem; margin:1.2rem 0">{_cards}</div>
+
+    <p style="text-align:center; font-size:1.1em; margin-top:1.5rem">
+    Thank you to everyone who builds and maintains them!
+    </p>
+    """)
 
 
 @app.cell(hide_code=True)

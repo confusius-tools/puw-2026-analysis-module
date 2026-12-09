@@ -24,13 +24,16 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 
 - `xkcd-standards.png`: "Standards", [xkcd 927](https://xkcd.com/927/) by Randall Munroe, the [double-size picture](https://imgs.xkcd.com/comics/standards_2x.png) unchanged, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). Non-commercial use only.
 
-## fUSI-BIDS QR codes
+## QR codes
 
 - `qr-fusi-bids-proposal.png`: QR code to the [BEP 040 page](https://bids.neuroimaging.io/extensions/beps/bep_040.html) of the BIDS website.
 - `qr-fusi-bids-discord.png`: QR code to the Discord of fUSI-BIDS, through the page `https://scan.page/p/Kpx5nN`.
-- `qr-repository.png`: QR code to the [repository of these slides](https://github.com/confusius-tools/puw-2026-analysis-module).
+- `qr-slides.png`: QR code to [these slides on GitHub Pages](https://confusius-tools.github.io/puw-2026-analysis-module/).
 - `qr-dataset-collection.png`: QR code to the [page of the ConfUSIus dataset collection](https://confusius-datasets.s3.amazonaws.com/index.html).
-- The three QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
+- `qr-community-discord.png`: QR code to the [community Discord](https://discord.gg/mZd87tgmy2), the invitation on the ConfUSIus website.
+- `qr-confusius-website.png`: QR code to the [ConfUSIus website](https://confusius.tools).
+- `qr-fusimaging.png`: QR code to [fusimaging.org](https://fusimaging.org).
+- The QR codes are made with [segno](https://segno.readthedocs.io) (error correction M, 16 pixels for each module, a border of 2 modules): modules in the red of the deck (`#e94b5f`) on a transparent background.
 
 ## Orientation figure
 
@@ -41,7 +44,7 @@ Images are resized or top-cropped to equal 4:3 slide tiles; original photographs
 Pictures of the Preamble section, supplied by J.-C. Mariani in `PUW_JC_slides.pptx` (received 2026-12-08), unless noted. They are the pictures of the PowerPoint, cropped and mirrored as on its slides, without its text or layout, converted to WebP; the slides rebuild the text and layout. For the dark deck, white backgrounds are made transparent (the animals cut out with OpenCV GrabCut), and dark line drawings on white become light lines on a transparent background, with their colours kept.
 
 - `preamble/mace-2011.webp`, `norman-2021.webp`, `bergel-2026.webp`, `demene-2018.webp`: figures of the cited fUSI studies, as credited on the slide.
-- `preamble/opioids.gif`: fUSI maps of the response to opioids (Mariani et al., 2026), supplied separately.
+- `preamble/opioids.webp`: fUSI maps of the response to opioids (Mariani et al., 2026), supplied separately as a GIF, converted to an animated WebP.
 - `preamble/lizard.webp`, `infant.webp`, `chimpanzee.webp`, `rat.webp`, `mouse.webp`: animal photos.
 - `preamble/lizard-photo.webp`, `lizard-drawing.webp`, `escher-reptiles.webp` (M. C. Escher, *Reptiles*, 1943), `hammer.webp`, `screw.webp`: illustrations of imaging.
 - `preamble/brain-anatomy.webp`: rotating brain animation. `preamble/the-brains.webp`: *The Brains*, by J. Arthur Thompson.

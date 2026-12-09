@@ -1948,8 +1948,8 @@ wheels = [
 
 [[package]]
 name = "marimo"
-version = "0.26.1"
-source = { registry = "https://pypi.org/simple" }
+version = "0.26.2.dev30"
+source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "click", marker = "sys_platform != 'emscripten'" },
     { name = "docutils" },
@@ -1970,9 +1970,9 @@ dependencies = [
     { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
     { name = "websockets", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/76/b6/b2fb6fd3bdeb1b21ab92c5face5a19711ac225f38f29528b9f8c344a64dd/marimo-0.26.1.tar.gz", hash = "sha256:5c2401e473b8497579c1d4c8ff8f18db7cd0f0434f4d11e0df4c01f658779dd6", size = 38006888, upload-time = "2026-12-03T22:23:55.031Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/c1/eb/556b1116f97fe4cc972676a8e63c333f2dd4a7209488593ccca119643f6f/marimo-0.26.2.dev30.tar.gz", hash = "sha256:0388f262680fd178edfbfcaad75343569f7822c64ff92c9fff1f53cf10fd6678", size = 38031100, upload-time = "2026-12-08T20:29:41.668Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/65/b04c2d5b79228e4e26f7f02e976b83e819a44a77ce15a329b7c3c68a4aff/marimo-0.26.1-py3-none-any.whl", hash = "sha256:e68bd51badf06929d5810bfdde9847df27a2903e90943e666a4c2f8afc58d02f", size = 38604302, upload-time = "2026-12-03T22:23:39.902Z" },
+    { url = "https://test-files.pythonhosted.org/packages/1f/2e/f9cdb291dd13558877d9b8a88a33261e352934116c7f5d4cf32220d64fed/marimo-0.26.2.dev30-py3-none-any.whl", hash = "sha256:8926cfd24a9ac73529f9774b70585083e27f00feec5c59373454c8aeeb7da68c", size = 38621842, upload-time = "2026-12-08T20:29:38.089Z" },
 ]
 
 [[package]]
@@ -3325,7 +3325,7 @@ dev = [
 requires-dist = [
     { name = "brainglobe-atlasapi" },
     { name = "confusius", git = "https://github.com/confusius-tools/confusius?branch=feat%2Fvoxeldata-integration" },
-    { name = "marimo", specifier = ">=0.26.1" },
+    { name = "marimo", specifier = "==0.26.2.dev30", index = "https://test.pypi.org/simple/" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "opencv-python-headless" },

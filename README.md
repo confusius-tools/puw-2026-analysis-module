@@ -39,11 +39,18 @@ Navigate with the arrow keys; press `F` for fullscreen and `S` for speaker view.
 ## Export a static deck
 
 ```sh
-uv run marimo export html slides.py -o build/slides.html
+just export    # build/index.html
+just publish   # export, then push it to the gh-pages branch for GitHub Pages
 ```
 
-Static HTML preserves rendered outputs, not live Python interactivity.
+The export runs every slide, so it needs what `just prepare` makes in `data/` and
+downloads the datasets the slides use. Static HTML preserves rendered outputs, not live
+Python interactivity: sliders, dropdowns and the napari buttons stay at their defaults.
 Speaker notes are embedded in the export: do not put private information in them.
+
+`just publish` replaces the `gh-pages` branch with a single commit holding the export.
+GitHub Pages serves that branch (Settings → Pages → Deploy from a branch → `gh-pages`,
+`/ (root)`).
 
 ## Check
 
