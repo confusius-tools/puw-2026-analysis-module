@@ -157,27 +157,46 @@ def _(Path, labelled, mo, row, swap_stops):
         )
         return row([text, _escher], gap=3)
 
-    # Each key press shows the next stop: an object and its image, then what imaging
-    # does, then a hammer and a screw.
+    # The arrow from the object to its image. Its empty label keeps it level with the
+    # pictures, which are below their labels.
+    _arrow = labelled(
+        mo.Html(
+            '<svg viewBox="0 0 100 20" style="width: 9cqw; display: block"'
+            ' role="img" aria-label="becomes">'
+            '<line x1="0" y1="10" x2="86" y2="10" stroke="currentColor" stroke-width="3"/>'
+            '<polygon points="84,3 100,10 84,17" fill="currentColor"/></svg>'
+        ),
+        "&nbsp;",
+    )
+    _object = labelled(_picture("lizard-photo", "A lizard", "55cqh"), "Object")
+    _image = labelled(
+        _picture("lizard-drawing", "A drawing of a lizard", "55cqh"), "Image"
+    )
+
+    def _hidden(content):
+        """Content that keeps its place on the slide, unseen."""
+        return mo.Html(f"<div style='visibility: hidden'>{content.text}</div>")
+
+    # "neuro" is struck at the first key press and unstruck at the last one, after the
+    # slide empties. The strike is a line over the word, so that it can go away again.
+    _neuro = (
+        "<span style='position: relative'>neuro"
+        "<span class='fragment fade-out' data-fragment-index='8'>"
+        "<span class='fragment' data-fragment-index='0' style='position: absolute;"
+        " left: 0; right: 0; top: 55%; border-top: 0.07em solid currentColor'></span>"
+        "</span></span>"
+    )
+
+    # Key press 0 strikes "neuro". Each next one shows the next stop: an object, then its
+    # image, then what imaging does, then a hammer and a screw, then nothing.
     mo.vstack(
         [
-            mo.md("# What is <s>neuro</s>imaging?"),
+            mo.md(f"# What is {_neuro}imaging?"),
             swap_stops(
                 [
-                    row(
-                        [
-                            labelled(
-                                _picture("lizard-photo", "A lizard", "55cqh"), "Object"
-                            ),
-                            labelled(
-                                _picture(
-                                    "lizard-drawing", "A drawing of a lizard", "55cqh"
-                                ),
-                                "Image",
-                            ),
-                        ],
-                        gap=5,
-                    ),
+                    mo.Html(""),
+                    row([_object, _hidden(_arrow), _hidden(_image)], gap=3),
+                    row([_object, _arrow, _image], gap=3),
                     _imaging(0),
                     _imaging(1),
                     _imaging(2),
@@ -188,7 +207,9 @@ def _(Path, labelled, mo, row, swap_stops):
                         ],
                         gap=5,
                     ),
+                    mo.Html(""),
                 ],
+                start=1,
                 height="75cqh",
             ),
         ],
@@ -281,31 +302,32 @@ def _(Path, labelled, mo, row, swap_stops):
         )
         + "</div>"
     )
+
+    def _time(mask, carpet):
+        """The fUSI image, its brain if `mask`, and the carpet beside it if `carpet`.
+
+        The image keeps its size and place at every stop: a hidden carpet keeps its room.
+        """
+        if mask:
+            image = _slice(
+                "fusi-slice-mask",
+                "The same fUSI image, with the brain highlighted",
+                "55cqh",
+            )
+        else:
+            image = _slice("fusi-slice", "A fUSI image of a coronal slice", "55cqh")
+        axes = _carpet_axes.text
+        if not carpet:
+            axes = f"<div style='visibility: hidden'>{axes}</div>"
+        return row([image, mo.Html(axes)], gap=3)
+
     # Each key press shows the next stop: a fUSI image, its brain, then the brain as voxels
-    # over time.
+    # over time beside it, then carpets of four kinds of experiment.
     mo.vstack(
         [
             mo.md("# Brain time"),
             swap_stops(
-                [
-                    _slice("fusi-slice", "A fUSI image of a coronal slice"),
-                    _slice(
-                        "fusi-slice-mask",
-                        "The same fUSI image, with the brain highlighted",
-                    ),
-                    row(
-                        [
-                            _slice(
-                                "fusi-slice-mask",
-                                "The same fUSI image, with the brain highlighted",
-                                "52cqh",
-                            ),
-                            _carpet_axes,
-                        ],
-                        gap=3,
-                    ),
-                    _carpets,
-                ],
+                [_time(False, False), _time(True, False), _time(True, True), _carpets],
                 height="75cqh",
             ),
         ],
@@ -362,6 +384,26 @@ def _(Path, mo, row, swap_stops):
     _microscopy = _picture(
         "microscopy", "Neurons and a blood vessel under a microscope", "50cqh"
     )
+
+    def _vessels(tissue=None, microscopy=False):
+        """The network, the `tissue` panel beside it, and the microscopy if `microscopy`.
+
+        Every picture keeps its place at every stop: the panels share one place, as wide
+        as the widest, and what is not shown yet keeps its room, unseen.
+        """
+        panels = "".join(
+            f"<div style='grid-area: 1 / 1; visibility: {'visible' if name == tissue else 'hidden'}'>"
+            f"{picture.text}</div>"
+            for name, picture in _tissue.items()
+        )
+        slot = mo.Html(
+            f"<div style='display: grid; place-items: center'>{panels}</div>"
+        )
+        film = _microscopy.text
+        if not microscopy:
+            film = f"<div style='visibility: hidden'>{film}</div>"
+        return row([_network, slot, mo.Html(film)], gap=3)
+
     # Each key press shows the next stop: from one neuron to the vessels that fUSI sees.
     mo.vstack(
         [
@@ -370,11 +412,11 @@ def _(Path, mo, row, swap_stops):
                 [
                     _picture("neuron", "A neuron", "60cqh").center(),
                     _neurons,
-                    _picture("network", "A brain-shaped network", "60cqh").center(),
-                    row([_network, _tissue["a"]], gap=3),
-                    row([_network, _tissue["b"]], gap=3),
-                    row([_network, _tissue["c"]], gap=3),
-                    row([_network, _tissue["c"], _microscopy], gap=3),
+                    _vessels(),
+                    _vessels("a"),
+                    _vessels("b"),
+                    _vessels("c"),
+                    _vessels("c", microscopy=True),
                 ],
                 height="75cqh",
             ),
