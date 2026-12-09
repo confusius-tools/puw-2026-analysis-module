@@ -2565,7 +2565,7 @@ def _(fig_png, mo, np, plt):
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
       <div style="flex:1.15; min-width:0">
         {mo.image(_svd_png, width="100%", style={"margin": "0", "display": "block"}).text}
-        <div style="color:#9fb7bc; font-size:.68em; text-align:center; margin-top:.2rem">Demené et al., 2015; Baranger et al., 2018; Le Meur-Diebolt, 2026</div>
+        <div style="color:#9fb7bc; font-size:.68em; text-align:center; margin-top:.2rem">Demené et al., 2015; Baranger et al., 2018; Le Meur-Diebolt et al., 2026</div>
       </div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
         <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
@@ -2710,7 +2710,7 @@ def _(fig_png, mo, np, plt):
           <strong>Low-pass (~0.1 Hz)</strong><br>Common in rsFC: assumes neural blood dynamics lie in this band.
         </div>
         <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
-          <strong>Watch out</strong><br>Zero-phase · task frequencies · aliasing.
+          <strong>Watch out</strong><br>Phase distortion · task frequencies · edge effects.
         </div>
       </div>
     </div>
@@ -2930,7 +2930,7 @@ def _(fig_png, mo, np, plt):
     <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
-      <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
+      <div style="flex:1.15; min-width:0">{mo.image(_reg_png, width="100%", style={"margin": "0", "display": "block"}).text}<div style="color:#9fb7bc; font-size:.68em; text-align:center; margin-top:.2rem">Behzadi et al., 2007; Le Meur-Diebolt et al., 2026</div></div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
         <div style="padding:.6rem .85rem; border:1px solid #e94b5f; border-radius:12px; background:#111720">
           <strong>Assumption</strong><br>Signal = neural activity + <b>confounds</b>.
@@ -3116,7 +3116,7 @@ def _(fig_png, mo, np, plt):
     <span class="acquisition-cut topic-start" hidden></span>
 
     <div style="display:flex; align-items:center; gap:1.2rem; margin:.6rem 0">
-      <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin": "0", "display": "block"}).text}</div>
+      <div style="flex:1.15; min-width:0">{mo.image(_scrub_png, width="100%", style={"margin": "0", "display": "block"}).text}<div style="color:#9fb7bc; font-size:.68em; text-align:center; margin-top:.2rem">Power et al., 2012; Afyouni &amp; Nichols, 2018; Le Meur-Diebolt et al., 2026</div></div>
       <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.55rem; font-size:.88em">
         <div style="padding:.6rem .85rem; border:1px solid #2b3548; border-radius:12px; background:#111720">
           <strong>Last-resort censoring</strong><br>Drop frames with residual motion spikes.
@@ -3274,7 +3274,15 @@ def _(code_block, mo):
     _code = mo.Html(
         f'<div class="fragment recap-point" data-fragment-index="4">{_clean.text}</div>'
     )
-    mo.vstack([_recap, _code])
+    # Every reference of the section, shown from the start. Outside the markdown, the
+    # text is smaller: at 1em, it is as large as the other slides' references.
+    _references = mo.Html(
+        '<div style="color:#9fb7bc; font-size:1em; margin-top:1rem">'
+        "Afyouni &amp; Nichols, 2018; Baranger et al., 2018; Behzadi et al., 2007;"
+        " Demené et al., 2015; Le Meur-Diebolt et al., 2026; Lindquist et al., 2019;"
+        " Power et al., 2012</div>"
+    )
+    mo.vstack([_recap, _code, _references])
 
 
 @app.cell(hide_code=True)
